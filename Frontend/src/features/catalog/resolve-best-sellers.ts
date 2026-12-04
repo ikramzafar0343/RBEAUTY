@@ -59,5 +59,5 @@ export function resolveBestSellers(
       };
     })
     .filter((item) => item.productId.length > 0 && item.images.length > 0)
-    .slice(0, 3);
+    .slice(0, 8);
 }

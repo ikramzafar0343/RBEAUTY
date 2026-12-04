@@ -7,7 +7,6 @@ export type EditorSectionId =
   | "categories"
   | "bestSellers"
   | "whyRbeauty"
-  | "customise"
   | "brandStory"
   | "lookbook"
   | "faq"
@@ -53,7 +52,7 @@ export const EDITOR_SECTIONS: readonly EditorSection[] = [
   {
     id: "hero",
     label: "Hero",
-    description: "Headline, supporting line and the hero video or cut-out.",
+    description: "Headline, stage backdrop (colour, image or video), and the cut-out subject.",
     icon: "hero",
     group: "homepage",
     selector: ".home-hero",
@@ -77,18 +76,10 @@ export const EDITOR_SECTIONS: readonly EditorSection[] = [
   {
     id: "whyRbeauty",
     label: "Why RBEAUTY",
-    description: "The four reasons to shop, and the highlights photo.",
+    description: "Centerpiece photo, accent copy, and the four highlight cards.",
     icon: "sparkles",
     group: "homepage",
-    selector: "#why-rbeauty",
-  },
-  {
-    id: "customise",
-    label: "Customise band",
-    description: "The made-to-order band and its four options.",
-    icon: "scissors",
-    group: "homepage",
-    selector: ".home-custom-tack",
+    selector: ".product-highlights",
   },
   {
     id: "brandStory",
@@ -117,7 +108,7 @@ export const EDITOR_SECTIONS: readonly EditorSection[] = [
   {
     id: "closing",
     label: "Closing banner",
-    description: "The full-width photo at the end of the homepage.",
+    description: "Dark closing panel at the end of the homepage (no photo).",
     icon: "flag",
     group: "homepage",
     selector: ".glow-stats",

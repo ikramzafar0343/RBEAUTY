@@ -7,7 +7,6 @@ import { PillCta } from "@/components/motion/pill-cta";
 import { ProgressCurve } from "@/components/motion/progress-curve";
 import { Logo } from "@/components/ui/logo";
 import {
-  SHOP_RANGE_CATEGORIES,
   SHOP_RANGE_SIGNATURE,
   SHOP_RANGE_SUPPORT,
   SHOP_RANGE_TITLE,
@@ -39,9 +38,7 @@ function RangeBotanical({ className }: { className: string }) {
   );
 }
 
-const CATEGORY_CTA = Object.fromEntries(
-  SHOP_RANGE_CATEGORIES.map((item) => [item.id, "cta" in item ? String(item.cta) : "Explore"]),
-);
+const CATEGORY_CTA_LABEL = "Explore All";
 
 export function ShopByCategory({ categories }: { categories: StorefrontShopCategory[] }) {
   return (
@@ -105,7 +102,7 @@ export function ShopByCategory({ categories }: { categories: StorefrontShopCateg
                     ) : null}
                   </div>
                   <PillCta href={category.href} className="shop-range-card-cta">
-                    {CATEGORY_CTA[category.id] ?? "Explore"}
+                    {CATEGORY_CTA_LABEL}
                   </PillCta>
                 </article>
               </div>

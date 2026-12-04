@@ -23,9 +23,6 @@ const ProductHighlights = nextDynamic(() =>
 const WhyRbeauty = nextDynamic(() =>
   import("@/features/catalog/why-rbeauty").then((m) => m.WhyRbeauty),
 );
-const CustomiseYourLook = nextDynamic(() =>
-  import("@/features/catalog/customise-your-look").then((m) => m.CustomiseYourLook),
-);
 const BrandStory = nextDynamic(() => import("@/features/catalog/brand-story").then((m) => m.BrandStory));
 const Lookbook = nextDynamic(() =>
   import("@/features/catalog/lookbook").then((m) => m.Lookbook),
@@ -48,7 +45,7 @@ export const metadata: Metadata = pageMetadata({
 export default async function HomePage() {
   const [storefront, wishlist] = await Promise.all([getStorefront(), readWishlist()]);
   let products = await productService.getBySkus(storefront.content.bestSellerSkus);
-  if (products.length < 3) {
+  if (products.length < storefront.content.bestSellerSkus.length) {
     const flagged = await productService.list({ bestSeller: true, limit: 12 });
     products = mergeUniqueProducts(products, flagged.products);
   }
@@ -62,13 +59,10 @@ export default async function HomePage() {
       <ShopByCategory categories={visibleShopCategories(storefront.content)} />
       <BestSellers items={bestSellers} currency={storefront.commerce.currency} />
       <Features content={storefront.content} />
-      <ProductHighlights image={storefront.content.productHighlightsImage} />
+      <ProductHighlights content={storefront.content} />
       {storefront.content.disciplinesSection.items.length > 0 &&
       storefront.content.disciplinesSection.title ? (
         <WhyRbeauty content={storefront.content.disciplinesSection} />
-      ) : null}
-      {storefront.content.customTack.options.length > 0 && storefront.content.customTack.title ? (
-        <CustomiseYourLook content={storefront.content.customTack} />
       ) : null}
       <BrandStory content={storefront.content} />
       {storefront.content.riderGallery.items.length > 0 ? (

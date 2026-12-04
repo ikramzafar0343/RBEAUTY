@@ -1,6 +1,6 @@
 import { brandStoryEnd, brandStoryLead, brandStoryMid, brandStoryPortraitSrc, brandStoryPrimarySrc, brandStorySecondarySrc, footerStatementEnd, footerStatementLead, heroHeadline, heroProductAlt, heroProductSrc, heroSupport, heroVideoMobileSrc, heroVideoPosterSrc, heroVideoSrc } from "@/constants/brand";
 import { RBEAUTY } from "@/constants/rbeauty-assets";
-import { AUTH_BANNERS, BEST_SELLERS, COLLECTION_HEROES, FEATURES, FOOTER_SOCIAL, GLOW_STATS_IMAGE, HOME_FAQ, HOME_FAQ_IMAGE, HOME_FAQ_IMAGE_ALT, NAV_ITEMS, PRODUCT_HIGHLIGHTS_IMAGE, SHOP_RANGE_CATEGORIES, SUPPORT_EMAIL, SUPPORT_PHONE_LOCAL } from "@/constants/site";
+import { AUTH_BANNERS, BEST_SELLERS, COLLECTION_HEROES, FEATURES, FOOTER_SOCIAL, GLOW_STATS_IMAGE, HOME_FAQ, HOME_FAQ_IMAGE, HOME_FAQ_IMAGE_ALT, NAV_ITEMS, PRODUCT_HIGHLIGHTS, PRODUCT_HIGHLIGHTS_ALT, PRODUCT_HIGHLIGHTS_IMAGE, SHOP_RANGE_CATEGORIES, SUPPORT_EMAIL, SUPPORT_PHONE_LOCAL } from "@/constants/site";
 import { categoryCardColor, DEFAULT_STOREFRONT_THEME, PRODUCT_CARD_COATS } from "@/constants/storefront/palette";
 import type { MegaMenuId, StorefrontContent, StorefrontCustomTack, StorefrontDisciplinesSection, StorefrontMegaMenu, StorefrontNavLink, StorefrontRiderGallery, StorefrontShopCategory } from "@/constants/storefront/types";
 
@@ -46,34 +46,64 @@ export const DEFAULT_MEGA_MENUS: Record<MegaMenuId, StorefrontMegaMenu> = {
     headline: "Where barbers find their edge",
     cards: [
       {
+        id: "mega-shop-new",
+        label: "New Arrivals",
+        href: "/collections/new",
+        image: RBEAUTY.look01,
+      },
+      {
         id: "mega-shop-clippers-trimmers",
         label: "Clippers & Trimmers",
         href: "/collections/clippers-trimmers",
-        image: RBEAUTY.clippersTrimmers,
+        image: RBEAUTY.look02,
       },
       {
         id: "mega-shop-shears-scissors",
         label: "Shears & Scissors",
         href: "/collections/shears-scissors",
-        image: RBEAUTY.shearsScissors,
+        image: RBEAUTY.look03,
       },
       {
         id: "mega-shop-styling-products",
         label: "Styling Products",
         href: "/collections/styling-products",
-        image: RBEAUTY.stylingProducts,
+        image: RBEAUTY.look04,
       },
       {
         id: "mega-shop-tools-accessories",
         label: "Tools & Accessories",
         href: "/collections/tools-accessories",
-        image: RBEAUTY.toolsAccessories,
+        image: RBEAUTY.look05,
       },
       {
         id: "mega-shop-barber-kits",
         label: "Barber Kits",
         href: "/collections/barber-kits",
-        image: RBEAUTY.barberKits,
+        image: RBEAUTY.look06,
+      },
+      {
+        id: "mega-shop-all",
+        label: "Shop All",
+        href: "/collections/all",
+        image: RBEAUTY.storyPrimary,
+      },
+      {
+        id: "mega-shop-best-sellers",
+        label: "Best Sellers",
+        href: "/best-sellers",
+        image: RBEAUTY.storySecondary,
+      },
+      {
+        id: "mega-shop-about",
+        label: "Our Story",
+        href: "/about-us",
+        image: RBEAUTY.about,
+      },
+      {
+        id: "mega-shop-gear-guide",
+        label: "Gear Guide",
+        href: "/size-guide",
+        image: RBEAUTY.glow,
       },
     ],
   },
@@ -81,40 +111,15 @@ export const DEFAULT_MEGA_MENUS: Record<MegaMenuId, StorefrontMegaMenu> = {
   navDisciplines: { headline: "", cards: [] },
 };
 
-/** Homepage customization board for station-ready barber kits. */
+/** Homepage customization board — disabled. */
 export const DEFAULT_CUSTOM_TACK: StorefrontCustomTack = {
-  title: "Built for your station.",
-  titleAccent: "Set up your way.",
-  lead: "Tell us your blade preferences, kit notes and personalization details. We will help shape a barber setup around the way you work.",
-  image: RBEAUTY.highlights,
-  ctaLabel: "Explore Barber Kits",
+  title: "",
+  titleAccent: "",
+  lead: "",
+  image: "",
+  ctaLabel: "",
   ctaHref: "/collections/barber-kits",
-  options: [
-    {
-      id: "blade-preferences",
-      title: "Blade Preferences",
-      description: "Share the blade sizes and cutting setup you rely on behind the chair.",
-      href: "/collections/barber-kits",
-    },
-    {
-      id: "kit-notes",
-      title: "Kit Notes",
-      description: "Tell us which tools and products should be included in your setup.",
-      href: "/collections/barber-kits",
-    },
-    {
-      id: "name-logo",
-      title: "Name on Cape or Kit",
-      description: "Add your name, shop name or mark to eligible capes and kit pieces.",
-      href: "/contact",
-    },
-    {
-      id: "station-ready",
-      title: "Station-Ready Sets",
-      description: "Choose a coordinated set of cutting tools, accessories and finishing products.",
-      href: "/collections/barber-kits",
-    },
-  ],
+  options: [],
 };
 
 export const DEFAULT_DISCIPLINES_SECTION: StorefrontDisciplinesSection = {
@@ -199,6 +204,17 @@ export const DEFAULT_STOREFRONT_CONTENT: StorefrontContent = {
   brandStoryMid,
   brandStoryEnd,
   productHighlightsImage: PRODUCT_HIGHLIGHTS_IMAGE,
+  productHighlightsAlt: PRODUCT_HIGHLIGHTS_ALT,
+  productHighlightsMark: "Because the pieces work better together.",
+  productHighlightsLead:
+    "Contemporary menswear with clean silhouettes, considered details and versatile combinations you can make your own — sharp on their own, and even better as a complete look.",
+  productHighlightsCards: PRODUCT_HIGHLIGHTS.map((item) => ({
+    id: item.id,
+    corner: item.corner,
+    title: item.title,
+    description: item.description,
+    icon: item.icon,
+  })),
   /** Floating side cutouts disabled for the current barber layout. */
   productHighlightsFloats: {
     seeds: "",
@@ -255,7 +271,10 @@ export const DEFAULT_STOREFRONT_CONTENT: StorefrontContent = {
   ),
   bestSellerSkus: BEST_SELLERS.map((item) => item.sku),
   bestSellerColors: BEST_SELLERS.map((_, index) => PRODUCT_CARD_COATS[index % PRODUCT_CARD_COATS.length]!),
+  heroBackdropMode: "color",
   heroStageColor: DEFAULT_STOREFRONT_THEME.mint,
+  heroBackdropSrc: "",
+  heroBackdropPosterSrc: "",
   productCardColors: [...PRODUCT_CARD_COATS],
   navLinks: DEFAULT_NAV_LINKS,
   megaMenus: DEFAULT_MEGA_MENUS,

@@ -1,6 +1,6 @@
 import { brandName } from "@/constants/brand";
 import { DEFAULT_STOREFRONT_THEME, resolveHorseCoatColor } from "@/constants/storefront/palette";
-import { SHOP_CATEGORY_ICONS } from "@/constants/storefront/types";
+import { HERO_BACKDROP_MODES, SHOP_CATEGORY_ICONS, type HeroBackdropMode } from "@/constants/storefront/types";
 import { resolvePublicAssetSrc } from "@/lib/public-assets";
 
 /** Primitive coercions for untrusted stored storefront JSON. */
@@ -100,4 +100,9 @@ export function asPath(value: unknown, fallback: string): string {
 export function asIcon(value: unknown, fallback: string): string {
   const text = String(value ?? "").trim();
   return (SHOP_CATEGORY_ICONS as readonly string[]).includes(text) ? text : fallback;
+}
+
+export function asHeroBackdropMode(value: unknown, fallback: HeroBackdropMode = "color"): HeroBackdropMode {
+  const text = String(value ?? "").trim().toLowerCase();
+  return (HERO_BACKDROP_MODES as readonly string[]).includes(text) ? (text as HeroBackdropMode) : fallback;
 }

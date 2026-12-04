@@ -20,6 +20,18 @@ export type StorefrontFeature = {
   icon: string;
 };
 
+export type StorefrontProductHighlightCorner = "tl" | "tr" | "bl" | "br";
+
+export type StorefrontProductHighlight = {
+  id: string;
+  corner: StorefrontProductHighlightCorner;
+  title: string;
+  description: string;
+  icon: string;
+};
+
+export const PRODUCT_HIGHLIGHT_ICONS = ["leather", "stitch", "balance", "shield"] as const;
+
 export type StorefrontCollectionTitle = {
   first: string;
   second: string;
@@ -145,6 +157,11 @@ export const PRODUCT_HIGHLIGHTS_FLOAT_SLOTS = [
 
 export type ProductHighlightsFloatId = (typeof PRODUCT_HIGHLIGHTS_FLOAT_SLOTS)[number]["id"];
 
+/** Full-bleed stage behind the hero cut-out / wordmark. */
+export type HeroBackdropMode = "color" | "image" | "video";
+
+export const HERO_BACKDROP_MODES = ["color", "image", "video"] as const;
+
 export type StorefrontContent = {
   heroHeadline: string;
   heroSupport: string;
@@ -161,6 +178,12 @@ export type StorefrontContent = {
   brandStoryMid: string;
   brandStoryEnd: string;
   productHighlightsImage: string;
+  productHighlightsAlt: string;
+  /** Accent line after “Why {brand}?” */
+  productHighlightsMark: string;
+  productHighlightsLead: string;
+  /** Four corner cards around the centerpiece photo. */
+  productHighlightsCards: StorefrontProductHighlight[];
   /** Cut-outs that drift around the product-highlights hero. Keys match CSS float modifiers. */
   productHighlightsFloats: Record<ProductHighlightsFloatId, string>;
   glowStatsImage: string;
@@ -190,7 +213,13 @@ export type StorefrontContent = {
   collectionSeo: Record<string, StorefrontCollectionSeo>;
   bestSellerSkus: string[];
   bestSellerColors: string[];
+  /** Full-bleed hero stage: solid colour, cover image, or looping video. */
+  heroBackdropMode: HeroBackdropMode;
   heroStageColor: string;
+  /** Cover image or video behind the cut-out subject (ignored when mode is colour). */
+  heroBackdropSrc: string;
+  /** Poster frame when `heroBackdropSrc` is a video. */
+  heroBackdropPosterSrc: string;
   productCardColors: string[];
   navLinks: StorefrontNavLink[];
   shopCategories: StorefrontShopCategory[];

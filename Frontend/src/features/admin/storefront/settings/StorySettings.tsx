@@ -2,6 +2,7 @@
 
 import { useId } from "react";
 
+import { PRODUCT_HIGHLIGHT_ICONS } from "@/constants/storefront";
 import { Field, Select } from "@/features/admin/ui/Field";
 
 import { MediaField } from "../fields/MediaField";
@@ -15,14 +16,109 @@ const FEATURE_ICONS = [
   { value: "truck", label: "Delivery" },
 ];
 
+const HIGHLIGHT_ICON_LABELS: Record<string, string> = {
+  leather: "Leather",
+  stitch: "Stitch",
+  balance: "Balance",
+  shield: "Shield",
+};
+
+const CORNER_LABELS: Record<string, string> = {
+  tl: "Top left",
+  tr: "Top right",
+  bl: "Bottom left",
+  br: "Bottom right",
+};
+
 export function WhyRbeautySettings({ document, setContent }: SectionEditorProps) {
-  const features = document.content.features;
+  const content = document.content;
+  const cards = content.productHighlightsCards;
+  const features = content.features;
+
   return (
     <>
-      <SettingsGroup title="Reasons to shop" description="Four short points with an icon each.">
+      <SettingsGroup
+        title="Centerpiece"
+        description="The tall photo in the middle of Why RBEAUTY. Clear it to hide the cut-out."
+      >
+        <MediaField
+          label="Center photo"
+          hint="Shown between the four highlight cards."
+          value={content.productHighlightsImage}
+          onChange={(src) => setContent("productHighlightsImage", src)}
+          aspect="aspect-[4/5]"
+          fit="contain"
+          defaultCutout
+        />
+        <TextField
+          label="Image description (alt text)"
+          value={content.productHighlightsAlt}
+          onChange={(value) => setContent("productHighlightsAlt", value)}
+          maxLength={120}
+        />
+      </SettingsGroup>
+
+      <SettingsGroup title="Copy">
+        <TextField
+          label="Accent line"
+          hint='Appears after “Why RBEAUTY?”'
+          value={content.productHighlightsMark}
+          maxLength={120}
+          onChange={(value) => setContent("productHighlightsMark", value)}
+        />
+        <TextAreaField
+          label="Supporting line"
+          value={content.productHighlightsLead}
+          rows={3}
+          maxLength={400}
+          onChange={(value) => setContent("productHighlightsLead", value)}
+        />
+      </SettingsGroup>
+
+      <SettingsGroup title="Highlight cards" description="Four fixed corners around the centerpiece.">
+        <div className="flex flex-col gap-2.5">
+          {cards.map((card, index) => (
+            <ItemPanel
+              key={card.id}
+              title={card.title || CORNER_LABELS[card.corner] || `Card ${index + 1}`}
+              defaultOpen={index === 0}
+              meta={<span className="text-[12px] text-(--a-fg-3)">{CORNER_LABELS[card.corner]}</span>}
+            >
+              <TextField
+                label="Title"
+                value={card.title}
+                maxLength={60}
+                onChange={(title) =>
+                  setContent("productHighlightsCards", (current) => replaceAt(current, index, { title }))
+                }
+              />
+              <TextAreaField
+                label="Description"
+                value={card.description}
+                rows={2}
+                maxLength={240}
+                onChange={(description) =>
+                  setContent("productHighlightsCards", (current) => replaceAt(current, index, { description }))
+                }
+              />
+              <HighlightIconSelect
+                value={card.icon}
+                onChange={(icon) =>
+                  setContent("productHighlightsCards", (current) => replaceAt(current, index, { icon }))
+                }
+              />
+            </ItemPanel>
+          ))}
+        </div>
+      </SettingsGroup>
+
+      <SettingsGroup
+        title="Trust strip"
+        description="Shorter points in the band above this section (separate from the four corner cards)."
+      >
         <div className="flex flex-col gap-2.5">
           {features.map((feature, index) => (
-            <ItemPanel key={index} title={feature.title || `Point ${index + 1}`} defaultOpen={index === 0}>
+            <ItemPanel key={index} title={feature.title || `Point ${index + 1}`}>
               <TextField
                 label="Title"
                 value={feature.title}
@@ -46,15 +142,22 @@ export function WhyRbeautySettings({ document, setContent }: SectionEditorProps)
           ))}
         </div>
       </SettingsGroup>
-      <SettingsGroup title="Highlights photo">
-        <MediaField
-          label="Photo"
-          value={document.content.productHighlightsImage}
-          onChange={(src) => setContent("productHighlightsImage", src)}
-          aspect="aspect-[4/5]"
-        />
-      </SettingsGroup>
     </>
+  );
+}
+
+function HighlightIconSelect({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  const id = useId();
+  return (
+    <Field label="Icon" htmlFor={id}>
+      <Select id={id} value={value} onChange={(event) => onChange(event.target.value)}>
+        {PRODUCT_HIGHLIGHT_ICONS.map((icon) => (
+          <option key={icon} value={icon}>
+            {HIGHLIGHT_ICON_LABELS[icon] ?? icon}
+          </option>
+        ))}
+      </Select>
+    </Field>
   );
 }
 
@@ -142,24 +245,34 @@ export function BrandStorySettings({ document, setContent }: SectionEditorProps)
         <TextAreaField label="Middle" value={content.brandStoryMid} rows={2} onChange={(v) => setContent("brandStoryMid", v)} />
         <TextAreaField label="Closing" value={content.brandStoryEnd} rows={2} onChange={(v) => setContent("brandStoryEnd", v)} />
       </SettingsGroup>
-      <SettingsGroup title="Photos">
+      <SettingsGroup title="Media" description="Solid photos or short clips — no transparent cut-outs.">
         <MediaField
-          label="Main photo"
+          label="Left media"
           value={content.brandStoryPrimarySrc}
           onChange={(src) => setContent("brandStoryPrimarySrc", src)}
-          aspect="aspect-[4/5]"
+          aspect="aspect-[3/4]"
+          fit="cover"
+          allowVideo
+          defaultCutout={false}
         />
         <MediaField
-          label="Second photo"
+          label="Optional backup media"
+          hint="Used only if left or right media is empty."
           value={content.brandStorySecondarySrc}
           onChange={(src) => setContent("brandStorySecondarySrc", src)}
-          aspect="aspect-[4/5]"
+          aspect="aspect-[3/4]"
+          fit="cover"
+          allowVideo
+          defaultCutout={false}
         />
         <MediaField
-          label="Portrait"
+          label="Right media"
           value={content.brandStoryPortraitSrc}
           onChange={(src) => setContent("brandStoryPortraitSrc", src)}
           aspect="aspect-[3/4]"
+          fit="cover"
+          allowVideo
+          defaultCutout={false}
         />
       </SettingsGroup>
     </>

@@ -136,10 +136,29 @@
 }
 
 .site-footer-phones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.45rem 1.35rem;
   width: 100%;
-  max-width: 36rem;
+  max-width: 48rem;
   margin-top: 2rem;
-  text-align: left;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.site-footer-phones .site-footer-link-title {
+  margin: 0;
+  flex: 0 0 auto;
+}
+
+.site-footer-phones .site-footer-link-list {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.35rem 1.5rem;
 }
 
 .site-footer-phone-label {
@@ -154,7 +173,19 @@
   width: 100%;
   max-width: 36rem;
   margin-top: 2rem;
-  text-align: left;
+  margin-inline: auto;
+  text-align: center;
+  justify-items: center;
+}
+
+.site-footer-link-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.site-footer-links .site-footer-link-list {
+  align-items: center;
 }
 
 .site-footer-link-title {

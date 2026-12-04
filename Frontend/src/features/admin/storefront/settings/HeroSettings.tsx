@@ -1,16 +1,62 @@
 "use client";
 
+import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import { useId } from "react";
 
-import { PRODUCT_CARD_COATS, SHOP_CATEGORY_ICONS } from "@/constants/storefront";
+import {
+  CATEGORY_LABELS,
+  PRODUCT_CATEGORIES,
+  getCategoryPath,
+} from "@/constants/catalog";
+import {
+  HERO_BACKDROP_MODES,
+  PRODUCT_CARD_COATS,
+  SHOP_CATEGORY_ICONS,
+  type HeroBackdropMode,
+  type StorefrontShopCategory,
+} from "@/constants/storefront";
+import { Button } from "@/features/admin/ui/Button";
 import { Field, Select } from "@/features/admin/ui/Field";
 import { Switch } from "@/features/admin/ui/Switch";
+import { cn } from "@/lib/cn";
 
 import { HeroVideoField } from "../fields/HeroVideoField";
 import { MediaField } from "../fields/MediaField";
 import { ColorField, ItemPanel, SettingsGroup, TextAreaField, TextField } from "../fields/TextFields";
-import { replaceAt, type SectionEditorProps } from "../model/editorState";
-import { syncMegaCardsWithCategory } from "../model/finalize";
+import { moveItem, replaceAt, type SectionEditorProps } from "../model/editorState";
+import { isVideoSrc, syncMegaCardsWithCategory } from "../model/finalize";
+
+const BACKDROP_MODE_LABELS: Record<HeroBackdropMode, string> = {
+  color: "Solid colour",
+  image: "Image",
+  video: "Video",
+};
+
+const MAX_SHOP_CATEGORIES = 12;
+
+const CATEGORY_LINK_OPTIONS = [
+  { label: "Shop all", href: "/collections/all" },
+  { label: CATEGORY_LABELS.new ?? "New Arrivals", href: "/collections/new" },
+  ...PRODUCT_CATEGORIES.filter((category) => category !== "new-arrivals").map((category) => ({
+    label: CATEGORY_LABELS[category] ?? category,
+    href: getCategoryPath(category),
+  })),
+] as const;
+
+function createCategory(index: number): StorefrontShopCategory {
+  const tone = PRODUCT_CARD_COATS[index % PRODUCT_CARD_COATS.length] ?? "#d0d5d2";
+  return {
+    id: `category-${Date.now().toString(36)}`,
+    title: "New category",
+    description: "",
+    href: "/collections/all",
+    image: "",
+    alt: "New category",
+    icon: SHOP_CATEGORY_ICONS[index % SHOP_CATEGORY_ICONS.length] ?? "leather",
+    color: tone,
+    hidden: false,
+  };
+}
 
 const BACKDROP_PRESETS = [
   { label: "Silver", color: PRODUCT_CARD_COATS[0] ?? "#d0d5d2" },
@@ -38,7 +84,88 @@ export function HeroSettings({ document, setContent }: SectionEditorProps) {
           maxLength={400}
         />
       </SettingsGroup>
-      <SettingsGroup title="Media">
+      <SettingsGroup
+        title="Stage backdrop"
+        description="Full-bleed layer behind the wordmark and cut-out. Pick a solid colour, a cover image, or a looping video."
+      >
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Backdrop type">
+          {HERO_BACKDROP_MODES.map((mode) => (
+            <button
+              key={mode}
+              type="button"
+              className={cn(
+                "h-8 rounded-[8px] border px-3 text-[13px] font-medium transition-colors",
+                content.heroBackdropMode === mode
+                  ? "border-(--a-primary) bg-(--a-primary) text-white"
+                  : "border-(--a-border-strong) bg-(--a-surface) text-(--a-fg) hover:bg-(--a-hover)",
+              )}
+              aria-pressed={content.heroBackdropMode === mode}
+              onClick={() => {
+                setContent("heroBackdropMode", mode);
+                if (mode === "color") {
+                  setContent("heroBackdropSrc", "");
+                  setContent("heroBackdropPosterSrc", "");
+                } else if (mode === "image" && content.heroBackdropSrc && isVideoSrc(content.heroBackdropSrc)) {
+                  setContent("heroBackdropSrc", "");
+                  setContent("heroBackdropPosterSrc", "");
+                } else if (mode === "video" && content.heroBackdropSrc && !isVideoSrc(content.heroBackdropSrc)) {
+                  setContent("heroBackdropSrc", "");
+                  setContent("heroBackdropPosterSrc", "");
+                }
+              }}
+            >
+              {BACKDROP_MODE_LABELS[mode]}
+            </button>
+          ))}
+        </div>
+        <ColorField
+          label={content.heroBackdropMode === "color" ? "Stage colour" : "Fallback colour"}
+          value={content.heroStageColor}
+          presets={BACKDROP_PRESETS}
+          onChange={(value) => setContent("heroStageColor", value)}
+          hint={
+            content.heroBackdropMode === "color"
+              ? "Solid fill for the whole hero stage."
+              : "Shows while the image or video loads, and if media fails."
+          }
+        />
+        {content.heroBackdropMode === "image" ? (
+          <MediaField
+            label="Backdrop image"
+            hint="Full-bleed cover photo. Use a wide landscape shot for best results."
+            value={content.heroBackdropSrc}
+            onChange={(src) => {
+              setContent("heroBackdropSrc", src);
+              setContent("heroBackdropPosterSrc", "");
+              if (src) {
+                setContent("heroBackdropMode", "image");
+              }
+            }}
+            fit="cover"
+            showCutoutToggle={false}
+          />
+        ) : null}
+        {content.heroBackdropMode === "video" ? (
+          <MediaField
+            label="Backdrop video"
+            hint="Muted looping cover video (MP4, MOV or WEBM). Kept as-is — no cut-out."
+            value={content.heroBackdropSrc}
+            poster={content.heroBackdropPosterSrc}
+            allowVideo
+            videoOnly
+            showCutoutToggle={false}
+            onChange={(src, poster) => {
+              setContent("heroBackdropSrc", src);
+              setContent("heroBackdropPosterSrc", poster);
+              if (src) {
+                setContent("heroBackdropMode", "video");
+              }
+            }}
+            fit="cover"
+          />
+        ) : null}
+      </SettingsGroup>
+      <SettingsGroup title="Subject">
         <HeroVideoField
           value={{
             src: content.heroVideoSrc,
@@ -66,12 +193,6 @@ export function HeroSettings({ document, setContent }: SectionEditorProps) {
           onChange={(value) => setContent("heroProductAlt", value)}
           hint="Left empty, the headline is used."
         />
-        <ColorField
-          label="Stage colour"
-          value={content.heroStageColor}
-          onChange={(value) => setContent("heroStageColor", value)}
-          hint="Backdrop behind the hero video or product."
-        />
       </SettingsGroup>
     </>
   );
@@ -94,8 +215,10 @@ function IconSelect({ value, onChange }: { value: string; onChange: (value: stri
 
 export function CategorySettings({ document, setContent }: SectionEditorProps) {
   const categories = document.content.shopCategories;
+  const knownHrefs = new Set(CATEGORY_LINK_OPTIONS.map((option) => option.href));
+
   return (
-    <SettingsGroup description="The set of tiles is fixed; you can rename them, change photos and colours, or hide a tile.">
+    <SettingsGroup description="Add, remove, reorder, or hide the shop-by-category tiles under the hero.">
       <div className="flex flex-col gap-2.5">
         {categories.map((category, index) => (
           <ItemPanel
@@ -103,6 +226,37 @@ export function CategorySettings({ document, setContent }: SectionEditorProps) {
             title={category.title || category.id}
             defaultOpen={index === 0}
             meta={category.hidden ? <span className="text-[12px] text-(--a-fg-3)">Hidden</span> : null}
+            actions={
+              <>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  disabled={index === 0}
+                  onClick={() => setContent("shopCategories", (current) => moveItem(current, index, index - 1))}
+                >
+                  <ArrowUp aria-hidden="true" />
+                  Move up
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  disabled={index === categories.length - 1}
+                  onClick={() => setContent("shopCategories", (current) => moveItem(current, index, index + 1))}
+                >
+                  <ArrowDown aria-hidden="true" />
+                  Move down
+                </Button>
+                <Button
+                  variant="dangerGhost"
+                  size="sm"
+                  disabled={categories.length <= 1}
+                  onClick={() => setContent("shopCategories", (current) => current.filter((_, i) => i !== index))}
+                >
+                  <Trash2 aria-hidden="true" />
+                  Delete
+                </Button>
+              </>
+            }
           >
             <Switch
               id={`category-visible-${category.id}`}
@@ -127,6 +281,24 @@ export function CategorySettings({ document, setContent }: SectionEditorProps) {
                 setContent("shopCategories", (current) => replaceAt(current, index, { description }))
               }
             />
+            <Field label="Links to" htmlFor={`category-href-${category.id}`}>
+              <Select
+                id={`category-href-${category.id}`}
+                value={category.href}
+                onChange={(event) =>
+                  setContent("shopCategories", (current) => replaceAt(current, index, { href: event.target.value }))
+                }
+              >
+                {!knownHrefs.has(category.href) ? (
+                  <option value={category.href}>{category.href}</option>
+                ) : null}
+                {CATEGORY_LINK_OPTIONS.map((option) => (
+                  <option key={option.href} value={option.href}>
+                    {option.label}
+                  </option>
+                ))}
+              </Select>
+            </Field>
             <MediaField
               label="Tile image"
               hint="Cleared tiles fall back to the stock photo. Mega-menu cards that used the old photo update too."
@@ -148,60 +320,154 @@ export function CategorySettings({ document, setContent }: SectionEditorProps) {
               value={category.icon}
               onChange={(icon) => setContent("shopCategories", (current) => replaceAt(current, index, { icon }))}
             />
-            <p className="text-[12.5px] text-(--a-fg-3)">Links to {category.href}</p>
           </ItemPanel>
         ))}
       </div>
+      {categories.length < MAX_SHOP_CATEGORIES ? (
+        <div>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() =>
+              setContent("shopCategories", (current) => [...current, createCategory(current.length)])
+            }
+          >
+            <Plus aria-hidden="true" />
+            Add category
+          </Button>
+        </div>
+      ) : null}
     </SettingsGroup>
   );
+}
+
+const MAX_BEST_SELLERS = 8;
+
+function slotColor(colors: readonly string[], index: number): string {
+  return colors[index] ?? PRODUCT_CARD_COATS[index % PRODUCT_CARD_COATS.length] ?? "#d0d5d2";
 }
 
 export function BestSellerSettings({ document, setContent, productOptions }: SectionEditorProps) {
   const skus = document.content.bestSellerSkus;
   const colors = document.content.bestSellerColors;
   const known = new Set(productOptions.map((option) => option.sku.toUpperCase()));
+  const slots = Math.max(skus.length, 1);
+
   return (
-    <SettingsGroup description="Pick the three products shown on the homepage, and the colour behind each card.">
-      {[0, 1, 2].map((slot) => {
-        const sku = skus[slot] ?? "";
-        return (
-          <div key={slot} className="flex flex-col gap-3 rounded-[10px] border border-(--a-border) p-3.5">
-            <Field label={`Product ${slot + 1}`} htmlFor={`best-seller-${slot}`}>
-              <Select
-                id={`best-seller-${slot}`}
-                value={sku}
-                onChange={(event) =>
-                  setContent("bestSellerSkus", (current) => {
-                    const next = [0, 1, 2].map((i) => current[i] ?? "");
-                    next[slot] = event.target.value;
-                    return next.filter(Boolean);
+    <SettingsGroup description="Add, remove, reorder, or replace the products shown in Customer favorites.">
+      <div className="flex flex-col gap-2.5">
+        {Array.from({ length: slots }, (_, index) => {
+          const sku = skus[index] ?? "";
+          const label =
+            productOptions.find((option) => option.sku.toUpperCase() === sku.toUpperCase())?.title ||
+            sku ||
+            `Product ${index + 1}`;
+          return (
+            <ItemPanel
+              key={`best-seller-${index}-${sku || "empty"}`}
+              title={label}
+              defaultOpen={index === 0}
+              actions={
+                <>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    disabled={index === 0 || skus.length === 0}
+                    onClick={() => {
+                      setContent("bestSellerSkus", (current) => moveItem(current, index, index - 1));
+                      setContent("bestSellerColors", (current) => moveItem(current, index, index - 1));
+                    }}
+                  >
+                    <ArrowUp aria-hidden="true" />
+                    Move up
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    disabled={index >= skus.length - 1}
+                    onClick={() => {
+                      setContent("bestSellerSkus", (current) => moveItem(current, index, index + 1));
+                      setContent("bestSellerColors", (current) => moveItem(current, index, index + 1));
+                    }}
+                  >
+                    <ArrowDown aria-hidden="true" />
+                    Move down
+                  </Button>
+                  <Button
+                    variant="dangerGhost"
+                    size="sm"
+                    disabled={skus.length === 0}
+                    onClick={() => {
+                      setContent("bestSellerSkus", (current) => current.filter((_, i) => i !== index));
+                      setContent("bestSellerColors", (current) => current.filter((_, i) => i !== index));
+                    }}
+                  >
+                    <Trash2 aria-hidden="true" />
+                    Delete
+                  </Button>
+                </>
+              }
+            >
+              <Field label="Product" htmlFor={`best-seller-${index}`}>
+                <Select
+                  id={`best-seller-${index}`}
+                  value={sku}
+                  onChange={(event) =>
+                    setContent("bestSellerSkus", (current) => {
+                      const next = current.length > 0 ? [...current] : [""];
+                      while (next.length <= index) {
+                        next.push("");
+                      }
+                      next[index] = event.target.value;
+                      return next;
+                    })
+                  }
+                >
+                  <option value="">Choose a product…</option>
+                  {sku && !known.has(sku.toUpperCase()) ? <option value={sku}>{sku} (not found)</option> : null}
+                  {productOptions.map((option) => (
+                    <option key={option.sku} value={option.sku}>
+                      {option.title} · {option.sku}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+              <ColorField
+                label="Card colour"
+                value={slotColor(colors, index)}
+                presets={BACKDROP_PRESETS}
+                onChange={(color) =>
+                  setContent("bestSellerColors", (current) => {
+                    const next = Array.from({ length: Math.max(current.length, skus.length, index + 1) }, (_, i) =>
+                      slotColor(current, i),
+                    );
+                    next[index] = color;
+                    return next;
                   })
                 }
-              >
-                <option value="">Choose a product…</option>
-                {sku && !known.has(sku.toUpperCase()) ? <option value={sku}>{sku} (not found)</option> : null}
-                {productOptions.map((option) => (
-                  <option key={option.sku} value={option.sku}>
-                    {option.title} · {option.sku}
-                  </option>
-                ))}
-              </Select>
-            </Field>
-            <ColorField
-              label="Card colour"
-              value={colors[slot] ?? PRODUCT_CARD_COATS[slot] ?? "#d0d5d2"}
-              presets={BACKDROP_PRESETS}
-              onChange={(color) =>
-                setContent("bestSellerColors", (current) => {
-                  const next = [0, 1, 2].map((i) => current[i] ?? PRODUCT_CARD_COATS[i] ?? "#d0d5d2");
-                  next[slot] = color;
-                  return next;
-                })
-              }
-            />
-          </div>
-        );
-      })}
+              />
+            </ItemPanel>
+          );
+        })}
+      </div>
+      {skus.length < MAX_BEST_SELLERS ? (
+        <div>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => {
+              setContent("bestSellerSkus", (current) => [...current, ""]);
+              setContent("bestSellerColors", (current) => [
+                ...current,
+                PRODUCT_CARD_COATS[current.length % PRODUCT_CARD_COATS.length] ?? "#d0d5d2",
+              ]);
+            }}
+          >
+            <Plus aria-hidden="true" />
+            Add product
+          </Button>
+        </div>
+      ) : null}
     </SettingsGroup>
   );
 }

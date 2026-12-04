@@ -13,10 +13,10 @@ import {
 
 /**
  * Header chrome state: `scrolled` (compact header) and `introActive` (hero intro playing).
- * On the desktop homepage the hero timeline owns the compact switch; everywhere else it is
- * a plain scroll threshold, updated only when the threshold is crossed.
+ * On the desktop homepage the hero timeline owns the compact switch; elsewhere a scroll
+ * threshold (taller over media heroes) flips the chrome.
  */
-export function useHeaderScrollState(pathname: string, isHome: boolean) {
+export function useHeaderScrollState(pathname: string, isHome: boolean, hasMediaHero = false) {
   const [scrolled, setScrolled] = useState(false);
   const [introActive, setIntroActive] = useState(false);
   const [heroDesktop, setHeroDesktop] = useState(false);
@@ -57,9 +57,11 @@ export function useHeaderScrollState(pathname: string, isHome: boolean) {
       };
     }
 
-    const hero = document.querySelector(".home-hero-panel");
+    const hero = document.querySelector(".home-hero-panel, .collection-hero");
     const threshold =
-      isHome && hero instanceof HTMLElement ? Math.max(160, hero.getBoundingClientRect().height * 0.55) : 48;
+      hasMediaHero && hero instanceof HTMLElement
+        ? Math.max(160, hero.getBoundingClientRect().height * 0.55)
+        : 48;
     let past = window.scrollY > threshold;
     const onScroll = () => {
       const next = window.scrollY > threshold;
@@ -77,7 +79,7 @@ export function useHeaderScrollState(pathname: string, isHome: boolean) {
       window.cancelAnimationFrame(frame);
       window.removeEventListener("scroll", onScroll);
     };
-  }, [pathname, isHome, heroDesktop]);
+  }, [pathname, isHome, heroDesktop, hasMediaHero]);
 
   return { scrolled, introActive };
 }

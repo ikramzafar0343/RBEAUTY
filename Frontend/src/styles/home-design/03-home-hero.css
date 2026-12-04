@@ -1,6 +1,5 @@
 @media (prefers-reduced-motion: reduce) {
-  .home-flow .ritual-finder-submit::before,
-  .site-header-link::after {
+  .home-flow .ritual-finder-submit::before {
     transition: none !important;
   }
 
@@ -137,7 +136,7 @@
 
   /* Mobile header density */
   .site-header-shell--voldog,
-  .site-header--home.site-header--overlay .site-header-shell--voldog,
+  .site-header--overlay .site-header-shell--voldog,
   .site-header-scrolled .site-header-shell--voldog,
   .site-header-compact .site-header-shell--voldog {
     min-height: 4.25rem;
@@ -223,11 +222,12 @@
   }
 
   .home-flow .glow-stats {
-    min-height: min(58vh, 28rem);
+    min-height: 0;
   }
 
   .home-flow .glow-stats-inner {
-    padding: 2.25rem 1.15rem 2.5rem;
+    padding: 1.85rem 1.15rem;
+    gap: 1rem 1.25rem;
   }
 
   .home-flow .glow-stats-title {

@@ -1,8 +1,29 @@
-import { asAssetSrc, asBrandText, asHex, asHexList, asHexMap, asImageMap, asRecord, asStoredText, asText } from "@/constants/storefront/coerce";
+import {
+  asAssetSrc,
+  asBrandText,
+  asHeroBackdropMode,
+  asHex,
+  asHexList,
+  asHexMap,
+  asImageMap,
+  asRecord,
+  asStoredText,
+  asText,
+} from "@/constants/storefront/coerce";
 import { DEFAULT_STOREFRONT_CONTENT } from "@/constants/storefront/defaults";
-import { DEFAULT_STOREFRONT_THEME } from "@/constants/storefront/palette";
+import { DEFAULT_STOREFRONT_THEME, PRODUCT_CARD_COATS, resolveHorseCoatColor } from "@/constants/storefront/palette";
 import { asCollectionSeo, asCustomTack, asDisciplinesSection, asMatchingLooks, asMegaMenus, asNavLinks, asRiderGallery, asShopCategories } from "@/constants/storefront/sections";
-import type { StorefrontCollectionTitle, StorefrontContent, StorefrontFaqItem, StorefrontFeature } from "@/constants/storefront/types";
+import type {
+  StorefrontCollectionTitle,
+  StorefrontContent,
+  StorefrontFaqItem,
+  StorefrontFeature,
+  StorefrontProductHighlight,
+  StorefrontProductHighlightCorner,
+} from "@/constants/storefront/types";
+import { PRODUCT_HIGHLIGHT_ICONS } from "@/constants/storefront/types";
+
+const MAX_BEST_SELLERS = 8;
 
 /** Full storefront content normaliser and nav-image resolution. */
 function asFaqItems(value: unknown): StorefrontFaqItem[] {
@@ -27,7 +48,7 @@ function asFaqItems(value: unknown): StorefrontFaqItem[] {
       };
     })
     .filter((item) => item.question && item.answer)
-    .slice(0, 16);
+    .slice(0, 5);
 
   // Empty → defaults only. Do not revive the full default set when CMS has a shorter list.
   if (items.length === 0) {
@@ -61,6 +82,39 @@ function asFeatures(value: unknown): StorefrontFeature[] {
     return fallback;
   }
   return items;
+}
+
+const HIGHLIGHT_CORNERS: StorefrontProductHighlightCorner[] = ["tl", "tr", "bl", "br"];
+
+function asHighlightCorner(value: unknown, fallback: StorefrontProductHighlightCorner): StorefrontProductHighlightCorner {
+  const text = String(value ?? "").trim();
+  return HIGHLIGHT_CORNERS.includes(text as StorefrontProductHighlightCorner)
+    ? (text as StorefrontProductHighlightCorner)
+    : fallback;
+}
+
+function asHighlightIcon(value: unknown, fallback: string): string {
+  const text = String(value ?? "").trim();
+  return (PRODUCT_HIGHLIGHT_ICONS as readonly string[]).includes(text) ? text : fallback;
+}
+
+function asProductHighlightsCards(value: unknown): StorefrontProductHighlight[] {
+  const fallback = DEFAULT_STOREFRONT_CONTENT.productHighlightsCards;
+  const incoming = Array.isArray(value) ? value.map((item) => asRecord(item)) : [];
+  return HIGHLIGHT_CORNERS.map((corner, index) => {
+    const record =
+      incoming.find((item) => asHighlightCorner(item.corner, corner) === corner) ??
+      asRecord(incoming[index]) ??
+      {};
+    const stock = fallback[index] ?? fallback[0]!;
+    return {
+      id: asText(record.id, stock.id),
+      corner,
+      title: asBrandText(record.title, stock.title),
+      description: asBrandText(record.description, stock.description),
+      icon: asHighlightIcon(record.icon, stock.icon),
+    };
+  });
 }
 
 function asCollectionTitles(value: unknown): Record<string, StorefrontCollectionTitle> {
@@ -105,7 +159,16 @@ export function resolveStorefrontContent(raw: unknown): StorefrontContent {
       : []
   )
     .map((sku) => LEGACY_BEST_SELLER_SKUS[sku] ?? sku)
-    .slice(0, 3);
+    .slice(0, MAX_BEST_SELLERS);
+  const bestSellerSkus = skus.length > 0 ? skus : DEFAULT_STOREFRONT_CONTENT.bestSellerSkus;
+  const colorSource = Array.isArray(record.bestSellerColors) ? record.bestSellerColors : [];
+  const bestSellerColors = bestSellerSkus.map((_, index) => {
+    const fallback =
+      DEFAULT_STOREFRONT_CONTENT.bestSellerColors[index] ??
+      PRODUCT_CARD_COATS[index % PRODUCT_CARD_COATS.length] ??
+      "#d0d5d2";
+    return resolveHorseCoatColor(asHex(colorSource[index], fallback), fallback);
+  });
   const images = asImageMap(record.shopImages, DEFAULT_STOREFRONT_CONTENT.shopImages);
   const colors = asHexMap(record.shopCardColors, DEFAULT_STOREFRONT_CONTENT.shopCardColors);
   const shopCategories = asShopCategories(record.shopCategories, images, colors);
@@ -126,6 +189,10 @@ export function resolveStorefrontContent(raw: unknown): StorefrontContent {
     brandStoryMid: asStoredText(record.brandStoryMid, DEFAULT_STOREFRONT_CONTENT.brandStoryMid),
     brandStoryEnd: asStoredText(record.brandStoryEnd, DEFAULT_STOREFRONT_CONTENT.brandStoryEnd),
     productHighlightsImage: asAssetSrc(record.productHighlightsImage, DEFAULT_STOREFRONT_CONTENT.productHighlightsImage),
+    productHighlightsAlt: asStoredText(record.productHighlightsAlt, DEFAULT_STOREFRONT_CONTENT.productHighlightsAlt),
+    productHighlightsMark: asBrandText(record.productHighlightsMark, DEFAULT_STOREFRONT_CONTENT.productHighlightsMark),
+    productHighlightsLead: asBrandText(record.productHighlightsLead, DEFAULT_STOREFRONT_CONTENT.productHighlightsLead),
+    productHighlightsCards: asProductHighlightsCards(record.productHighlightsCards),
     productHighlightsFloats: { ...DEFAULT_STOREFRONT_CONTENT.productHighlightsFloats },
     glowStatsImage: asAssetSrc(record.glowStatsImage, DEFAULT_STOREFRONT_CONTENT.glowStatsImage),
     faqImage: asAssetSrc(record.faqImage, DEFAULT_STOREFRONT_CONTENT.faqImage),
@@ -159,9 +226,15 @@ export function resolveStorefrontContent(raw: unknown): StorefrontContent {
     collectionTitles: asCollectionTitles(record.collectionTitles),
     collectionSeo: asCollectionSeo(record.collectionSeo),
     matchingLooks: asMatchingLooks(record.matchingLooks),
-    bestSellerSkus: skus.length > 0 ? skus : DEFAULT_STOREFRONT_CONTENT.bestSellerSkus,
-    bestSellerColors: asHexList(record.bestSellerColors, DEFAULT_STOREFRONT_CONTENT.bestSellerColors),
+    bestSellerSkus,
+    bestSellerColors,
+    heroBackdropMode: asHeroBackdropMode(record.heroBackdropMode, DEFAULT_STOREFRONT_CONTENT.heroBackdropMode),
     heroStageColor: asHex(record.heroStageColor, DEFAULT_STOREFRONT_CONTENT.heroStageColor),
+    heroBackdropSrc: asAssetSrc(record.heroBackdropSrc, DEFAULT_STOREFRONT_CONTENT.heroBackdropSrc),
+    heroBackdropPosterSrc: asAssetSrc(
+      record.heroBackdropPosterSrc,
+      DEFAULT_STOREFRONT_CONTENT.heroBackdropPosterSrc,
+    ),
     productCardColors: asHexList(record.productCardColors, DEFAULT_STOREFRONT_CONTENT.productCardColors),
   };
 }

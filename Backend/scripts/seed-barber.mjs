@@ -28,7 +28,7 @@ const PRODUCTS = [
     originalPrice: 22000,
     description:
       "Cordless fade clipper with strong motor and precise blade control — built for all-day chair work.",
-    image: "/assets/images/rbeauty-clippers-trimmers.png",
+    image: "/assets/images/rbeauty-clippers-trimmers.blk1.png",
     alt: "RBEAUTY pro fade clipper",
     includes: "Clipper, charging cable, blade guards",
     composition: "Metal blade, reinforced housing",
@@ -45,7 +45,7 @@ const PRODUCTS = [
     originalPrice: 14900,
     description:
       "Balanced cutting shear for clean lines and everyday precision behind the chair.",
-    image: "/assets/images/rbeauty-shears-scissors.png",
+    image: "/assets/images/rbeauty-shears-scissors.blk1.png",
     alt: "RBEAUTY precision cutting shear",
     includes: "Shear, finger rest, storage sleeve",
     composition: "Stainless steel",
@@ -62,7 +62,7 @@ const PRODUCTS = [
     originalPrice: null,
     description:
       "Matte-finish pomade with workable hold — finishes fades and textured cuts without shine overload.",
-    image: "/assets/images/rbeauty-styling-products.png",
+    image: "/assets/images/rbeauty-styling-products.blk1.png",
     alt: "RBEAUTY matte hold pomade",
     includes: "100g jar",
     composition: "Water-based styling formula",
@@ -79,7 +79,7 @@ const PRODUCTS = [
     originalPrice: 5200,
     description:
       "Cut cape with clip closure plus dual combs — station essentials for clean, tidy cuts.",
-    image: "/assets/images/rbeauty-tools-accessories.png",
+    image: "/assets/images/rbeauty-tools-accessories.blk1.png",
     alt: "RBEAUTY station cape and comb set",
     includes: "Cape, wide comb, fine comb",
     composition: "Nylon cape, plastic combs",
@@ -96,7 +96,7 @@ const PRODUCTS = [
     originalPrice: 39900,
     description:
       "Curated starter kit with clipper, shear, styling finish and station accessories — gear up in one go.",
-    image: "/assets/images/rbeauty-barber-kits.png",
+    image: "/assets/images/rbeauty-barber-kits.blk1.png",
     alt: "RBEAUTY starter barber kit",
     includes: "Clipper, shear, pomade, cape, combs",
     composition: "Mixed station kit",

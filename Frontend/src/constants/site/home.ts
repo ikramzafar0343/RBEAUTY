@@ -25,7 +25,7 @@ export const SHOP_RANGE_CATEGORIES = [
     alt: `${brandName} clippers and trimmers`,
     tone: "blush",
     icon: "stitch",
-    cta: "Shop Clippers & Trimmers",
+    cta: "Explore All",
   },
   {
     id: "shears-scissors",
@@ -36,7 +36,7 @@ export const SHOP_RANGE_CATEGORIES = [
     alt: `${brandName} shears and scissors`,
     tone: "mint",
     icon: "leather",
-    cta: "Shop Shears & Scissors",
+    cta: "Explore All",
   },
   {
     id: "styling-products",
@@ -47,7 +47,7 @@ export const SHOP_RANGE_CATEGORIES = [
     alt: `${brandName} styling products`,
     tone: "blush",
     icon: "balance",
-    cta: "Shop Styling Products",
+    cta: "Explore All",
   },
   {
     id: "tools-accessories",
@@ -58,7 +58,7 @@ export const SHOP_RANGE_CATEGORIES = [
     alt: `${brandName} tools and accessories`,
     tone: "mint",
     icon: "shield",
-    cta: "Shop Tools & Accessories",
+    cta: "Explore All",
   },
   {
     id: "barber-kits",
@@ -69,7 +69,7 @@ export const SHOP_RANGE_CATEGORIES = [
     alt: `${brandName} barber kits`,
     tone: "blush",
     icon: "stitch",
-    cta: "Explore Barber Kits",
+    cta: "Explore All",
   },
 ] as const;
 
@@ -142,7 +142,8 @@ export const GLOW_STATS_COPY =
   "Clippers, shears, styling products and kits that earn their place on your station.";
 export const GLOW_STATS_CTA = "Shop the Collection";
 export const GLOW_STATS_CTA_HREF = "/collections/all";
-export const GLOW_STATS_IMAGE = RBEAUTY.glow;
+/** Closing banner is text-on-brand colour only — no photo. */
+export const GLOW_STATS_IMAGE = "";
 export const GLOW_STATS_ALT = `${brandName} barber collection`;
 
 export const HOME_TESTIMONIALS_BADGE = "Customer reviews";
@@ -195,30 +196,6 @@ export const HOME_FAQ = [
       "RBEAUTY offers clippers and trimmers, shears and scissors, styling products, tools and accessories, and curated barber kits for professionals and serious groomers in Pakistan.",
   },
   {
-    id: "matching-pairs",
-    question: "What are Barber Kits?",
-    answer:
-      "Barber Kits are curated combinations of tools and products designed to help you set up or restock a station. Available items and inclusions are shown on each kit page.",
-  },
-  {
-    id: "buy-separately",
-    question: "Can I buy items separately?",
-    answer:
-      "Yes. Browse each category for individual clippers, shears, products and accessories. Where a kit is sold as one product, its page shows how it is purchased.",
-  },
-  {
-    id: "size",
-    question: "How do I choose the right option?",
-    answer:
-      "Check blade, size and specification details on each product page. Contact us on WhatsApp if you need help matching gear to your workflow.",
-  },
-  {
-    id: "availability",
-    question: "How can I check product availability?",
-    answer:
-      "Available options and stock status are displayed on each product page and may change as items sell.",
-  },
-  {
     id: "delivery",
     question: "Do you deliver across Pakistan?",
     answer:
@@ -229,12 +206,6 @@ export const HOME_FAQ = [
     question: "How do I pay?",
     answer:
       "Payment is cash on delivery. Please keep the order total ready when your parcel arrives.",
-  },
-  {
-    id: "care",
-    question: "Where can I find care instructions?",
-    answer:
-      "Look for materials and care information on the individual product page. Clean and oil tools as recommended for blade and shear longevity.",
   },
   {
     id: "contact",

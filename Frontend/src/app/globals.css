@@ -221,9 +221,11 @@
   text-transform: uppercase;
   white-space: nowrap;
   line-height: 1;
+  color: var(--header-ink, var(--color-brand-primary, #111111));
 }
 
-.brand-logo-mark.is-light .brand-logo-mark-text {
+.brand-logo-mark.is-light .brand-logo-mark-text,
+[data-rbeauty-header].site-header--overlay .brand-logo-mark-text {
   color: #ffffff;
 }
 

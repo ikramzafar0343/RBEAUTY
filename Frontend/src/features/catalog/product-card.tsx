@@ -104,6 +104,17 @@ export function ProductCard({
       }}
     >
       <Link href={href} className="product-card-hit" aria-label={product.title} />
+      <form action={toggleWishlistAction} className="product-card-heart-form">
+        <input type="hidden" name="productId" value={product.id} />
+        <button
+          type="submit"
+          className={cn("product-card-wishlist", wished && "is-active")}
+          aria-label={wished ? `Remove ${product.title} from wishlist` : `Add ${product.title} to wishlist`}
+          aria-pressed={wished}
+        >
+          <IconHeart />
+        </button>
+      </form>
       <div className="product-card-media" aria-hidden={photos[0] ? true : undefined}>
         <span className="product-card-glow" aria-hidden="true" />
         <div className="product-card-product">
@@ -133,17 +144,6 @@ export function ProductCard({
         <span className="card-brand-chip" aria-hidden="true">
           <Logo size="product" linked={false} />
         </span>
-        <form action={toggleWishlistAction} className="product-card-heart-form">
-          <input type="hidden" name="productId" value={product.id} />
-          <button
-            type="submit"
-            className={cn("product-card-wishlist", wished && "is-active")}
-            aria-label={wished ? `Remove ${product.title} from wishlist` : `Add ${product.title} to wishlist`}
-            aria-pressed={wished}
-          >
-            <IconHeart />
-          </button>
-        </form>
       </div>
       <div className="product-card-copy">
         <h3 className="product-card-name">{product.title}</h3>

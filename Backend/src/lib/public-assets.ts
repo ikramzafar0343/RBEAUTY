@@ -74,11 +74,27 @@ const PUBLIC_ASSET_ALIASES: Record<string, string> = {
   "/assets/videos/hero-horse-alpha-sd.mp4": RBEAUTY.hero,
 };
 
+/** Map replaced marketing rasters onto cache-busted filenames (`*.blk1.*`). */
+function withAssetVersion(src: string): string {
+  const pathOnly = src.split(/[?#]/)[0] ?? src;
+  if (!pathOnly.startsWith("/assets/images/")) {
+    return pathOnly;
+  }
+  if (/rbeauty-mark/i.test(pathOnly) || /\.blk1\./i.test(pathOnly)) {
+    return pathOnly;
+  }
+  if (pathOnly.includes("/assets/videos/")) {
+    return pathOnly;
+  }
+  return pathOnly.replace(/(\.[a-z0-9]+)$/i, ".blk1$1");
+}
+
 export function resolvePublicAssetSrc(src: string): string {
   const trimmed = String(src ?? "").trim();
   if (!trimmed) {
     return trimmed;
   }
   const pathOnly = trimmed.split(/[?#]/)[0] ?? trimmed;
-  return PUBLIC_ASSET_ALIASES[pathOnly] ?? PUBLIC_ASSET_ALIASES[trimmed] ?? trimmed;
+  const resolved = PUBLIC_ASSET_ALIASES[pathOnly] ?? PUBLIC_ASSET_ALIASES[trimmed] ?? pathOnly;
+  return withAssetVersion(resolved);
 }

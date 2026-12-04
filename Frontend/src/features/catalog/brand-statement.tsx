@@ -15,8 +15,8 @@ export function BrandStatement({ image }: { image: string }) {
     <section className="glow-stats vd-footer-trail-host" aria-labelledby="glow-stats-title">
       <ProgressCurve from="white" to="forest" />
       <FooterTrail />
-      <div className="glow-stats-media" aria-hidden={!image}>
-        {image ? (
+      {image ? (
+        <div className="glow-stats-media" aria-hidden="true">
           <CmsImage
             src={image}
             alt={GLOW_STATS_ALT}
@@ -25,9 +25,9 @@ export function BrandStatement({ image }: { image: string }) {
             sizes="100vw"
             className="glow-stats-image"
           />
-        ) : null}
-        <span className="glow-stats-veil" />
-      </div>
+          <span className="glow-stats-veil" />
+        </div>
+      ) : null}
       <div className="glow-stats-inner">
         <div className="glow-stats-copy">
           <h2 id="glow-stats-title" className="glow-stats-title">

@@ -12,7 +12,15 @@ import { DEFAULT_MEGA_MENUS, type MegaMenuId, type StorefrontMegaMenu, type Stor
 import { HeaderBrand } from "@/features/navigation/header-brand";
 import { HeaderMegaPanel } from "@/features/navigation/header-mega-panel";
 import { HeaderMobileMenu } from "@/features/navigation/header-mobile-menu";
-import { formatBadge, hasMenu, isExactActive, isHomePath, isSectionActive, mergeNavLinks } from "@/features/navigation/header-nav-model";
+import {
+  formatBadge,
+  hasMenu,
+  isExactActive,
+  isHomePath,
+  isMediaHeroPath,
+  isSectionActive,
+  mergeNavLinks,
+} from "@/features/navigation/header-nav-model";
 import { ChevronIcon, HeaderNavLabel, HeaderUtilityVisual } from "@/features/navigation/header-parts";
 import { SearchModal } from "@/features/navigation/search-modal";
 import { SiteToast } from "@/features/navigation/site-toast";
@@ -62,13 +70,14 @@ export function SiteHeader({ cartCount, wishlistCount, megaMenus = DEFAULT_MEGA_
   const [searchOpen, setSearchOpen] = useState(false);
   const path = pathname.replace(/\/$/, "") || "/";
   const isHome = isHomePath(path);
+  const hasMediaHero = isMediaHeroPath(path);
   const menuId = useId();
   const megaPanelId = useId();
   const toggleRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const desktopNavRef = useRef<HTMLDivElement>(null);
 
-  const { scrolled, introActive } = useHeaderScrollState(pathname, isHome);
+  const { scrolled } = useHeaderScrollState(pathname, isHome, hasMediaHero);
   const disclosure = useDesktopDisclosure(desktopNavRef, pathname);
   const releaseMenuLock = useMobileMenuLock(open, setOpen, menuRef, toggleRef);
 
@@ -80,7 +89,8 @@ export function SiteHeader({ cartCount, wishlistCount, megaMenus = DEFAULT_MEGA_
     disclosure.setOpenId(null);
   }
 
-  const overlay = isHome && !scrolled && !open && !introActive;
+  // White chrome while sitting over a dark media hero; compact/frosted after scroll.
+  const overlay = hasMediaHero && !scrolled && !open;
   const tone = overlay ? "site-header-light" : "site-header-dark";
   const items = mergeNavLinks(navLinks);
   const openId = disclosure.openId;
@@ -96,6 +106,7 @@ export function SiteHeader({ cartCount, wishlistCount, megaMenus = DEFAULT_MEGA_
       className={cn(
         "site-header",
         isHome && "site-header--home",
+        hasMediaHero && "site-header--media-hero",
         overlay && "site-header--overlay",
         scrolled || open ? "site-header-scrolled site-header-compact" : "site-header-transparent",
         open && "site-header--menu-open",

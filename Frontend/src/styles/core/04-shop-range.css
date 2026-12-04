@@ -39,11 +39,16 @@
     opacity: 0;
     transform: translateY(10px);
     pointer-events: none;
+    white-space: nowrap;
     transition:
       opacity 400ms var(--shop-card-ease),
       transform 400ms var(--shop-card-ease),
       color var(--motion-ui) var(--motion-out),
       box-shadow var(--motion-ui) var(--motion-out);
+  }
+
+  .shop-range-card .shop-range-card-cta.vd-pill-cta .vd-pill-cta-label {
+    white-space: nowrap;
   }
 
   .shop-range-card .shop-range-card-cta.vd-pill-cta:hover,

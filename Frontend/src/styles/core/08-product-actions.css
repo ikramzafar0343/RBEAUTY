@@ -228,6 +228,15 @@
     }
   }
 
+  .cart-summary-label {
+    @apply mb-4 text-sm font-semibold text-brand-primary;
+    font-family: var(--font-ui);
+  }
+
+  .cart-summary-actions {
+    @apply mt-8 flex flex-col items-start gap-3;
+  }
+
   .cart-items-list {
     @apply flex flex-col gap-4;
   }

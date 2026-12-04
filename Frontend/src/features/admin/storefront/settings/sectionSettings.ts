@@ -7,7 +7,7 @@ import { BestSellerSettings, CategorySettings, HeroSettings } from "./HeroSettin
 import { ClosingSettings, FaqSettings, FooterSettings, LookbookSettings } from "./LookbookFaqSettings";
 import { CheckoutSettings, PagesSettings } from "./PagesCheckoutSettings";
 import { NavigationSettings, ThemeSettings } from "./SiteSettings";
-import { BrandStorySettings, CustomiseSettings, WhyRbeautySettings } from "./StorySettings";
+import { BrandStorySettings, WhyRbeautySettings } from "./StorySettings";
 
 /** Settings panel rendered in the right-hand pane for each editor section. */
 export const SECTION_SETTINGS: Record<EditorSectionId, ComponentType<SectionEditorProps>> = {
@@ -15,7 +15,6 @@ export const SECTION_SETTINGS: Record<EditorSectionId, ComponentType<SectionEdit
   categories: CategorySettings,
   bestSellers: BestSellerSettings,
   whyRbeauty: WhyRbeautySettings,
-  customise: CustomiseSettings,
   brandStory: BrandStorySettings,
   lookbook: LookbookSettings,
   faq: FaqSettings,

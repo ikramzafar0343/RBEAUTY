@@ -45,13 +45,6 @@
   }
 }
 
-[data-rbeauty-header] .site-header-link[aria-current="page"] .header-nav-label::after,
-[data-rbeauty-header] .site-header-link[data-current-section="true"] .header-nav-label::after,
-[data-rbeauty-header] .site-header-link[aria-expanded="true"] .header-nav-label::after {
-  transform: scaleX(1);
-  transform-origin: left center;
-}
-
 [data-rbeauty-header] .header-nav-chevron {
   display: inline-flex;
   align-items: center;

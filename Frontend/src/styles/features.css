@@ -1,7 +1,7 @@
 .features-section {
   position: relative;
   z-index: 1;
-  padding: 4.5rem 0 5rem;
+  padding: 2.5rem 0 4rem;
   overflow: hidden;
   background: #ffffff;
 }
@@ -17,7 +17,7 @@
 }
 
 .features-header {
-  margin: 0 auto 2.25rem;
+  margin: 0 auto 1.5rem;
   max-width: 42rem;
   text-align: center;
 }
@@ -75,6 +75,29 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   max-width: 52rem;
   margin-inline: auto;
+}
+
+/* Only the tip cards invert — section chrome stays light */
+.home-size-guide .feature-item,
+.home-flow .home-size-guide .feature-item {
+  background: #111111;
+  color: #ffffff;
+}
+
+.home-size-guide .feature-icon,
+.home-flow .home-size-guide .feature-icon {
+  background: #ffffff;
+  color: #111111;
+}
+
+.home-size-guide .feature-title,
+.home-flow .home-size-guide .feature-title {
+  color: #ffffff;
+}
+
+.home-size-guide .feature-desc,
+.home-flow .home-size-guide .feature-desc {
+  color: color-mix(in srgb, #ffffff 72%, transparent);
 }
 
 .feature-item {

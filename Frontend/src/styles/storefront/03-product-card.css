@@ -138,11 +138,16 @@
   display: flex;
   min-width: 0;
   flex-direction: column;
-  min-height: clamp(26rem, 58vw, 34rem);
-  padding: clamp(1.35rem, 2.2vw, 2rem) clamp(1.25rem, 2vw, 1.75rem) clamp(1.25rem, 2vw, 1.65rem);
+  /* Portrait tile: more vertical air for media + copy + CTA. */
+  aspect-ratio: 3 / 4;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  padding: clamp(1.15rem, 2vw, 1.75rem) clamp(1.1rem, 2vw, 1.65rem) clamp(1.1rem, 1.9vw, 1.55rem);
   border-radius: clamp(1.75rem, 2.5vw, 2.5rem);
   background: var(--home-soft, #f2f3f4);
   overflow: hidden;
+  box-sizing: border-box;
 }
 
 .product-card-hit {
@@ -159,7 +164,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 14rem;
+  min-height: 0;
+  padding-block: 0.35rem 0.15rem;
   overflow: hidden;
   pointer-events: none;
 }
@@ -191,8 +197,8 @@
   position: relative;
   z-index: 1;
   width: 100%;
-  height: min(18rem, 46vw);
-  max-height: 20rem;
+  height: 100%;
+  max-height: none;
 }
 
 /* Static shadow under the product — never transforms with the image. */
@@ -214,7 +220,7 @@
   z-index: 1;
   object-fit: contain;
   object-position: center center;
-  padding: 0.65rem 0.85rem;
+  padding: 1rem 1rem 0.75rem;
   background: transparent;
   mix-blend-mode: normal;
   filter: none;
@@ -243,10 +249,11 @@
 }
 
 .product-card-heart-form {
+  /* Sit above .product-card-hit so wishlist clicks aren't swallowed by the card link. */
   position: absolute;
   top: 0.85rem;
   right: 0.85rem;
-  z-index: 3;
+  z-index: 4;
   margin: 0;
   pointer-events: auto;
 }

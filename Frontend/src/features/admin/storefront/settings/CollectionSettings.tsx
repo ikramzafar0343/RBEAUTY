@@ -61,10 +61,12 @@ export function CollectionSettings({ document, setContent, previewPath }: Sectio
         <MediaField
           key={selected}
           label="Banner photo or video"
-          hint="Removing it restores the stock banner."
+          hint="Removing it restores the stock banner. Photos fill the arch — background removal stays off."
           value={content.collectionImages[selected] ?? ""}
           poster={content.collectionImagePosters[selected] ?? ""}
           allowVideo
+          fit="cover"
+          defaultCutout={false}
           aspect="aspect-[16/9]"
           onChange={(src, poster) => {
             setContent("collectionImages", (current) => ({ ...current, [selected]: src }));

@@ -14,24 +14,50 @@
 
 /* Skip layout/paint for off-screen sections until near viewport. */
 
-.home-flow .best-sellers,
-.home-flow .brand-story,
 .home-flow .features-section,
 .home-flow .home-faq,
 .home-flow .home-testimonials,
 .home-flow .home-rider-gallery,
-.home-flow .glow-stats,
-.home-flow .ritual-finder {
+.home-flow .glow-stats {
   content-visibility: auto;
   contain-intrinsic-size: auto 720px;
 }
 
-.home-flow .ritual-finder,
-.home-flow .best-sellers,
-.home-flow .brand-story,
-.home-flow .features-section,
+.home-flow .brand-story {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 420px;
+}
+
+.home-flow .best-sellers {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 640px;
+}
+
+/* Ritual finder keeps content-visibility off: open listboxes paint past the
+ * section box, and paint containment would clip the menu mid-option. */
+
 .home-flow .home-faq {
   padding-block: var(--home-section-space);
+}
+
+/* Brand story: balanced band — not a full section-space void above/below. */
+.home-flow .brand-story {
+  padding-block: clamp(1.75rem, 3.5vw, 3rem);
+}
+
+/* Finder → shop-range: keep top air under the hero title, tighten the handoff. */
+.home-flow .ritual-finder {
+  padding-block: clamp(2.25rem, 4vw, 3.5rem) clamp(0.85rem, 1.8vw, 1.35rem);
+}
+
+/* Shop-range signature → Customer favorites: cut the stacked section air. */
+.home-flow .best-sellers {
+  padding-block: clamp(1.5rem, 3vw, 2.75rem) clamp(1.25rem, 2.5vw, 2.25rem);
+}
+
+/* Best-sellers CTA → Why RBEAUTY: same tighter handoff. */
+.home-flow .features-section {
+  padding-block: clamp(1.5rem, 3vw, 2.75rem) clamp(2.5rem, 5vw, 4.5rem);
 }
 
 .home-flow .best-sellers,
@@ -57,7 +83,7 @@
 }
 
 .home-flow .shop-range-inner {
-  padding-block: var(--home-section-space);
+  padding-block: clamp(1.5rem, 3vw, 2.75rem) clamp(1rem, 2vw, 1.75rem);
 }
 
 .home-flow .shop-range-header,
@@ -98,11 +124,11 @@
 .home-flow .home-hero {
   padding-left: var(--hero-side-inset, var(--home-gutter));
   padding-right: var(--hero-side-inset, var(--home-gutter));
-  padding-top: var(--hero-top-pad, 0.85rem);
+  padding-top: 0;
 }
 
 .home-flow .home-hero-panel {
-  border-radius: var(--home-radius-hero) var(--home-radius-hero) 0 0;
+  border-radius: 0;
 }
 
 .home-flow .home-hero-wordmark-line,

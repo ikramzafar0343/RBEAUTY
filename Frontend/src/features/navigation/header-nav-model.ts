@@ -61,7 +61,23 @@ function stripLocale(pathname: string): string {
 }
 
 export function isHomePath(path: string): boolean {
-  return path === "/" || path === "/en";
+  const p = stripLocale(path);
+  return p === "/";
+}
+
+/** Pages whose first viewport is a dark full-bleed media hero (header should go white). */
+export function isMediaHeroPath(path: string): boolean {
+  const p = stripLocale(path);
+  if (isHomePath(p)) {
+    return true;
+  }
+  if (p === "/best-sellers" || p.startsWith("/best-sellers/")) {
+    return true;
+  }
+  if (p === "/collections" || p.startsWith("/collections/")) {
+    return true;
+  }
+  return false;
 }
 
 export function hasMenu(item: MainNavItem): boolean {

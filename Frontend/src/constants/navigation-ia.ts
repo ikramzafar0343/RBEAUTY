@@ -133,6 +133,30 @@ export const MEGA_FEATURED: Record<string, MegaFeaturedSection> = {
         href: "/collections/barber-kits",
         imageKey: "barber-kits",
       },
+      {
+        id: "mega-shop-all",
+        label: "Shop All",
+        href: "/collections/all",
+        imageKey: "collection",
+      },
+      {
+        id: "mega-shop-best-sellers",
+        label: "Best Sellers",
+        href: "/best-sellers",
+        imageKey: "highlights",
+      },
+      {
+        id: "mega-shop-about",
+        label: "Our Story",
+        href: "/about-us",
+        imageKey: "about",
+      },
+      {
+        id: "mega-shop-gear-guide",
+        label: "Gear Guide",
+        href: "/size-guide",
+        imageKey: "glow",
+      },
     ],
   },
 };

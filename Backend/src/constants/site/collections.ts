@@ -26,7 +26,7 @@ export const FOOTER_NAV = [
     title: "Help",
     links: [
       { label: "Contact", href: "/contact" },
-      { label: "Size Guide", href: "/size-guide" },
+      { label: "Gear Guide", href: "/size-guide" },
       { label: "Shipping & Delivery", href: "/shipping" },
       { label: "Returns & Exchanges", href: "/returns" },
       { label: "FAQs", href: "/faq" },
@@ -60,7 +60,7 @@ export const COLLECTION_HEROES: Record<
   all: {
     first: "The",
     second: "Collection",
-    image: RBEAUTY.collection,
+    image: RBEAUTY.look01,
     alt: `${brandName} collection`,
     tone: "mint",
     intro:
@@ -71,7 +71,7 @@ export const COLLECTION_HEROES: Record<
   new: {
     first: "New",
     second: "Arrivals",
-    image: RBEAUTY.newArrivals,
+    image: RBEAUTY.look02,
     alt: `${brandName} new arrivals`,
     tone: "olive",
     intro: "Explore the latest tools and products added to the RBEAUTY station lineup.",
@@ -81,7 +81,7 @@ export const COLLECTION_HEROES: Record<
   "clippers-trimmers": {
     first: "Clippers &",
     second: "Trimmers",
-    image: RBEAUTY.clippersTrimmers,
+    image: RBEAUTY.look03,
     alt: `${brandName} clippers and trimmers`,
     tone: "olive",
     intro:
@@ -93,7 +93,7 @@ export const COLLECTION_HEROES: Record<
   "shears-scissors": {
     first: "Shears &",
     second: "Scissors",
-    image: RBEAUTY.shearsScissors,
+    image: RBEAUTY.look04,
     alt: `${brandName} shears and scissors`,
     tone: "mint",
     intro:
@@ -105,7 +105,7 @@ export const COLLECTION_HEROES: Record<
   "styling-products": {
     first: "Styling",
     second: "Products",
-    image: RBEAUTY.stylingProducts,
+    image: RBEAUTY.look05,
     alt: `${brandName} styling products`,
     tone: "olive",
     intro:
@@ -117,7 +117,7 @@ export const COLLECTION_HEROES: Record<
   "tools-accessories": {
     first: "Tools &",
     second: "Accessories",
-    image: RBEAUTY.toolsAccessories,
+    image: RBEAUTY.look06,
     alt: `${brandName} tools and accessories`,
     tone: "mint",
     intro:
@@ -129,7 +129,7 @@ export const COLLECTION_HEROES: Record<
   "barber-kits": {
     first: "Barber",
     second: "Kits",
-    image: RBEAUTY.barberKits,
+    image: RBEAUTY.storyPrimary,
     alt: `${brandName} barber kits`,
     tone: "olive",
     intro:

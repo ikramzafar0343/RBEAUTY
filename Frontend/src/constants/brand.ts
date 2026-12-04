@@ -28,23 +28,24 @@ export const heroSupport =
   "Clippers, shears, styling products and station kits — built for the chair and the craft.";
 export const heroCtaLabel = "Shop the Collection";
 export const heroCtaHref = "/collections/all";
-export const heroProductSrc = "/assets/images/rbeauty-hero-cutout.webp";
+export const heroProductSrc = "/assets/images/rbeauty-hero-cutout.blk1.webp";
 export const heroProductAlt = `${brandName} barber collection`;
 /** Empty by default: the hero shows the full-silhouette still cutout until an admin uploads a clip. */
 export const heroVideoSrc = "";
 export const heroVideoMobileSrc = "";
-export const heroVideoPosterSrc = "/assets/images/rbeauty-hero-cutout.webp";
+export const heroVideoPosterSrc = "/assets/images/rbeauty-hero-cutout.blk1.webp";
 export const heroWaveText = "Discover the RBEAUTY Collection";
 export const heroExploreLabel = "Explore Barber Kits";
 export const brandStoryLead = "is built around a simple idea:";
 export const brandStoryMid = "every cut deserves tools with a real edge";
 export const brandStoryEnd =
   "— sharp clippers, precise shears, styling products and kits ready for the station.";
-export const brandStoryPrimarySrc = "/assets/images/rbeauty-story-primary.jpg";
+export const brandStoryPrimarySrc = "/assets/images/rbeauty-story-primary.blk1.jpg";
 export const brandStoryPrimaryAlt = `${brandName} barber gear`;
-export const brandStorySecondarySrc = "/assets/images/rbeauty-story-secondary.png";
+/** Solid photo (JPG) — avoid transparent PNG cut-outs in this section. */
+export const brandStorySecondarySrc = "/assets/images/rbeauty-look-02.blk1.jpg";
 export const brandStorySecondaryAlt = `${brandName} tool detail`;
-export const brandStoryPortraitSrc = "/assets/images/rbeauty-story-portrait.png";
+export const brandStoryPortraitSrc = "/assets/images/rbeauty-look-01.blk1.jpg";
 export const brandStoryPortraitAlt = `${brandName} station look`;
 export const footerStatementLead =
   "RBEAUTY equips barbers with clippers, shears, styling products and kits that earn their place on the station.";

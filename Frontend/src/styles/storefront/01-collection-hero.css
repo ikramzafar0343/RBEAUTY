@@ -61,59 +61,17 @@
   isolation: isolate;
   display: grid;
   place-items: center;
-  min-height: 28rem;
-  height: auto;
-  padding: 8rem 1.5rem 7.5rem;
+  min-height: clamp(22rem, 58vw, 34rem);
+  padding: 7.5rem 1.5rem 6.5rem;
   overflow: hidden;
   text-align: center;
-  background: var(--color-brand-bg);
-}
-
-.collection-hero::before,
-.collection-hero::after {
-  content: "";
-  position: absolute;
-  z-index: 0;
-  border-radius: 50%;
-  pointer-events: none;
-  filter: blur(42px);
-}
-
-.collection-hero::before {
-  width: min(26rem, 70vw);
-  height: min(26rem, 70vw);
-  left: -6%;
-  top: 8%;
-  background: color-mix(in srgb, var(--color-brand-blush) 58%, transparent);
-  animation: collection-hero-drift 18s ease-in-out infinite;
-}
-
-.collection-hero::after {
-  width: min(28rem, 74vw);
-  height: min(28rem, 74vw);
-  right: -8%;
-  bottom: 12%;
-  background: color-mix(in srgb, var(--color-brand-mint) 64%, transparent);
-  animation: collection-hero-drift 22s ease-in-out infinite reverse;
-}
-
-.collection-hero--olive::after {
-  background: color-mix(in srgb, var(--color-brand-accent) 48%, transparent);
-}
-
-.collection-hero--blush::before {
-  background: color-mix(in srgb, var(--color-brand-blush) 72%, transparent);
-}
-
-.collection-hero--blush::after {
-  background: color-mix(in srgb, var(--color-brand-blush) 32%, transparent);
+  background: var(--color-brand-primary);
 }
 
 @media (min-width: 768px) {
   .collection-hero {
-    grid-template-columns: minmax(0, 1fr);
-    min-height: 36rem;
-    padding: 9rem 2.5rem 8.5rem;
+    min-height: clamp(28rem, 48vw, 40rem);
+    padding: 9rem 2.5rem 8rem;
   }
 }
 
@@ -136,76 +94,36 @@
   letter-spacing: -0.03em;
   line-height: 1.05;
   text-transform: none;
-  color: var(--color-brand-primary);
+  color: #fff;
   white-space: normal;
-  text-shadow: 0 10px 32px color-mix(in srgb, var(--color-brand-bg) 88%, transparent);
+  text-shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
 }
 
 .collection-hero-title-accent {
   font-style: italic;
   font-weight: 500;
-  color: var(--color-brand-accent);
+  color: color-mix(in srgb, #fff 82%, var(--color-brand-accent));
 }
 
 .collection-hero-stage {
   position: absolute;
   inset: 0;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  z-index: 0;
   pointer-events: none;
 }
 
-.collection-hero-pill {
+.collection-hero-media {
+  object-fit: cover;
+  object-position: center center;
+}
+
+.collection-hero-shade {
   position: absolute;
-  left: 50%;
-  top: 52%;
-  z-index: 0;
-  width: min(20rem, 52vw);
-  height: min(20rem, 52vw);
-  border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    color-mix(in srgb, var(--color-brand-mint) 82%, white) 0%,
-    color-mix(in srgb, var(--color-brand-mint) 28%, transparent) 52%,
-    transparent 74%
-  );
-  transform: translate(-50%, -50%);
-  filter: blur(16px);
-  animation: collection-hero-glow 8s ease-in-out infinite;
-}
-
-.collection-hero--olive .collection-hero-pill {
-  background: radial-gradient(
-    circle,
-    color-mix(in srgb, var(--color-brand-accent) 70%, white) 0%,
-    color-mix(in srgb, var(--color-brand-accent) 22%, transparent) 52%,
-    transparent 74%
-  );
-}
-
-.collection-hero--blush .collection-hero-pill {
-  background: radial-gradient(
-    circle,
-    color-mix(in srgb, var(--color-brand-blush) 86%, white) 0%,
-    color-mix(in srgb, var(--color-brand-blush) 30%, transparent) 52%,
-    transparent 74%
-  );
-}
-
-.collection-hero-product {
-  position: relative;
+  inset: 0;
   z-index: 1;
-  display: block;
-  width: auto;
-  height: min(28rem, 62vh);
-  max-width: 17rem;
-  object-fit: contain;
-  background: transparent;
-  filter: blur(2.5px) drop-shadow(0 22px 24px rgba(63, 55, 52, 0.14));
-  opacity: 0.92;
-  animation: collection-hero-float 6.4s ease-in-out infinite;
+  background:
+    linear-gradient(180deg, rgba(12, 12, 12, 0.28) 0%, rgba(12, 12, 12, 0.18) 42%, rgba(12, 12, 12, 0.42) 100%),
+    radial-gradient(ellipse at center, transparent 18%, rgba(12, 12, 12, 0.28) 100%);
 }
 
 .collection-hero-fade {
@@ -213,14 +131,13 @@
   left: 0;
   right: 0;
   bottom: 0;
-  z-index: 4;
-  height: 9.5rem;
+  z-index: 2;
+  height: 7.5rem;
   pointer-events: none;
   background: linear-gradient(
     180deg,
     transparent 0%,
-    color-mix(in srgb, var(--color-brand-bg) 42%, transparent) 38%,
-    color-mix(in srgb, var(--color-brand-bg) 82%, transparent) 72%,
+    color-mix(in srgb, var(--color-brand-bg) 55%, transparent) 48%,
     var(--color-brand-bg) 100%
   );
 }

@@ -20,13 +20,15 @@ export function hideIntro(nodes: HeroNodes): void {
 }
 
 export function settleEntrance(nodes: HeroNodes): void {
-  // Panel owns the settled olive fill; hide the intro-only backdrop copy.
+  // Colour mode: panel owns the settled fill — hide the intro plate.
+  // Image / video mode: cover media lives on this plate — keep it full-bleed.
   if (nodes.backdrop) {
+    const keepMedia = nodes.panel.dataset.backdropMedia === "true";
     gsap.set(nodes.backdrop, {
       scale: 1,
-      opacity: 0,
-      visibility: "hidden",
-      clearProps: "willChange",
+      opacity: keepMedia ? 1 : 0,
+      visibility: keepMedia ? "visible" : "hidden",
+      clearProps: keepMedia ? "willChange,transform" : "willChange",
     });
   }
   if (nodes.wordmarkReveal) {

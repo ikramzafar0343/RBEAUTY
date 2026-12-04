@@ -9,6 +9,11 @@
   width: min(22rem, 78vw);
 }
 
+.best-sellers-rail-track .product-card {
+  aspect-ratio: 3 / 4;
+  height: auto;
+}
+
 @media (max-width: 767px) {
   .best-sellers-rail-controls {
     gap: 0.45rem;
@@ -82,7 +87,7 @@
   position: relative;
   z-index: 3;
   width: 100%;
-  height: clamp(80px, 9vw, 136px);
+  height: clamp(48px, 5.5vw, 88px);
   margin: 0;
   line-height: 0;
   background: var(--curve-from);
@@ -101,7 +106,7 @@
 
 @media (max-width: 767px) {
   .home-progress-curve {
-    height: clamp(64px, 16vw, 96px);
+    height: clamp(40px, 10vw, 64px);
   }
 }
 

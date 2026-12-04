@@ -96,9 +96,22 @@
   color: #fff;
 }
 
-.site-header--home.site-header--overlay .site-header-link,
-.site-header--home.site-header--overlay .site-header-icon-btn {
+.site-header--overlay .site-header-link,
+.site-header--overlay .site-header-icon-btn,
+.site-header--overlay .header-utility,
+.site-header--overlay .header-menu-toggle {
   color: rgba(255, 255, 255, 0.96);
+}
+
+.site-header--overlay .header-brand-mark .brand-logo-mark-text,
+.site-header--overlay .brand-logo-mark.is-light .brand-logo-mark-text {
+  color: #ffffff;
+}
+
+.site-header--overlay .site-header-menu-btn.is-overlay {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
 }
 
 .home-faq-answer-wrap {
@@ -191,8 +204,8 @@
 
 .header-mega-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(0.85rem, 1.8vw, 1.35rem);
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: clamp(0.45rem, 0.9vw, 0.75rem);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -201,9 +214,10 @@
 .header-mega-card {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 0.45rem;
   text-decoration: none;
   color: inherit;
+  min-width: 0;
 }
 
 .header-mega-card-media {
@@ -211,16 +225,13 @@
   display: block;
   aspect-ratio: 1 / 1.05;
   overflow: hidden;
-  border-radius: 1.15rem;
+  border-radius: 0.75rem;
   background: #eceae4;
 }
 
 .header-mega-card-img {
-  object-fit: contain;
+  object-fit: cover;
   object-position: center;
-  padding: 10%;
-  background: transparent;
-  filter: drop-shadow(0 10px 14px rgba(105, 38, 43, 0.12));
 }
 
 .header-mega-card-placeholder {
@@ -236,8 +247,9 @@
   display: block;
   text-align: center;
   font-family: var(--font-body);
-  font-size: 0.92rem;
+  font-size: clamp(0.62rem, 0.72vw, 0.78rem);
   font-weight: 600;
+  line-height: 1.25;
   color: var(--home-ink, #111111);
 }
 

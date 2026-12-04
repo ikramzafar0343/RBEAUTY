@@ -18,25 +18,6 @@
   transition: color var(--motion-ui) var(--motion-out);
 }
 
-.site-header-link::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0.15rem;
-  height: 1.5px;
-  transform: scaleX(0);
-  transform-origin: left center;
-  background: currentColor;
-  transition: transform 0.75s var(--motion-out);
-  pointer-events: none;
-}
-
-.site-header-link:hover::after,
-.site-header-link:focus-visible::after {
-  transform: scaleX(1);
-}
-
 /* —— Ritual finder bar —— */
 
 .home-flow .ritual-finder-bar {
@@ -47,7 +28,13 @@
 
 .home-flow .ritual-finder-select {
   border-radius: var(--home-radius-pill);
-  transition: box-shadow var(--motion-ui) var(--motion-out);
+  transition:
+    box-shadow var(--motion-ui) var(--motion-out),
+    border-color var(--motion-ui) var(--motion-out);
+}
+
+.home-flow .ritual-finder-menu {
+  border-radius: 1.15rem;
 }
 
 .home-flow .ritual-finder-select:focus-visible {

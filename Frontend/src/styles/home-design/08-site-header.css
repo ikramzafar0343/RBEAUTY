@@ -14,9 +14,7 @@
   }
 
   [data-rbeauty-header] .site-header-link:hover .header-nav-label::after,
-  [data-rbeauty-header] .site-header-link[aria-current="page"] .header-nav-label::after,
-  [data-rbeauty-header] .site-header-link[data-current-section="true"] .header-nav-label::after,
-  [data-rbeauty-header] .site-header-link[aria-expanded="true"] .header-nav-label::after {
+  [data-rbeauty-header] .site-header-link:focus-visible .header-nav-label::after {
     transform: scaleX(1);
   }
 
@@ -27,13 +25,13 @@
   }
 }
 
-/* —— VOLDOG-style overlay header —— */
+/* —— Overlay header over dark media heroes —— */
 
-.site-header--home.site-header--overlay {
+.site-header--overlay {
   color: #fff;
 }
 
-.site-header--home.site-header--overlay .site-header-frost {
+.site-header--overlay .site-header-frost {
   display: none;
 }
 
@@ -59,7 +57,7 @@
 
 @media (max-width: 1023px) {
   .site-header-shell--voldog,
-  .site-header--home.site-header--overlay .site-header-shell--voldog,
+  .site-header--overlay .site-header-shell--voldog,
   .site-header-scrolled .site-header-shell--voldog,
   .site-header-compact .site-header-shell--voldog {
     position: relative;
@@ -97,6 +95,12 @@
     max-width: min(46vw, 11rem);
     z-index: 1;
     pointer-events: auto;
+  }
+
+  /* Home hero already owns the brand mark — hide header RBEAUTY while overlaying. */
+  .site-header--home.site-header--overlay .site-header-brand {
+    visibility: hidden;
+    pointer-events: none;
   }
 
   .site-header-brand .brand-logo-mark--nav .brand-logo-mark-img,
@@ -148,9 +152,9 @@
   }
 }
 
-/* Sit a touch lower in the hero green band when overlaying */
+/* Sit a touch lower into the hero when overlaying */
 
-.site-header--home.site-header--overlay .site-header-shell--voldog {
+.site-header--overlay .site-header-shell--voldog {
   min-height: 6.15rem;
   padding-top: clamp(1.35rem, 2.4vw, 1.85rem);
   padding-bottom: 0.95rem;

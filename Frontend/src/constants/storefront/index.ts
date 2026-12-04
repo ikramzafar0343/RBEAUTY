@@ -22,10 +22,13 @@ export {
 } from "@/constants/storefront/palette";
 export { resolveStorefrontTheme, themeToCss } from "@/constants/storefront/theme";
 export {
+  HERO_BACKDROP_MODES,
+  type HeroBackdropMode,
   MEGA_MENU_IDS,
   type MegaMenuId,
   PRODUCT_HIGHLIGHTS_FLOAT_SLOTS,
   type ProductHighlightsFloatId,
+  PRODUCT_HIGHLIGHT_ICONS,
   SHOP_CATEGORY_ICONS,
   type StorefrontCollectionSeo,
   type StorefrontCollectionTitle,
@@ -36,6 +39,8 @@ export {
   type StorefrontDisciplinesSection,
   type StorefrontFaqItem,
   type StorefrontFeature,
+  type StorefrontProductHighlight,
+  type StorefrontProductHighlightCorner,
   type StorefrontMatchingLook,
   type StorefrontMegaCard,
   type StorefrontMegaMenu,

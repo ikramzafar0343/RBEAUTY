@@ -4,7 +4,7 @@ import { IconBalance, IconLeather, IconShield, IconStitch } from "@/components/i
 import { CmsImage } from "@/components/media/cms-image";
 import { ProgressCurve } from "@/components/motion/progress-curve";
 import { brandName } from "@/constants/brand";
-import { PRODUCT_HIGHLIGHTS, PRODUCT_HIGHLIGHTS_ALT } from "@/constants/site";
+import type { StorefrontContent } from "@/constants/storefront";
 import { HighlightRibbons } from "@/features/catalog/highlight-ribbons";
 
 type IconProps = { className?: string | undefined };
@@ -16,7 +16,7 @@ const HIGHLIGHT_ICONS: Record<string, ComponentType<IconProps>> = {
   shield: IconShield,
 };
 
-function HighlightArrow({ corner }: { corner: (typeof PRODUCT_HIGHLIGHTS)[number]["corner"] }) {
+function HighlightArrow({ corner }: { corner: "tl" | "tr" | "bl" | "br" }) {
   const shafts = {
     tl: "M10 12c28 6 56 18 92 36",
     tr: "M110 12C82 18 54 30 18 48",
@@ -67,20 +67,23 @@ function HighlightBotanical({ className }: { className: string }) {
   );
 }
 
-export function ProductHighlights({ image }: { image: string }) {
+export function ProductHighlights({ content }: { content: StorefrontContent }) {
+  const image = content.productHighlightsImage;
+  const mark = content.productHighlightsMark.trim();
+  const lead = content.productHighlightsLead.trim();
+  const alt = content.productHighlightsAlt.trim() || `${brandName} highlight`;
+  const cards = content.productHighlightsCards;
+
   return (
-    <section className="product-highlights" aria-labelledby="product-highlights-title">
+    <section className="product-highlights" id="why-rbeauty" aria-labelledby="product-highlights-title">
       <ProgressCurve from="white" to="cream" />
       <HighlightBotanical className="product-highlights-vine" />
       <div className="product-highlights-inner">
         <h2 id="product-highlights-title" className="product-highlights-title">
-          Why {brandName}? <span className="section-mark">Because the pieces work better together.</span>
+          Why {brandName}?{mark ? <> <span className="section-mark">{mark}</span></> : null}
         </h2>
         <HighlightSquiggle />
-        <p className="product-highlights-lead">
-          Contemporary menswear with clean silhouettes, considered details and versatile combinations you can make your
-          own — sharp on their own, and even better as a complete look.
-        </p>
+        {lead ? <p className="product-highlights-lead">{lead}</p> : null}
         <div className="product-highlights-board">
           <HighlightRibbons />
           <div className="product-highlights-stage">
@@ -89,7 +92,7 @@ export function ProductHighlights({ image }: { image: string }) {
               {image ? (
                 <CmsImage
                   src={image}
-                  alt={PRODUCT_HIGHLIGHTS_ALT}
+                  alt={alt}
                   width={420}
                   height={880}
                   sizes="(max-width: 480px) 48vw, (max-width: 899px) 42vw, 34rem"
@@ -98,7 +101,7 @@ export function ProductHighlights({ image }: { image: string }) {
               ) : null}
             </div>
           </div>
-          {PRODUCT_HIGHLIGHTS.map((item) => {
+          {cards.map((item) => {
             const Icon = HIGHLIGHT_ICONS[item.icon] ?? IconLeather;
             return (
               <article key={item.id} className={`product-highlights-card product-highlights-card--${item.corner}`}>

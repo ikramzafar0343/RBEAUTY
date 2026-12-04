@@ -124,8 +124,10 @@ export function HeaderMobileMenu({
                           aria-expanded={expanded}
                           onClick={() => setExpandedId((id) => (id === item.id ? null : item.id))}
                         >
-                          {active ? <MenuArrowCue /> : null}
-                          <span>{item.label}</span>
+                          <span className="header-fullscreen-cue" aria-hidden="true">
+                            {active || expanded ? <MenuArrowCue /> : null}
+                          </span>
+                          <span className="header-fullscreen-label">{item.label}</span>
                         </button>
                         {expanded ? <Sublinks item={item} onClose={onClose} /> : null}
                       </>
@@ -136,8 +138,10 @@ export function HeaderMobileMenu({
                         aria-current={exact ? "page" : undefined}
                         onClick={onClose}
                       >
-                        {active ? <MenuArrowCue /> : null}
-                        <span>{item.label}</span>
+                        <span className="header-fullscreen-cue" aria-hidden="true">
+                          {active ? <MenuArrowCue /> : null}
+                        </span>
+                        <span className="header-fullscreen-label">{item.label}</span>
                       </Link>
                     )}
                   </motion.li>

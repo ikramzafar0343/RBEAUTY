@@ -25,6 +25,8 @@ export function MediaField({
   poster,
   onChange,
   allowVideo = false,
+  videoOnly = false,
+  showCutoutToggle = true,
   removable = true,
   aspect = "aspect-[4/3]",
   fit = "cover",
@@ -37,6 +39,10 @@ export function MediaField({
   poster?: string | undefined;
   onChange: (src: string, poster: string) => void;
   allowVideo?: boolean | undefined;
+  /** When true with allowVideo, only video files are accepted. */
+  videoOnly?: boolean | undefined;
+  /** Hide the studio cut-out checkbox (full-bleed photos/videos). */
+  showCutoutToggle?: boolean | undefined;
   removable?: boolean | undefined;
   aspect?: string | undefined;
   fit?: "cover" | "contain" | undefined;
@@ -47,6 +53,7 @@ export function MediaField({
   const [uploading, setUploading] = useState(false);
   const [cutout, setCutout] = useState(defaultCutout);
   const video = value !== "" && isVideoSrc(value);
+  const accept = videoOnly ? "video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" : allowVideo ? MEDIA_ACCEPT : IMAGE_ACCEPT;
 
   const onFile = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -55,7 +62,7 @@ export function MediaField({
       return;
     }
     setUploading(true);
-    const result = await uploadAdminMedia(file, { raw: !cutout });
+    const result = await uploadAdminMedia(file, { raw: !showCutoutToggle || !cutout });
     setUploading(false);
     if ("error" in result) {
       toast.error(result.error);
@@ -117,7 +124,7 @@ export function MediaField({
           <input
             id={inputId}
             type="file"
-            accept={allowVideo ? MEDIA_ACCEPT : IMAGE_ACCEPT}
+            accept={accept}
             className="sr-only"
             disabled={uploading}
             aria-label={`Upload ${label}`}
@@ -130,15 +137,17 @@ export function MediaField({
             Remove
           </Button>
         ) : null}
-        <label className="ml-auto inline-flex cursor-pointer items-center gap-1.5 text-[12.5px] text-(--a-fg-2)">
-          <input
-            type="checkbox"
-            checked={cutout}
-            onChange={(event) => setCutout(event.target.checked)}
-            className="size-3.5 accent-(--a-primary)"
-          />
-          Remove studio background
-        </label>
+        {showCutoutToggle ? (
+          <label className="ml-auto inline-flex cursor-pointer items-center gap-1.5 text-[12.5px] text-(--a-fg-2)">
+            <input
+              type="checkbox"
+              checked={cutout}
+              onChange={(event) => setCutout(event.target.checked)}
+              className="size-3.5 accent-(--a-primary)"
+            />
+            Remove studio background
+          </label>
+        ) : null}
       </div>
       {hint ? <p className="text-[12.5px] leading-snug text-(--a-fg-3)">{hint}</p> : null}
     </div>

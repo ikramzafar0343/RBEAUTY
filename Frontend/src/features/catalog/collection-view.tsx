@@ -15,16 +15,16 @@ import { getStorefront } from "@/lib/storefront";
 import { readWishlist } from "@/lib/wishlist-cookie";
 
 const SORTS = [
-  { id: "newest", label: "Newest", sort: "createdAt", order: "desc" as const },
-  { id: "price-asc", label: "Price low to high", sort: "price", order: "asc" as const },
-  { id: "price-desc", label: "Price high to low", sort: "price", order: "desc" as const },
-  { id: "title", label: "Name", sort: "title", order: "asc" as const },
+  { id: "newest", label: "Newest", shortLabel: "Newest", sort: "createdAt", order: "desc" as const },
+  { id: "price-asc", label: "Price low to high", shortLabel: "Price ↑", sort: "price", order: "asc" as const },
+  { id: "price-desc", label: "Price high to low", shortLabel: "Price ↓", sort: "price", order: "desc" as const },
+  { id: "title", label: "Name", shortLabel: "Name", sort: "title", order: "asc" as const },
 ];
 
 const BEST_SELLERS_HERO = {
   first: "Best",
   second: "Sellers",
-  image: "/assets/images/rbeauty-collection.png",
+  image: "/assets/images/rbeauty-story-primary.jpg",
   alt: `${brandName} best sellers`,
   tone: "mint" as const,
 };
@@ -135,16 +135,15 @@ export async function CollectionView({
     <div className="min-h-screen bg-brand-bg">
       <section className={`collection-hero collection-hero--${hero.tone}`}>
         <div className="collection-hero-stage" aria-hidden="true">
-          <div className="collection-hero-pill" />
           <CmsImage
             src={heroImage}
             alt=""
-            width={304}
-            height={637}
+            fill
             preload
-            sizes="(max-width: 767px) 12rem, 18rem"
-            className="collection-hero-product"
+            sizes="100vw"
+            className="collection-hero-media"
           />
+          <span className="collection-hero-shade" />
         </div>
         <div className="collection-hero-copy">
           <h1 className="collection-hero-title">
@@ -154,11 +153,8 @@ export async function CollectionView({
         <div className="collection-hero-fade" aria-hidden="true" />
       </section>
       <section className="collection-catalog">
-        {!bestSeller && !activeLook && storefront.content.collectionSeo[slug]?.intro ? (
-          <p className="features-support">{storefront.content.collectionSeo[slug]?.intro}</p>
-        ) : null}
         {activeLook ? (
-          <div style={{ marginBottom: "1.5rem" }}>
+          <div className="collection-look-banner">
             <p className="features-support">
               <Link href="/collections/matching-pairs" className="features-card-link">
                 All matching sets
@@ -195,18 +191,45 @@ export async function CollectionView({
             ))}
           </div>
         ) : null}
-        {products.length > 0 ? (
-          <nav className="collection-sort" aria-label="Sort">
-            {SORTS.map((item) => (
-              <Link
-                key={item.id}
-                href={`${basePath}?sort=${item.id}`}
-                className={item.id === selected?.id ? "collection-sort-active" : "collection-sort-link"}
-              >
-                {item.label}
-              </Link>
-            ))}
-          </nav>
+        {products.length > 0 || (!bestSeller && !activeLook && storefront.content.collectionSeo[slug]?.intro) ? (
+          <div className="collection-toolbar">
+            <div className="collection-toolbar-meta">
+              {products.length > 0 ? (
+                <p className="collection-toolbar-count">
+                  {products.length} product{products.length === 1 ? "" : "s"}
+                  {totalPages > 1 ? ` · page ${paginationPage}` : ""}
+                </p>
+              ) : null}
+              {!bestSeller && !activeLook && storefront.content.collectionSeo[slug]?.intro ? (
+                <p className="collection-toolbar-lead">{storefront.content.collectionSeo[slug]?.intro}</p>
+              ) : null}
+            </div>
+            {products.length > 0 ? (
+              <nav className="collection-sort" aria-label="Sort products">
+                <span className="collection-sort-label" id="collection-sort-label">
+                  Sort by
+                </span>
+                <div className="collection-sort-track" role="list" aria-labelledby="collection-sort-label">
+                  {SORTS.map((item) => {
+                    const active = item.id === selected?.id;
+                    return (
+                      <Link
+                        key={item.id}
+                        href={`${basePath}?sort=${item.id}`}
+                        role="listitem"
+                        className={active ? "collection-sort-active" : "collection-sort-link"}
+                        aria-current={active ? "true" : undefined}
+                        title={item.label}
+                      >
+                        <span className="collection-sort-text collection-sort-text--full">{item.label}</span>
+                        <span className="collection-sort-text collection-sort-text--short">{item.shortLabel}</span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </nav>
+            ) : null}
+          </div>
         ) : null}
         {before.length > 0 ? (
           <ProductGrid

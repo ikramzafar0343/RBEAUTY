@@ -81,7 +81,11 @@ export function asMegaMenus(value: unknown): Record<MegaMenuId, StorefrontMegaMe
     const merged = {
       headline: asBrandText(section.headline, fallback.headline),
       cards: fallback.cards.map((card, index) => {
-        const raw = incomingCards[index] ?? {};
+        const rawById = incomingCards.find((item) => asStoredText(item.id, "") === card.id);
+        const raw =
+          rawById ??
+          (incomingCards.length === fallback.cards.length ? incomingCards[index] : undefined) ??
+          {};
         let label = asStoredText(raw.label, card.label);
         if (
           (/\bpairs?\b/i.test(label) && /matching-pairs/.test(card.href)) ||
@@ -90,11 +94,18 @@ export function asMegaMenus(value: unknown): Record<MegaMenuId, StorefrontMegaMe
         ) {
           label = card.label;
         }
+        const storedImage = asStoredText(raw.image, card.image) || card.image;
+        // Mega cards are solid plate photos — drop legacy category cutout PNGs.
+        const image = /rbeauty-(?:clippers-trimmers|shears-scissors|styling-products|tools-accessories|barber-kits|new-arrivals|collection|highlights)\.png(?:$|\?)/i.test(
+          storedImage,
+        )
+          ? card.image
+          : storedImage;
         return {
           id: asStoredText(raw.id, card.id) || card.id,
           label,
           href: asPath(raw.href, card.href),
-          image: resolvePublicAssetSrc(asStoredText(raw.image, card.image) || card.image),
+          image: resolvePublicAssetSrc(image),
         };
       }),
     };
@@ -108,40 +119,11 @@ export function asMegaMenus(value: unknown): Record<MegaMenuId, StorefrontMegaMe
   return next;
 }
 
-/** Menswear storefront: equestrian custom-tack showcase stays permanently disabled. */
-export function asCustomTack(value: unknown): StorefrontCustomTack {
-  const record = asRecord(value);
-  const fallback = DEFAULT_CUSTOM_TACK;
-  const incoming = Array.isArray(record.options) ? record.options.map((item) => asRecord(item)) : [];
-  const rawBlob = `${asStoredText(record.title, "")} ${asStoredText(record.titleAccent, "")} ${asStoredText(record.lead, "")} ${incoming
-    .map((item) => `${asStoredText(item.title, "")} ${asStoredText(item.description, "")}`)
-    .join(" ")}`;
-  const staleCopy = /\b(saddle|bridle|tack|leather engraving|breast collar|reins|saddle pad|oak\s*&\s*rein|made for your ride)\b/i.test(
-    rawBlob,
-  );
-  if (staleCopy || !asStoredText(record.title, "") || incoming.length === 0) {
-    return {
-      ...fallback,
-      options: fallback.options.map((option) => ({ ...option })),
-      image: resolvePublicAssetSrc(fallback.image),
-    };
-  }
+/** Custom-tack / customise showcase stays permanently disabled. */
+export function asCustomTack(_value: unknown): StorefrontCustomTack {
   return {
-    title: asBrandText(record.title, fallback.title),
-    titleAccent: asBrandText(record.titleAccent, fallback.titleAccent),
-    lead: asBrandText(record.lead, fallback.lead),
-    image: resolvePublicAssetSrc(asStoredText(record.image, fallback.image) || fallback.image),
-    ctaLabel: asStoredText(record.ctaLabel, fallback.ctaLabel) || fallback.ctaLabel,
-    ctaHref: asPath(record.ctaHref, fallback.ctaHref),
-    options: fallback.options.map((option, index) => {
-      const raw = incoming[index] ?? {};
-      return {
-        id: asStoredText(raw.id, option.id) || option.id,
-        title: asBrandText(raw.title, option.title),
-        description: asBrandText(raw.description, option.description),
-        href: asPath(raw.href, option.href),
-      };
-    }),
+    ...DEFAULT_CUSTOM_TACK,
+    options: [...DEFAULT_CUSTOM_TACK.options],
   };
 }
 
@@ -197,6 +179,19 @@ export function asRiderGallery(value: unknown): StorefrontRiderGallery {
   };
 }
 
+const MAX_SHOP_CATEGORIES = 12;
+
+function uniqueCategoryId(raw: string, index: number, seen: Set<string>): string {
+  const base = raw.trim() || `category-${index + 1}`;
+  let id = base;
+  let n = 2;
+  while (seen.has(id)) {
+    id = `${base}-${n++}`;
+  }
+  seen.add(id);
+  return id;
+}
+
 export function asShopCategories(
   value: unknown,
   images: Record<string, string>,
@@ -205,14 +200,22 @@ export function asShopCategories(
   const incoming = Array.isArray(value)
     ? value.map((item) => asRecord(item)).filter((record) => Object.keys(record).length > 0)
     : [];
-  const byId = new Map(incoming.map((record) => [asText(record.id, ""), record]));
 
-  return DEFAULT_SHOP_CATEGORIES.map((fallback) => {
-    const record = byId.get(fallback.id) ?? {};
+  if (incoming.length === 0) {
+    return DEFAULT_SHOP_CATEGORIES.map((item) => ({ ...item }));
+  }
+
+  const defaultsById = new Map(DEFAULT_SHOP_CATEGORIES.map((item) => [item.id, item]));
+  const seen = new Set<string>();
+  const stock = DEFAULT_SHOP_CATEGORIES[0];
+
+  const categories = incoming.slice(0, MAX_SHOP_CATEGORIES).map((record, index) => {
+    const fallback = defaultsById.get(asText(record.id, "")) ?? DEFAULT_SHOP_CATEGORIES[index] ?? stock!;
+    const id = uniqueCategoryId(asText(record.id, fallback.id), index, seen);
     const imageRaw = record.image;
     const image = resolvePublicAssetSrc(
       imageRaw === undefined || imageRaw === null
-        ? images[fallback.id] || fallback.image
+        ? images[id] || images[fallback.id] || fallback.image
         : String(imageRaw).trim() || fallback.image,
     );
     const title = asBrandText(record.title, fallback.title);
@@ -222,20 +225,22 @@ export function asShopCategories(
       (fallback.id === "shoes" && /^shoes$/i.test(title.trim())) ||
       (fallback.id === "shirts" && /^shirts$/i.test(title.trim()));
     return {
-      id: fallback.id,
+      id,
       title: staleTitle ? fallback.title : title,
       description,
-      href: fallback.href,
+      href: asPath(record.href, fallback.href),
       image,
       alt: asStoredText(record.alt, fallback.alt),
       icon: asIcon(record.icon, fallback.icon),
       color: resolveCategoryCardColor(
-        asHex(record.color, colors[fallback.id] || fallback.color),
+        asHex(record.color, colors[id] || colors[fallback.id] || fallback.color),
         fallback.color,
       ),
       hidden: asBool(record.hidden),
     };
   });
+
+  return categories.length > 0 ? categories : DEFAULT_SHOP_CATEGORIES.map((item) => ({ ...item }));
 }
 
 export function asCollectionSeo(value: unknown): Record<string, StorefrontCollectionSeo> {

@@ -187,12 +187,14 @@ export default async function CartPage() {
                 />
                 <p className="checkout-note">{getFreeShippingNote(commerce)}</p>
                 <p className="checkout-note">Cash on delivery at checkout.</p>
-                <Link href="/checkout" className="luxury-button-solid">
-                  Checkout
-                </Link>
-                <Link href="/collections/all" className="luxury-button-outline">
-                  Continue Shopping
-                </Link>
+                <div className="cart-summary-actions">
+                  <Link href="/checkout" className="luxury-button-solid">
+                    Checkout
+                  </Link>
+                  <Link href="/collections/all" className="luxury-button-outline">
+                    Continue Shopping
+                  </Link>
+                </div>
               </aside>
             </div>
           </>

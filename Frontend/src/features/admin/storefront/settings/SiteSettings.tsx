@@ -130,7 +130,7 @@ export function NavigationSettings({ document, setContent }: SectionEditorProps)
           </div>
         ) : null}
       </SettingsGroup>
-      <SettingsGroup title="Shop menu" description="The desktop panel that opens from Shop: a headline and four cards.">
+      <SettingsGroup title="Shop menu" description="The desktop panel that opens from Shop: a headline and ten cards in one row.">
         <TextField label="Headline" value={shopMenu.headline} maxLength={80} onChange={(headline) => setShopMenu({ headline })} />
         <div className="flex flex-col gap-2.5">
           {shopMenu.cards.map((card, index) => (
@@ -138,8 +138,8 @@ export function NavigationSettings({ document, setContent }: SectionEditorProps)
               <MediaField
                 label="Image"
                 value={card.image}
-                fit="contain"
-                defaultCutout
+                fit="cover"
+                defaultCutout={false}
                 onChange={(image) => setShopMenu({ cards: replaceAt(shopMenu.cards, index, { image }) })}
               />
               <TextField

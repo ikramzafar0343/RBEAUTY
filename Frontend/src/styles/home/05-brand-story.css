@@ -1,13 +1,24 @@
 .home-flow .brand-story {
   margin-top: 0;
-  padding-top: 2.5rem;
-  padding-bottom: 3rem;
+  padding-block: clamp(1.75rem, 3.5vw, 3rem);
   border-radius: 0;
   background: #ffffff;
 }
 
 .home-flow .brand-story-vine {
   display: none !important;
+}
+
+.home-flow .brand-story-still,
+.home-flow .brand-story-photo,
+.home-flow .brand-story-photo-clip {
+  background: #111111;
+  overflow: hidden;
+}
+
+.home-flow .brand-story-media {
+  object-fit: cover;
+  object-position: center;
 }
 
 .home-flow .brand-story-text {

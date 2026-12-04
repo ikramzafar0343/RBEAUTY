@@ -24,12 +24,6 @@ const RITUAL_ICONS: Record<RitualIcon, ComponentType<{ className?: string | unde
   shield: IconShield,
 };
 
-/** PNG product cutouts sit on the arch; photos and videos fill the arch frame. */
-function isCutoutSrc(src: string): boolean {
-  const path = src.split(/[?#]/)[0]?.toLowerCase() ?? "";
-  return path.endsWith(".png");
-}
-
 export function RitualFeature({
   image,
   poster,
@@ -54,12 +48,8 @@ export function RitualFeature({
   const LeftIcon = RITUAL_ICONS[left.icon] ?? IconLeather;
   const RightIcon = RITUAL_ICONS[right.icon] ?? IconStitch;
   const video = Boolean(image) && isVideoSrc(image);
-  const cutout = Boolean(image) && !video && isCutoutSrc(image);
-  const frameClass = [
-    "ritual-still-frame",
-    cutout ? "ritual-still-frame--cutout" : "ritual-still-frame--fill",
-    video ? "ritual-still-frame--video" : "",
-  ]
+  // Solid plate photos fill the arch — no cutout / background-removal treatment.
+  const frameClass = ["ritual-still-frame", "ritual-still-frame--fill", video ? "ritual-still-frame--video" : ""]
     .filter(Boolean)
     .join(" ");
 

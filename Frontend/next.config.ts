@@ -29,8 +29,8 @@ const nextConfig: NextConfig = {
   },
   images: {
     formats: ["image/webp"],
-    // CMS uploads keep unique filenames, so optimized variants can cache hard.
-    minimumCacheTTL: 60 * 60 * 24 * 30,
+    // Keep optimizer cache short so replaced public/CMS rasters show up without a rebuild.
+    minimumCacheTTL: 60,
     // Uploads are read same-origin through the `/media/[...file]` route; remote sources are HTTPS public hosts only.
     remotePatterns: REMOTE_IMAGE_HOSTS.map((hostname) => ({ protocol: "https" as const, hostname })),
   },
@@ -38,7 +38,7 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/assets/:path*",
-        headers: [{ key: "Cache-Control", value: "public, max-age=604800" }],
+        headers: [{ key: "Cache-Control", value: "public, max-age=60, must-revalidate" }],
       },
     ];
   },

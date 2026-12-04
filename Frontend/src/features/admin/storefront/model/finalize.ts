@@ -1,6 +1,7 @@
 import {
   DEFAULT_STOREFRONT_CONTENT,
   MEGA_MENU_IDS,
+  PRODUCT_CARD_COATS,
   type StorefrontContent,
   type StorefrontShopCategory,
 } from "@/constants/storefront";
@@ -36,29 +37,70 @@ function slugify(value: string): string {
  * - the menswear storefront has no floating highlight cut-outs.
  */
 export function finalizeStorefrontContent(content: StorefrontContent): StorefrontContent {
-  const shopCategories = content.shopCategories.map((category, index) => ({
-    ...category,
-    image: category.image.trim() || defaultCategoryImage(category, index),
-    alt: category.title.trim() || category.alt,
-  }));
+  const shopCategories = content.shopCategories
+    .filter((category) => category.title.trim() && category.href.trim())
+    .slice(0, 12)
+    .map((category, index) => ({
+      ...category,
+      title: category.title.trim(),
+      description: category.description.trim(),
+      href: category.href.trim(),
+      image: category.image.trim() || defaultCategoryImage(category, index),
+      alt: category.title.trim() || category.alt,
+    }));
   const hasHeroVideo = content.heroVideoSrc.trim() !== "";
+  const backdropSrc = content.heroBackdropSrc.trim();
+  const backdropIsVideo = Boolean(backdropSrc) && isVideoSrc(backdropSrc);
+  let heroBackdropMode = content.heroBackdropMode;
+  if (heroBackdropMode === "image" && backdropIsVideo) {
+    heroBackdropMode = "video";
+  } else if (heroBackdropMode === "video" && backdropSrc && !backdropIsVideo) {
+    heroBackdropMode = "image";
+  } else if (heroBackdropMode !== "color" && !backdropSrc) {
+    heroBackdropMode = "color";
+  }
   const collectionImagePosters = Object.fromEntries(
     Object.entries(content.collectionImages).map(([key, src]) => [
       key,
       isVideoSrc(src) ? (content.collectionImagePosters[key] ?? "") : "",
     ]),
   );
+  const bestSellerEntries = content.bestSellerSkus
+    .map((sku, index) => ({
+      sku: sku.trim().toUpperCase(),
+      color:
+        content.bestSellerColors[index] ??
+        PRODUCT_CARD_COATS[index % PRODUCT_CARD_COATS.length] ??
+        "#d0d5d2",
+    }))
+    .filter((entry) => entry.sku)
+    .slice(0, 8);
+
   return {
     ...content,
     heroProductAlt: content.heroProductAlt.trim() || content.heroHeadline.trim(),
     heroVideoMobileSrc: hasHeroVideo ? content.heroVideoMobileSrc : "",
     heroVideoPosterSrc: hasHeroVideo ? content.heroVideoPosterSrc : "",
+    heroBackdropMode,
+    heroBackdropSrc: backdropSrc,
+    heroBackdropPosterSrc: backdropIsVideo ? content.heroBackdropPosterSrc.trim() : "",
     productHighlightsFloats: { seeds: "", slice: "", leaf: "", petal: "", droplet: "" },
+    glowStatsImage: "",
     faqImageAlt: content.faqImageAlt.trim() || "Frequently asked questions",
-    faqItems: content.faqItems.filter((item) => item.question.trim() && item.answer.trim()),
+    faqItems: content.faqItems.filter((item) => item.question.trim() && item.answer.trim()).slice(0, 5),
+    productHighlightsAlt: content.productHighlightsAlt.trim() || content.productHighlightsMark.trim() || "Highlight",
+    productHighlightsMark: content.productHighlightsMark.trim(),
+    productHighlightsLead: content.productHighlightsLead.trim(),
+    productHighlightsCards: content.productHighlightsCards.map((card) => ({
+      ...card,
+      title: card.title.trim(),
+      description: card.description.trim(),
+    })),
     shopCategories,
     shopImages: Object.fromEntries(shopCategories.map((item) => [item.id, item.image])),
     shopCardColors: Object.fromEntries(shopCategories.map((item) => [item.id, item.color])),
+    bestSellerSkus: bestSellerEntries.map((entry) => entry.sku),
+    bestSellerColors: bestSellerEntries.map((entry) => entry.color),
     collectionImagePosters,
     customTack: {
       ...content.customTack,

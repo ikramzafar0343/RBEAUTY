@@ -7,7 +7,9 @@
   position: relative;
   /* Keep children able to mix-blend with each other (hero ↔ ribbon). */
   isolation: auto;
-  overflow-x: clip;
+  /* Do not clip here: overflow-x:clip forces overflow-y to auto and cuts
+   * absolute menus (ritual-finder listbox). Horizontal bleed is clipped on .home-hero. */
+  overflow: visible;
   background: #ffffff;
   font-family: var(--vd-font);
   color: var(--vd-body);
@@ -31,9 +33,10 @@
   position: relative;
   z-index: 3;
   min-height: 0;
-  padding: var(--hero-top-pad) var(--hero-side-inset) 0;
+  /* No light strip under the fixed header — panel paints edge-to-edge so the white wordmark stays visible. */
+  padding: 0 var(--hero-side-inset) 0;
   overflow: visible;
-  background: #ffffff;
+  background: transparent;
 }
 
 .home-hero-panel {
@@ -44,24 +47,19 @@
   isolation: auto;
   display: block;
   /* Full viewport scene; header overlays the top of this panel. */
-  min-height: max(32rem, calc(100vh - var(--hero-top-pad) + var(--hero-ribbon-crest)));
-  min-height: max(32rem, calc(100svh - var(--hero-top-pad) + var(--hero-ribbon-crest)));
+  min-height: max(32rem, calc(100vh + var(--hero-ribbon-crest)));
+  min-height: max(32rem, calc(100svh + var(--hero-ribbon-crest)));
   margin: 0 auto;
   max-width: none;
   width: 100%;
   padding-bottom: calc(var(--hero-ribbon-overlap) + 5.5rem);
   overflow: hidden;
-  border-radius: var(--home-radius-hero) var(--home-radius-hero) 0 0;
-  /* Stable fill for the ribbon join. Progress scales .home-hero-scene, not this box. */
+  border-radius: 0 0 0 0;
+  /* Stable solid fill for the ribbon join. Progress scales .home-hero-scene, not this box. */
   background:
     /* Top scrim: keeps the white logo, nav and icons legible on light stage colours. */
     linear-gradient(180deg, rgba(20, 16, 16, 0.26) 0%, rgba(20, 16, 16, 0) 22%),
-    radial-gradient(circle at 76% 26%, rgba(255, 255, 255, 0.28), transparent 42%),
-    linear-gradient(
-      168deg,
-      var(--hero-stage, var(--home-sage, #8f9d6e)) 0%,
-      color-mix(in srgb, var(--hero-stage, var(--home-sage, #8f9d6e)) 62%, #142221) 100%
-    );
+    var(--hero-stage, var(--home-sage, #8f9d6e));
 }
 
 /* During the intro, hide the panel fill so the scaled backdrop reads against the page. */
@@ -82,25 +80,44 @@ html.hero-intro-active .home-hero-panel {
   position: absolute;
   inset: 0;
   z-index: 0;
+  overflow: hidden;
   pointer-events: none;
   border-radius: inherit;
   transform-origin: 50% 50%;
-  background:
-    /* Top scrim: keeps the white logo, nav and icons legible on light stage colours. */
-    linear-gradient(180deg, rgba(20, 16, 16, 0.26) 0%, rgba(20, 16, 16, 0) 22%),
-    radial-gradient(circle at 76% 26%, rgba(255, 255, 255, 0.28), transparent 42%),
-    linear-gradient(
-      168deg,
-      var(--hero-stage, var(--home-sage, #8f9d6e)) 0%,
-      color-mix(in srgb, var(--hero-stage, var(--home-sage, #8f9d6e)) 62%, #142221) 100%
-    );
+  background: var(--hero-stage, var(--home-sage, #8f9d6e));
 }
 
-/* Settled: backdrop is redundant with the panel fill — keep it painted for intro only. */
+.home-hero-backdrop-media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  pointer-events: none;
+}
 
-html:not(.hero-intro-active) .home-hero-backdrop-intro {
+.home-hero-backdrop-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(20, 16, 16, 0.26) 0%, rgba(20, 16, 16, 0) 22%);
+}
+
+/* Settled colour mode: plate is redundant with the panel fill. */
+
+html:not(.hero-intro-active) .home-hero-panel:not([data-backdrop-media="true"]) .home-hero-backdrop-intro {
   opacity: 0;
   visibility: hidden;
+}
+
+/* Settled image/video mode: keep the scaled plate (and cover media) painted. */
+
+html:not(.hero-intro-active) .home-hero-panel[data-backdrop-media="true"] .home-hero-backdrop-intro {
+  opacity: 1;
+  visibility: visible;
 }
 
 .home-hero-intro-anchor {
@@ -147,6 +164,7 @@ html:not(.hero-intro-active) .home-hero-backdrop-intro {
   pointer-events: none;
   user-select: none;
 }
+
 
 .home-hero-wordmark-scroll,
 .home-hero-wordmark-reveal {

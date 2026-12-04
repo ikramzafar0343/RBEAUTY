@@ -16,7 +16,7 @@ const FEATURE_ICONS: Record<string, ComponentType<IconProps>> = {
 
 export function Features({ content }: { content: StorefrontContent }) {
   return (
-    <section className="features-section" id="why-rbeauty" aria-labelledby="features-title">
+    <section className="features-section" aria-labelledby="features-title">
       <RibbonCurve />
       <div className="features-inner">
         <header className="features-header">

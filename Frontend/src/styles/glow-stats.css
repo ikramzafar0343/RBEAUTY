@@ -4,10 +4,22 @@
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  min-height: min(78vh, 42rem);
+  justify-content: center;
+  min-height: 0;
   padding: 0;
   overflow: visible;
   background: var(--vd-footer, #111111);
+}
+
+/* Tall frame only when a banner photo is present. */
+.glow-stats:has(.glow-stats-media) {
+  min-height: min(78vh, 42rem);
+  justify-content: flex-end;
+}
+
+.glow-stats:has(.glow-stats-media) .glow-stats-inner {
+  margin-top: auto;
+  align-items: flex-end;
 }
 
 .glow-stats-media {
@@ -34,13 +46,13 @@
   z-index: 2;
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: 1.5rem 2rem;
+  gap: 1.25rem 2rem;
   width: 100%;
-  margin: auto auto 0;
+  margin: 0 auto;
   max-width: 1080px;
-  padding: 3.5rem 1.5rem 3.35rem;
+  padding: clamp(2.25rem, 4.5vw, 3.25rem) 1.5rem;
 }
 
 .glow-stats-copy {

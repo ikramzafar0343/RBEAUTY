@@ -41,3 +41,17 @@ export type SectionEditorProps = {
 export function replaceAt<T>(items: readonly T[], index: number, patch: Partial<T>): T[] {
   return items.map((item, i) => (i === index ? { ...item, ...patch } : item));
 }
+
+/** Move one item within an array immutably. */
+export function moveItem<T>(items: readonly T[], from: number, to: number): T[] {
+  if (to < 0 || to >= items.length || from === to) {
+    return [...items];
+  }
+  const next = [...items];
+  const [item] = next.splice(from, 1);
+  if (!item) {
+    return [...items];
+  }
+  next.splice(to, 0, item);
+  return next;
+}

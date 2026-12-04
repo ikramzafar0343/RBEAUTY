@@ -16,7 +16,7 @@ const TONES: ReadonlyArray<{ value: StorefrontRiderGalleryTone; label: string }>
   { value: "warm", label: "Warm tint" },
   { value: "mint", label: "Cool tint" },
 ];
-const MAX_FAQ = 16;
+const MAX_FAQ = 5;
 
 function ToneSelect({ value, onChange }: { value: StorefrontRiderGalleryTone; onChange: (tone: StorefrontRiderGalleryTone) => void }) {
   const id = useId();
@@ -180,15 +180,10 @@ export function FaqSettings({ document, setContent }: SectionEditorProps) {
   );
 }
 
-export function ClosingSettings({ document, setContent }: SectionEditorProps) {
+export function ClosingSettings(_props: SectionEditorProps) {
   return (
-    <SettingsGroup description="The wide photo that closes the homepage.">
-      <MediaField
-        label="Banner photo"
-        value={document.content.glowStatsImage}
-        onChange={(src) => setContent("glowStatsImage", src)}
-        aspect="aspect-[16/9]"
-      />
+    <SettingsGroup description="Closing banner uses the brand colour with title and CTA — no photo.">
+      <p className="text-sm text-(--a-fg-3)">Photo upload removed. The banner renders as a solid dark panel.</p>
     </SettingsGroup>
   );
 }

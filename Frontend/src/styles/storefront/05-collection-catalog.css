@@ -5,17 +5,18 @@
 
   .product-card {
     min-height: 0;
-    padding: 0.75rem 0.7rem 0.85rem;
+    aspect-ratio: 3 / 4;
+    padding: 0.85rem 0.75rem 0.9rem;
     border-radius: 1.15rem;
   }
 
   .product-card-media {
-    min-height: 7.25rem;
+    min-height: 0;
   }
 
   .product-card-product {
-    height: min(8.25rem, 34vw);
-    max-height: 9.5rem;
+    height: 100%;
+    max-height: none;
   }
 
   .product-card-still {
