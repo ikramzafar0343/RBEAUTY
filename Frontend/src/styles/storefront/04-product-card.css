@@ -1,0 +1,199 @@
+.card-brand-chip {
+  position: absolute;
+  top: 0.7rem;
+  left: 0.7rem;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  height: auto;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+.card-brand-chip .brand-logo-mark,
+.card-brand-chip .brand-logo-mark-img {
+  width: auto;
+  height: 0.85rem;
+  max-width: 4.75rem;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.22));
+}
+
+.product-card .product-card-wishlist {
+  display: inline-flex;
+  width: 2.25rem;
+  height: 2.25rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in srgb, var(--vd-green) 12%, transparent);
+  background: var(--home-paper, #fff);
+  color: var(--vd-green);
+  filter: none;
+  box-shadow: 0 4px 12px rgba(32, 78, 74, 0.1);
+}
+
+.product-card .product-card-wishlist:hover,
+.product-card .product-card-wishlist.is-active {
+  background: var(--home-accent, #e8e8e8);
+  color: var(--vd-green);
+  transform: none;
+}
+
+.product-card-copy {
+  position: relative;
+  z-index: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+  margin-top: auto;
+  padding-top: 1rem;
+  pointer-events: none;
+  text-align: left;
+  text-decoration: none;
+  color: inherit;
+  background: transparent;
+}
+
+.product-card-name {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(1.35rem, 2.2vw, 1.7rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: var(--vd-green);
+}
+
+.product-card-desc {
+  display: -webkit-box;
+  margin: 0;
+  max-width: 100%;
+  overflow: hidden;
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  font-weight: 400;
+  line-height: 1.45;
+  color: var(--vd-body);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.product-card-price-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  margin: 0;
+}
+
+.product-card-price-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.product-card-hot {
+  flex-shrink: 0;
+  margin-left: auto;
+  padding: 0.22em 0.45em 0.18em;
+  border-radius: 0.2em;
+  font-family: var(--font-ui, var(--font-nav));
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #fff;
+  background: #d32f2f;
+}
+
+.product-card-price {
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--vd-green);
+}
+
+.product-card-price--sale {
+  color: var(--vd-green);
+}
+
+.product-card-price-original {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--vd-body);
+  text-decoration: line-through;
+}
+
+.product-card .product-card-cta.vd-pill-cta {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  width: 100%;
+  min-height: 3.35rem;
+  margin-top: 1rem;
+  justify-content: space-between;
+  padding: 0.55rem 0.55rem 0.55rem 1.25rem;
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition:
+    opacity 400ms var(--shop-card-ease),
+    transform 400ms var(--shop-card-ease),
+    color var(--motion-ui, 300ms) var(--motion-out, ease),
+    box-shadow var(--motion-ui, 300ms) var(--motion-out, ease);
+}
+
+.product-card .product-card-cta.vd-pill-cta:hover,
+.product-card .product-card-cta.vd-pill-cta:focus-visible {
+  transform: translateY(-1px);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .product-card:hover .product-card-glow,
+  .product-card:focus-within .product-card-glow {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.06);
+  }
+
+  .product-card:hover .product-card-still.is-active,
+  .product-card:focus-within .product-card-still.is-active {
+    transform: scale(1.05);
+  }
+
+  .product-card:hover .product-card-cta.vd-pill-cta,
+  .product-card:focus-within .product-card-cta.vd-pill-cta {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  .product-card:hover .product-card-cta.vd-pill-cta:hover,
+  .product-card:focus-within .product-card-cta.vd-pill-cta:hover,
+  .product-card .product-card-cta.vd-pill-cta:focus-visible {
+    transform: translateY(-1px);
+  }
+}
+
+@media (pointer: coarse) {
+  .product-card-glow {
+    opacity: 0.86;
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+
+  .product-card .product-card-cta.vd-pill-cta {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+}

@@ -1,0 +1,241 @@
+import {
+  DEFAULT_RETURN_POLICY,
+  DISCOUNT_TYPES,
+  type DiscountType,
+  PRODUCT_CATEGORIES,
+  PRODUCT_STATUS,
+  type ProductCategory,
+  type ProductStatus,
+} from "@/constants/catalog";
+import type { SerializedProduct } from "@/types/product";
+
+/** Editable product state. Prices/stock stay strings while typing so inputs never fight the user. */
+export type ProductDraft = {
+  title: string;
+  status: ProductStatus;
+  categories: ProductCategory[];
+  bestSeller: boolean;
+  intro: string;
+  detail: string;
+  highlights: string[];
+  images: Array<{ url: string; alt: string }>;
+  tileColor: string;
+  price: string;
+  compareAtPrice: string;
+  discountType: DiscountType;
+  discount: string;
+  stock: string;
+  sizes: string[];
+  colors: Array<{ name: string; hex: string }>;
+  composition: string;
+  care: string;
+  includes: string;
+  returnPolicy: string;
+};
+
+export type ProductDraftField = keyof ProductDraft;
+export type ProductDraftErrors = Partial<Record<ProductDraftField, string>>;
+
+/** Body sent to the products API (create, or update with `version`). */
+export type ProductPayload = {
+  title: string;
+  status: ProductStatus;
+  category: ProductCategory;
+  categories: ProductCategory[];
+  bestSeller: boolean;
+  price: number;
+  originalPrice: number | null;
+  discount: number;
+  discountType: DiscountType;
+  stock: number;
+  sizes: string[];
+  tileColor: string | null;
+  colors: Array<{ name: string; hex: string }>;
+  images: Array<{ url: string; alt: string; order: number }>;
+  description: { intro: string; detail: string; highlights: string[] };
+  specifications: { composition: string; care: string; includes: string };
+  returnPolicy: string;
+};
+
+const HEX = /^#[0-9A-Fa-f]{6}$/;
+
+function isCategory(value: string): value is ProductCategory {
+  return (PRODUCT_CATEGORIES as readonly string[]).includes(value);
+}
+
+function asStatus(value: string): ProductStatus {
+  return value === PRODUCT_STATUS.PUBLISHED || value === PRODUCT_STATUS.ARCHIVED ? value : PRODUCT_STATUS.DRAFT;
+}
+
+function moneyText(value: number | null): string {
+  return value === null || value <= 0 ? "" : String(value);
+}
+
+export function draftFromProduct(product: SerializedProduct | null): ProductDraft {
+  if (!product) {
+    return {
+      title: "",
+      status: PRODUCT_STATUS.DRAFT,
+      categories: [],
+      bestSeller: false,
+      intro: "",
+      detail: "",
+      highlights: [],
+      images: [],
+      tileColor: "",
+      price: "",
+      compareAtPrice: "",
+      discountType: DISCOUNT_TYPES.PERCENTAGE,
+      discount: "",
+      stock: "0",
+      sizes: [],
+      colors: [],
+      composition: "",
+      care: "",
+      includes: "",
+      returnPolicy: DEFAULT_RETURN_POLICY,
+    };
+  }
+  const discount = product.discount > 0 ? product.discount : 0;
+  return {
+    title: product.title,
+    status: asStatus(product.status),
+    categories: [product.category, ...product.categories].filter(isCategory).filter((v, i, all) => all.indexOf(v) === i),
+    bestSeller: product.bestSeller,
+    intro: product.description.intro,
+    detail: product.description.detail,
+    highlights: [...product.description.highlights],
+    images: [...product.images].sort((a, b) => a.order - b.order).map((image) => ({ url: image.url, alt: image.alt })),
+    tileColor: product.tileColor ?? "",
+    price: moneyText(product.price),
+    // With a discount the API's originalPrice mirrors the regular price; only a separate compare-at is editable.
+    compareAtPrice: discount > 0 || product.originalPrice === product.price ? "" : moneyText(product.originalPrice),
+    discountType: product.discountType === DISCOUNT_TYPES.FIXED ? DISCOUNT_TYPES.FIXED : DISCOUNT_TYPES.PERCENTAGE,
+    discount: discount > 0 ? String(discount) : "",
+    stock: String(product.stock),
+    sizes: [...product.sizes],
+    colors: product.colors.map((color) => ({ name: color.name, hex: color.hex })),
+    composition: product.specifications.composition,
+    care: product.specifications.care,
+    includes: product.specifications.includes,
+    returnPolicy: product.returnPolicy || DEFAULT_RETURN_POLICY,
+  };
+}
+
+function toNumber(value: string): number {
+  const parsed = Number(value.trim().replace(/,/g, ""));
+  return value.trim() === "" || !Number.isFinite(parsed) ? Number.NaN : parsed;
+}
+
+/** The API stores money to the cent and rejects anything finer. */
+function toMoney(value: string): number {
+  const parsed = toNumber(value);
+  return Number.isFinite(parsed) ? Math.round(parsed * 100) / 100 : parsed;
+}
+
+/** What the shopper pays after the product discount (mirrors the API's pricing rule). */
+export function effectivePrice(draft: Pick<ProductDraft, "price" | "discount" | "discountType">): number | null {
+  const price = toNumber(draft.price);
+  if (!Number.isFinite(price)) {
+    return null;
+  }
+  const discount = toNumber(draft.discount);
+  if (!Number.isFinite(discount) || discount <= 0) {
+    return price;
+  }
+  const reduced = draft.discountType === DISCOUNT_TYPES.FIXED ? price - discount : price * (1 - discount / 100);
+  return Math.max(0, Math.round(reduced * 100) / 100);
+}
+
+export function validateDraft(draft: ProductDraft): ProductDraftErrors {
+  const errors: ProductDraftErrors = {};
+  const title = draft.title.trim();
+  if (title.length < 2) {
+    errors.title = "Give the product a name (at least 2 characters).";
+  }
+  const price = toNumber(draft.price);
+  if (!Number.isFinite(price) || price < 0) {
+    errors.price = "Enter a price.";
+  }
+  const compareAt = draft.compareAtPrice.trim() ? toNumber(draft.compareAtPrice) : 0;
+  if (!Number.isFinite(compareAt) || compareAt < 0) {
+    errors.compareAtPrice = "Enter a valid amount or leave it empty.";
+  }
+  const discount = draft.discount.trim() ? toNumber(draft.discount) : 0;
+  if (!Number.isFinite(discount) || discount < 0) {
+    errors.discount = "Enter a valid discount or leave it empty.";
+  } else if (draft.discountType === DISCOUNT_TYPES.PERCENTAGE && discount > 100) {
+    errors.discount = "A percentage discount can't be more than 100%.";
+  } else if (draft.discountType === DISCOUNT_TYPES.FIXED && Number.isFinite(price) && discount > price) {
+    errors.discount = "The discount can't be more than the price.";
+  }
+  const stock = toNumber(draft.stock);
+  if (!Number.isInteger(stock) || stock < 0) {
+    errors.stock = "Stock must be a whole number, 0 or more.";
+  }
+  if (draft.categories.length === 0) {
+    errors.categories = "Pick at least one collection.";
+  }
+  if (draft.sizes.length === 0) {
+    errors.sizes = "Pick at least one size.";
+  }
+  if (draft.tileColor && !HEX.test(draft.tileColor)) {
+    errors.tileColor = "Use a hex colour like #e9e4dc.";
+  }
+  if (draft.colors.some((color) => !color.name.trim() || !HEX.test(color.hex))) {
+    errors.colors = "Every colour needs a name and a hex value like #1f2a44.";
+  }
+  if (draft.status === PRODUCT_STATUS.PUBLISHED && draft.images.length === 0) {
+    errors.images = "Add at least one photo before publishing.";
+  }
+  return errors;
+}
+
+export function draftToPayload(draft: ProductDraft): ProductPayload {
+  const price = toMoney(draft.price);
+  const discount = draft.discount.trim() ? toMoney(draft.discount) : 0;
+  const compareAt = draft.compareAtPrice.trim() ? toMoney(draft.compareAtPrice) : 0;
+  const [category = PRODUCT_CATEGORIES[0]] = draft.categories;
+  const detail = draft.detail.trim();
+  return {
+    title: draft.title.trim(),
+    status: draft.status,
+    category,
+    categories: draft.categories,
+    bestSeller: draft.bestSeller,
+    price,
+    // Storefront shows originalPrice struck through when it is above what the shopper pays.
+    originalPrice: discount > 0 ? price : compareAt > price ? compareAt : null,
+    discount,
+    discountType: draft.discountType,
+    stock: toNumber(draft.stock),
+    sizes: draft.sizes,
+    tileColor: draft.tileColor || null,
+    colors: draft.colors.map((color) => ({ name: color.name.trim(), hex: color.hex })),
+    images: draft.images.map((image, order) => ({ url: image.url, alt: image.alt.trim(), order })),
+    description: {
+      intro: draft.intro.trim() || detail.slice(0, 180).trim(),
+      detail,
+      highlights: draft.highlights.map((line) => line.trim()).filter(Boolean),
+    },
+    specifications: {
+      composition: draft.composition.trim(),
+      care: draft.care.trim(),
+      includes: draft.includes.trim(),
+    },
+    returnPolicy: draft.returnPolicy.trim() || DEFAULT_RETURN_POLICY,
+  };
+}
+
+/** Set one field; pass an updater when the new value depends on the latest state (e.g. after an upload). */
+export type UpdateDraft = <K extends ProductDraftField>(
+  field: K,
+  value: ProductDraft[K] | ((current: ProductDraft[K]) => ProductDraft[K]),
+) => void;
+
+/** Props every product editor section receives. */
+export type ProductSectionProps = {
+  draft: ProductDraft;
+  errors: ProductDraftErrors;
+  update: UpdateDraft;
+};

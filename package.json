@@ -1,0 +1,32 @@
+{
+  "name": "rbeauty",
+  "private": true,
+  "scripts": {
+    "dev": "node Backend/scripts/dev.mjs",
+    "db:local": "node Backend/scripts/local-postgres.mjs",
+    "db:local:stop": "node Backend/scripts/local-postgres.mjs stop",
+    "build": "npm run build --prefix Backend && npm run build --prefix Frontend",
+    "start": "node Backend/scripts/start.mjs",
+    "lint": "npm run lint --prefix Backend && npm run lint --prefix Frontend",
+    "typecheck": "npm run typecheck --prefix Backend && npm run typecheck --prefix Frontend",
+    "test": "npm run test --prefix Backend && npm run test --prefix Frontend",
+    "test:unit": "npm run test:unit --prefix Backend && npm run test:unit --prefix Frontend",
+    "test:integration": "npm run test:integration --prefix Backend",
+    "audit": "npm run audit --prefix Backend && npm run audit --prefix Frontend",
+    "db:migrate": "npm run migrate:dev --prefix Backend",
+    "db:seed": "npm run seed:dev --prefix Backend",
+    "db:seed:catalog": "node Backend/scripts/seed-barber.mjs",
+    "db:seed:barber": "node Backend/scripts/seed-barber.mjs",
+    "verify": "npm run check:shared && npm run lint && npm run typecheck && npm run test && npm run audit",
+    "migrate": "npm run db:migrate",
+    "seed:admin": "npm run db:seed",
+    "check:shared": "node Backend/scripts/check-shared-drift.mjs",
+    "check:max-lines": "node Backend/scripts/check-max-lines.mjs"
+  },
+  "devDependencies": {
+    "typescript": "5.9.2"
+  },
+  "engines": {
+    "node": ">=22.12.0 <23"
+  }
+}

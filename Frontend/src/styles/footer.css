@@ -1,0 +1,3 @@
+/* footer: split into ordered parts (≤300 lines each). Order is the cascade order — keep it. */
+@import "./footer/01-site-footer.css";
+@import "./footer/02-footer-newsletter.css";

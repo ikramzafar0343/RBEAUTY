@@ -1,0 +1,141 @@
+/**
+ * Explicit route registry — the only list of endpoints this API serves (rules §3: no
+ * filesystem auto-router). A handler file that is not listed here is NOT reachable.
+ *
+ * Adding a route:
+ *   1. Create the handler module under src/server/api/<feature>/ exporting
+ *      `definition: RouteDefinition` ({ method, path }) and `handler(ctx)`.
+ *   2. Import it below (keep the feature grouping) and add `registerRoute(module, options)`.
+ *      Options (see RouteOptions in load-routes.ts):
+ *        - successStatus: 201 for a route that commits a new resource (default 200). A
+ *          handler may also return `created(...)` / `new HttpResult(...)` to pick per call.
+ *        - rateLimit: a policy from middleware/rate-limit.ts for abuse-prone routes.
+ *        - maxBodyBytes: only for upload contracts (default 256 KiB).
+ *   3. Add the operation to Backend/openapi.json (routes.test.ts fails when it is missing).
+ *   4. `npm test` runs routes.test.ts, which also fails if a handler file is unregistered.
+ */
+import { STOREFRONT_BODY_BYTES } from "@/schemas/storefront";
+import * as accountAddressesDelete from "@/server/api/account/addresses-delete";
+import * as accountAddressesList from "@/server/api/account/addresses-list";
+import * as accountAddressesSave from "@/server/api/account/addresses-save";
+import * as accountBagGet from "@/server/api/account/bag-get";
+import * as accountBagPut from "@/server/api/account/bag-put";
+import * as accountPassword from "@/server/api/account/password";
+import * as accountProfile from "@/server/api/account/profile";
+import * as adminOrdersDelete from "@/server/api/admin/orders/delete";
+import * as adminOrdersList from "@/server/api/admin/orders/list";
+import * as adminOrdersSummary from "@/server/api/admin/orders/summary";
+import * as adminOrdersTracking from "@/server/api/admin/orders/tracking";
+import * as adminOrdersUpdate from "@/server/api/admin/orders/update";
+import * as adminProductsGet from "@/server/api/admin/products-get";
+import * as adminPromosCreate from "@/server/api/admin/promos-create";
+import * as adminPromosList from "@/server/api/admin/promos-list";
+import * as adminPromosToggle from "@/server/api/admin/promos-toggle";
+import * as adminStorefrontDiscard from "@/server/api/admin/storefront-discard";
+import * as adminStorefrontDraftGet from "@/server/api/admin/storefront-draft-get";
+import * as adminStorefrontDraftSave from "@/server/api/admin/storefront-draft-save";
+import * as adminStorefrontPublish from "@/server/api/admin/storefront-publish";
+import * as adminUploads from "@/server/api/admin/uploads";
+import * as adminUploadsHeroVideo from "@/server/api/admin/uploads-hero-video";
+import * as authAdminLogin from "@/server/api/auth/admin-login";
+import * as authAdminVerify from "@/server/api/auth/admin-verify";
+import * as authForgot from "@/server/api/auth/forgot";
+import * as authLogin from "@/server/api/auth/login";
+import * as authLogout from "@/server/api/auth/logout";
+import * as authMe from "@/server/api/auth/me";
+import * as authRegister from "@/server/api/auth/register";
+import * as authReset from "@/server/api/auth/reset";
+import * as commerceGet from "@/server/api/commerce/get";
+import * as contactCreate from "@/server/api/contact/create";
+import * as healthGet from "@/server/api/health/get";
+import * as healthLive from "@/server/api/health/live";
+import * as healthReady from "@/server/api/health/ready";
+import * as newsletterCreate from "@/server/api/newsletter/create";
+import * as ordersCreate from "@/server/api/orders/create";
+import * as ordersDetails from "@/server/api/orders/details";
+import * as ordersList from "@/server/api/orders/list";
+import * as ordersLookup from "@/server/api/orders/lookup";
+import * as productsBestSellers from "@/server/api/products/best-sellers";
+import * as productsByIds from "@/server/api/products/by-ids";
+import * as productsBySkus from "@/server/api/products/by-skus";
+import * as productsCreate from "@/server/api/products/create";
+import * as productsDelete from "@/server/api/products/delete";
+import * as productsDetails from "@/server/api/products/details";
+import * as productsList from "@/server/api/products/list";
+import * as productsSearch from "@/server/api/products/search";
+import * as productsSuggest from "@/server/api/products/suggest";
+import * as productsUpdate from "@/server/api/products/update";
+import * as shopCustomLogo from "@/server/api/shop/custom-logo";
+import * as storefrontGet from "@/server/api/storefront/get";
+import { type RegisteredRoute, registerRoute } from "@/server/http/load-routes";
+import { ADMIN_UPLOAD_BODY_BYTES, CUSTOM_LOGO_BODY_BYTES } from "@/server/http/upload-limits";
+
+export const ROUTES: readonly RegisteredRoute[] = [
+  // Probes (no HMAC; nginx does not expose /api/ publicly).
+  registerRoute(healthGet, { auth: "public", rateLimit: "health" }),
+  registerRoute(healthLive, { auth: "public", rateLimit: "health" }),
+  registerRoute(healthReady, { auth: "public", rateLimit: "health" }),
+
+  // Auth
+  registerRoute(authLogin, { rateLimit: "login" }),
+  registerRoute(authAdminLogin, { rateLimit: "adminLogin" }),
+  registerRoute(authAdminVerify, { rateLimit: "adminVerify" }),
+  registerRoute(authRegister, { rateLimit: "register", successStatus: 201 }),
+  registerRoute(authForgot, { rateLimit: "forgotPassword" }),
+  registerRoute(authReset, { rateLimit: "resetPassword" }),
+  registerRoute(authLogout),
+  registerRoute(authMe),
+
+  // Account
+  registerRoute(accountProfile),
+  registerRoute(accountPassword, { rateLimit: "login" }),
+  registerRoute(accountAddressesList),
+  registerRoute(accountAddressesSave),
+  registerRoute(accountAddressesDelete),
+  registerRoute(accountBagGet),
+  registerRoute(accountBagPut),
+
+  // Catalog & storefront
+  registerRoute(productsList),
+  registerRoute(productsSearch),
+  registerRoute(productsSuggest),
+  registerRoute(productsBestSellers),
+  registerRoute(productsByIds),
+  registerRoute(productsBySkus),
+  registerRoute(productsDetails),
+  registerRoute(productsCreate, { successStatus: 201 }),
+  registerRoute(productsUpdate),
+  registerRoute(productsDelete),
+  registerRoute(storefrontGet, { cacheControl: "no-store, max-age=0" }),
+  registerRoute(commerceGet),
+
+  // Orders
+  registerRoute(ordersCreate, { rateLimit: "checkout", successStatus: 201, checkoutMetric: true }),
+  registerRoute(ordersLookup, { rateLimit: "orderLookup" }),
+  registerRoute(ordersList),
+  registerRoute(ordersDetails),
+
+  // Contact & newsletter
+  registerRoute(contactCreate, { rateLimit: "contact", successStatus: 201 }),
+  registerRoute(newsletterCreate, { rateLimit: "newsletter" }),
+
+  // Shop uploads
+  registerRoute(shopCustomLogo, { rateLimit: "customLogo", successStatus: 201, maxBodyBytes: CUSTOM_LOGO_BODY_BYTES }),
+
+  // Admin
+  registerRoute(adminOrdersList),
+  registerRoute(adminOrdersSummary),
+  registerRoute(adminOrdersUpdate),
+  registerRoute(adminOrdersTracking),
+  registerRoute(adminOrdersDelete),
+  registerRoute(adminProductsGet),
+  registerRoute(adminPromosList),
+  registerRoute(adminPromosCreate, { successStatus: 201 }),
+  registerRoute(adminPromosToggle),
+  registerRoute(adminStorefrontDraftGet),
+  registerRoute(adminStorefrontDraftSave, { maxBodyBytes: STOREFRONT_BODY_BYTES }),
+  registerRoute(adminStorefrontPublish),
+  registerRoute(adminStorefrontDiscard),
+  registerRoute(adminUploads, { rateLimit: "adminMedia", successStatus: 201, maxBodyBytes: ADMIN_UPLOAD_BODY_BYTES }),
+  registerRoute(adminUploadsHeroVideo, { rateLimit: "adminMedia", successStatus: 201, maxBodyBytes: ADMIN_UPLOAD_BODY_BYTES }),
+];

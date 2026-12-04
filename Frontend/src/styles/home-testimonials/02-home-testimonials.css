@@ -1,0 +1,84 @@
+.home-testimonials-stars .is-on {
+  color: var(--vd-buckskin);
+}
+
+.home-testimonials-body {
+  margin: 0;
+  font-family: var(--vd-font);
+  font-size: 0.9rem;
+  line-height: 1.65;
+  color: var(--vd-body);
+}
+
+.home-testimonials-nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border: 1px solid color-mix(in srgb, var(--vd-green) 16%, transparent);
+  border-radius: 50%;
+  background: #ffffff;
+  color: var(--vd-green);
+  cursor: pointer;
+  transition: background 180ms ease, border-color 180ms ease, opacity 180ms ease;
+}
+
+.home-testimonials-nav svg {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+.home-testimonials-nav:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--vd-lime) 55%, white);
+  border-color: color-mix(in srgb, var(--vd-green) 28%, transparent);
+}
+
+.home-testimonials-nav:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.home-testimonials-summary {
+  margin: 2.25rem auto 0;
+  max-width: 28rem;
+  padding: 0 1.5rem clamp(2.75rem, 6vw, 4.5rem);
+  text-align: center;
+}
+
+.home-testimonials-score {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0;
+  font-family: var(--vd-display);
+  font-size: 1.85rem;
+  font-weight: 600;
+  color: var(--vd-green);
+}
+
+.home-testimonials-score .home-testimonials-stars {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.home-testimonials-count {
+  margin: 0.45rem 0 0;
+  font-family: var(--vd-font);
+  font-size: 0.92rem;
+  color: var(--vd-body);
+}
+
+.home-testimonials-powered {
+  margin: 0.35rem 0 0;
+  font-family: var(--vd-font);
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+  color: color-mix(in srgb, var(--vd-body) 72%, white);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-testimonials-viewport {
+    scroll-behavior: auto;
+  }
+}

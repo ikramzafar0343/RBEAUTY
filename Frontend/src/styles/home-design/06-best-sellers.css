@@ -1,0 +1,180 @@
+.best-sellers-rail-track .vd-card-entrance {
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}
+
+.best-sellers-rail-track .vd-card-entrance,
+.best-sellers-rail-track .product-card {
+  flex: 0 0 min(22rem, 78vw);
+  width: min(22rem, 78vw);
+}
+
+@media (max-width: 767px) {
+  .best-sellers-rail-controls {
+    gap: 0.45rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .best-sellers-rail-viewport {
+    margin-inline: -1.15rem;
+    padding-inline: 1.15rem;
+    scroll-padding-inline: 1.15rem;
+  }
+
+  .best-sellers-rail-track {
+    gap: 0.85rem;
+    padding-block: 0.15rem 0.35rem;
+  }
+
+  .best-sellers-rail-track .vd-card-entrance,
+  .best-sellers-rail-track .product-card {
+    flex: 0 0 min(78vw, 17.75rem);
+    width: min(78vw, 17.75rem);
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .best-sellers-rail-track .vd-card-entrance,
+  .best-sellers-rail-track .product-card {
+    flex-basis: min(26rem, 42vw);
+    width: min(26rem, 42vw);
+  }
+}
+
+@media (min-width: 1024px) {
+  .best-sellers-rail-track.is-centered {
+    width: 100%;
+    gap: 1.75rem;
+    justify-content: center;
+  }
+
+  .best-sellers-rail-track.is-centered .vd-card-entrance {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    max-width: 22rem;
+  }
+
+  .best-sellers-rail-track.is-centered .product-card {
+    flex: none;
+    width: 100%;
+    max-width: none;
+  }
+
+  .best-sellers-rail-viewport:has(.best-sellers-rail-track.is-centered) {
+    overflow: visible;
+    scroll-snap-type: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .best-sellers-rail-viewport,
+  .shop-range-rail-viewport {
+    scroll-behavior: auto;
+  }
+}
+
+/* Media hover owned in zermae/storefront card CSS — avoid duplicate transforms here */
+
+/* ProgressCurve caps (M06) — A = --curve-from, B = --curve-to */
+
+.home-progress-curve {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  height: clamp(80px, 9vw, 136px);
+  margin: 0;
+  line-height: 0;
+  background: var(--curve-from);
+  pointer-events: none;
+}
+
+.home-progress-curve svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.home-progress-curve path {
+  fill: var(--curve-to);
+}
+
+@media (max-width: 767px) {
+  .home-progress-curve {
+    height: clamp(64px, 16vw, 96px);
+  }
+}
+
+.vd-tack-accent,
+.home-faq-underline.vd-tack-accent {
+  display: block;
+  width: min(14rem, 70%);
+  height: auto;
+  margin-top: 0.35rem;
+  color: var(--home-accent);
+}
+
+.vd-footer-trail {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  pointer-events: none;
+  overflow: visible;
+  color: var(--home-accent, #e8e8e8);
+  opacity: 0.72;
+}
+
+.site-footer.vd-footer-trail-host .vd-footer-trail {
+  color: var(--home-accent, #e8e8e8);
+  opacity: 0.78;
+}
+
+.vd-footer-trail path {
+  /* Screen-pixel stroke — same diameter as .cursor-dot (15) / hover scales in JS */
+  vector-effect: non-scaling-stroke;
+}
+
+.vd-footer-trail-host {
+  position: relative;
+  isolation: isolate;
+}
+
+.site-header-frost {
+  transition:
+    opacity 600ms var(--motion-out),
+    background 600ms var(--motion-out);
+}
+
+/* —— Header interaction contract (H01–H12) —— */
+
+[data-rbeauty-header] {
+  --header-ease-out: cubic-bezier(0.19, 1, 0.22, 1);
+  --header-ease-sweep: cubic-bezier(0.785, 0.135, 0.15, 0.86);
+  --header-ease-menu-in: cubic-bezier(0.45, 0.05, 0, 1);
+  --header-ease-menu-out: cubic-bezier(0.25, 0.25, 0, 1);
+  --header-link-duration: 750ms;
+  --header-pill-duration: 650ms;
+  --header-icon-duration: 300ms;
+  --header-press-duration: 100ms;
+  --header-ink: #111111;
+  --header-link-accent: #e8e8e8;
+  --header-focus-ring: #e8e8e8;
+}
+
+[data-rbeauty-header][data-header-theme="cream"],
+[data-rbeauty-header].site-header--overlay {
+  --header-ink: #ffffff;
+  --header-link-accent: #e8e8e8;
+  --header-focus-ring: #e8e8e8;
+}
+
+[data-rbeauty-header][data-header-theme="forest"],
+[data-rbeauty-header].site-header-compact:not(.site-header--overlay) {
+  --header-ink: #111111;
+  --header-link-accent: #e8e8e8;
+  --header-focus-ring: #111111;
+}

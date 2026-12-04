@@ -1,0 +1,181 @@
+[data-rbeauty-header] .header-nav-label::before {
+  content: "";
+  position: absolute;
+  left: -0.15em;
+  top: 50%;
+  width: 1.15em;
+  height: 1.15em;
+  border-radius: 999px;
+  background: var(--header-link-accent, #e8e8e8);
+  opacity: 0;
+  transform: translateY(-50%) scale(0.55);
+  transition:
+    opacity var(--header-icon-duration, 300ms) var(--header-ease-out, var(--motion-out)),
+    transform var(--header-icon-duration, 300ms) var(--header-ease-out, var(--motion-out));
+  z-index: -1;
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-rbeauty-header] .site-header-link:hover .header-nav-label::before,
+  [data-rbeauty-header] .site-header-link:focus-visible .header-nav-label::before {
+    opacity: 0.85;
+    transform: translateY(-50%) scale(1);
+  }
+}
+
+[data-rbeauty-header] .site-header-link[aria-current="page"] .header-nav-label::before,
+[data-rbeauty-header] .site-header-link[aria-expanded="true"] .header-nav-label::before,
+[data-rbeauty-header] .site-header-link[data-current-section="true"] .header-nav-label::before {
+  opacity: 0.85;
+  transform: translateY(-50%) scale(1);
+}
+
+[data-rbeauty-header] .is-menu-hidden {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* —— Full-screen forest menu —— */
+
+.header-fullscreen-menu {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  background: var(--home-ink, #111111);
+  color: #fff;
+  overflow: hidden;
+}
+
+.header-fullscreen-close {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 0.85rem);
+  left: clamp(1rem, 3vw, 1.75rem);
+  right: auto;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--home-paper, #ffffff);
+  color: var(--home-ink, #111111);
+  cursor: pointer;
+}
+
+.header-fullscreen-close:focus-visible {
+  outline: 2px solid var(--home-accent, #e8e8e8);
+  outline-offset: 3px;
+}
+
+.header-fullscreen-nav {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  padding: clamp(5rem, 12vh, 7rem) clamp(1.25rem, 6vw, 4.5rem) 2rem;
+  overflow: auto;
+}
+
+.header-fullscreen-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  width: min(36rem, 100%);
+}
+
+.header-fullscreen-item + .header-fullscreen-item {
+  margin-top: 0.15rem;
+}
+
+.header-fullscreen-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0.45rem 0;
+  border: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.92);
+  font-family: var(--font-body);
+  font-size: clamp(1.65rem, 4.5vw, 2.65rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.header-fullscreen-link.is-active,
+.header-fullscreen-link:hover,
+.header-fullscreen-link:focus-visible {
+  color: var(--home-accent, #e8e8e8);
+}
+
+.header-fullscreen-link:focus-visible {
+  outline: 2px solid var(--home-accent, #e8e8e8);
+  outline-offset: 4px;
+}
+
+.header-fullscreen-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.65rem;
+  height: 1.65rem;
+  border-radius: 999px;
+  background: var(--home-accent, #e8e8e8);
+  color: var(--home-ink, #111111);
+  flex: none;
+}
+
+.header-fullscreen-panel {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.35rem 0 0.85rem 2.5rem;
+}
+
+.header-fullscreen-group {
+  display: grid;
+  gap: 0.15rem;
+  margin-top: 0.45rem;
+}
+
+.header-fullscreen-group-label {
+  margin: 0.2rem 0 0.1rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, #fff 45%, transparent);
+}
+
+.header-fullscreen-sublink {
+  display: block;
+  padding: 0.35rem 0;
+  color: rgba(255, 255, 255, 0.78);
+  text-decoration: none;
+  font-size: 1rem;
+}
+
+.header-fullscreen-sublink:hover,
+.header-fullscreen-sublink:focus-visible {
+  color: var(--home-accent, #e8e8e8);
+}
+
+.header-fullscreen-ribbon {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: 100%;
+  margin-top: auto;
+  pointer-events: none;
+}

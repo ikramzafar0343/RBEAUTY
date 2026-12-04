@@ -1,0 +1,3 @@
+/* home-testimonials: split into ordered parts (≤300 lines each). Order is the cascade order — keep it. */
+@import "./home-testimonials/01-home-testimonials.css";
+@import "./home-testimonials/02-home-testimonials.css";

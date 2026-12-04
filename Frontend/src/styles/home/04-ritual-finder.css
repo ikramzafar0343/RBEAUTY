@@ -1,0 +1,188 @@
+.ritual-finder {
+  position: relative;
+  z-index: 2;
+  padding: 3.25rem 1.5rem 1rem;
+  background: #ffffff;
+}
+
+.ritual-finder-inner {
+  margin: 0 auto;
+  max-width: 1080px;
+  text-align: center;
+}
+
+.ritual-finder-title {
+  margin: 0 0 1.75rem;
+}
+
+.ritual-finder-bar {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border-radius: 30px;
+  background: var(--vd-cream);
+}
+
+@media (min-width: 820px) {
+  .ritual-finder-bar {
+    grid-template-columns: 1fr 1fr auto;
+    align-items: center;
+    padding: 0.6rem 0.6rem 0.6rem 1.25rem;
+    border-radius: 9999px;
+  }
+}
+
+.ritual-finder-field {
+  display: block;
+  min-width: 0;
+  text-align: left;
+}
+
+.ritual-finder-select {
+  width: 100%;
+  appearance: none;
+  border: 0;
+  border-radius: 25px;
+  background: #ffffff;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--vd-green) 50%),
+    linear-gradient(135deg, var(--vd-green) 50%, transparent 50%);
+  background-position:
+    calc(100% - 20px) calc(50% - 2px),
+    calc(100% - 15px) calc(50% - 2px);
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+  padding: 0.95rem 2.5rem 0.95rem 1.25rem;
+  font-family: var(--vd-font);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--vd-green);
+  cursor: pointer;
+}
+
+.ritual-finder-select:focus-visible {
+  outline: 2px solid var(--vd-green);
+  outline-offset: 2px;
+}
+
+.ritual-finder-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3.15rem;
+  padding: 0 1.9rem;
+  border: 0;
+  border-radius: 100px;
+  background: var(--vd-lime);
+  color: var(--vd-green);
+  font-family: var(--vd-font);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 220ms ease;
+}
+
+.ritual-finder-submit:hover {
+  background: var(--vd-lime-deep);
+}
+
+.ritual-finder-submit-icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* —— Shop by category (section chrome only, cards untouched) —— */
+
+.home-flow .shop-range {
+  z-index: 2;
+  margin-top: 0;
+  padding: 0;
+  background: var(--vd-cream, #ffffff);
+}
+
+.home-flow .shop-range-blob,
+.home-flow .shop-range-vine,
+.home-flow .shop-range-eyebrow-line,
+.home-flow .shop-range-eyebrow-mark,
+.home-flow .shop-range-signature-mark {
+  display: none !important;
+}
+
+.home-flow .shop-range-header {
+  margin-bottom: 2.5rem;
+  max-width: 44rem;
+}
+
+.home-flow .shop-range-eyebrow {
+  margin-bottom: 0.75rem;
+}
+
+.home-flow .shop-range-eyebrow-copy {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--vd-green);
+}
+
+.home-flow .shop-range-support {
+  margin-top: 0.9rem;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--vd-body);
+}
+
+/* Trust strip layout/colors owned by home-design.css (desktop parity on mobile). */
+
+.home-flow .shop-range-signature {
+  font-family: var(--vd-font);
+  font-size: 14px;
+  font-weight: 600;
+  font-style: normal;
+  letter-spacing: 0.02em;
+  color: var(--vd-green);
+}
+
+/* —— Best sellers (section chrome only, cards untouched) —— */
+
+.home-flow .best-sellers {
+  z-index: 1;
+  margin-top: 0;
+  padding: 2rem 0 4rem;
+  background: #ffffff;
+}
+
+.home-flow .best-sellers-wash,
+.home-flow .best-sellers-blob {
+  display: none !important;
+}
+
+.home-flow .best-sellers-header {
+  margin: 0 auto 2.5rem;
+  max-width: 44rem;
+  text-align: center;
+}
+
+.home-flow .best-sellers-title {
+  margin: 0 0 0.85rem;
+  text-align: center;
+}
+
+.home-flow .best-sellers-support {
+  margin: 0 auto;
+  max-width: 34rem;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--vd-body);
+}
+
+.home-flow .best-sellers-actions {
+  margin-top: 2.75rem;
+  text-align: center;
+}
+
+/* —— Brand story —— */

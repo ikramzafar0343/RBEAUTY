@@ -1,0 +1,238 @@
+/*
+ * DESIGN.md homepage polish.
+ * Card language lives in storefront.css / storefront.css (VOLDOG structure, Saddlera colors).
+ * Ribbons: do not restyle .ribbon-marquee* path geometry here.
+ */
+
+/* —— Section rhythm —— */
+
+.home-flow {
+  --home-section-space: clamp(3.5rem, 7vw, 7rem);
+  background: var(--home-paper);
+  color: var(--home-body);
+}
+
+/* Skip layout/paint for off-screen sections until near viewport. */
+
+.home-flow .best-sellers,
+.home-flow .brand-story,
+.home-flow .features-section,
+.home-flow .home-faq,
+.home-flow .home-testimonials,
+.home-flow .home-rider-gallery,
+.home-flow .glow-stats,
+.home-flow .ritual-finder {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 720px;
+}
+
+.home-flow .ritual-finder,
+.home-flow .best-sellers,
+.home-flow .brand-story,
+.home-flow .features-section,
+.home-flow .home-faq {
+  padding-block: var(--home-section-space);
+}
+
+.home-flow .best-sellers,
+.home-flow .ritual-finder,
+.home-flow .brand-story,
+.home-flow .features-section {
+  background: var(--home-paper);
+}
+
+.home-flow .home-testimonials {
+  padding-block: 0;
+  background: var(--home-warm);
+}
+
+.home-flow .product-highlights {
+  padding-block: 0;
+  background: var(--home-warm);
+}
+
+.home-flow .shop-range {
+  padding-block: 0;
+  background: var(--home-warm);
+}
+
+.home-flow .shop-range-inner {
+  padding-block: var(--home-section-space);
+}
+
+.home-flow .shop-range-header,
+.home-flow .best-sellers-header,
+.home-flow .features-header,
+.home-flow .ritual-finder-inner {
+  max-width: min(44rem, 100%);
+}
+
+.home-flow .shop-range-title,
+.home-flow .best-sellers-title,
+.home-flow .product-highlights-title,
+.home-flow .features-heading,
+.home-flow .ritual-finder-title,
+.home-flow .home-faq-title,
+.home-flow .home-testimonials-headline {
+  font-family: var(--font-display);
+  font-size: var(--home-type-heading);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+  color: var(--home-ink);
+  text-wrap: balance;
+}
+
+.home-flow .shop-range-support,
+.home-flow .best-sellers-support,
+.home-flow .product-highlights-lead {
+  font-family: var(--font-body);
+  font-size: var(--home-type-body);
+  line-height: 1.7;
+  color: var(--home-body);
+  max-width: 62ch;
+}
+
+/* —— Hero frame (composition only; media markup unchanged) —— */
+
+.home-flow .home-hero {
+  padding-left: var(--hero-side-inset, var(--home-gutter));
+  padding-right: var(--hero-side-inset, var(--home-gutter));
+  padding-top: var(--hero-top-pad, 0.85rem);
+}
+
+.home-flow .home-hero-panel {
+  border-radius: var(--home-radius-hero) var(--home-radius-hero) 0 0;
+}
+
+.home-flow .home-hero-wordmark-line,
+.home-flow .home-hero-intro-type {
+  font-family: var(--font-display, var(--vd-display));
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 0.9;
+}
+
+@media (max-width: 767px) {
+  .home-flow .home-hero-wordmark {
+    top: clamp(4.25rem, 11vw, 5.25rem);
+    padding-inline: 0.65rem;
+    max-width: 100%;
+    box-sizing: border-box;
+    z-index: 1;
+  }
+
+  .home-flow .home-hero-subject {
+    z-index: 5;
+  }
+
+  .home-flow .home-hero-wordmark-line {
+    font-size: clamp(1.85rem, 8.8vw, 2.65rem);
+    letter-spacing: -0.025em;
+    line-height: 0.92;
+    max-width: 100%;
+  }
+
+  .home-hero-accent-dot {
+    left: clamp(12%, 18vw, 22%);
+    top: clamp(4.5rem, 14vw, 5.75rem);
+    width: 0.55rem;
+    height: 0.55rem;
+  }
+}
+
+.home-hero-accent-dot {
+  position: absolute;
+  left: clamp(18%, 28vw, 32%);
+  top: clamp(5.75rem, 12vh, 7.5rem);
+  z-index: 2;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 999px;
+  background: var(--home-accent);
+  pointer-events: none;
+}
+
+.home-hero-cta-wrap {
+  left: clamp(1.15rem, 3vw, 2.35rem);
+  right: auto;
+}
+
+@media (max-width: 767px) {
+  .home-hero-cta-wrap {
+    left: 0;
+    right: 0;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    padding-inline: 1rem;
+  }
+
+  .home-hero-accent-dot {
+    left: 22%;
+    top: 5.1rem;
+  }
+}
+
+/* —— Non-PillCta leftover buttons (ritual finder / legacy vd-button) —— */
+
+.home-flow .ritual-finder-submit {
+  --cta-fill: var(--home-accent);
+  --cta-fg: var(--home-ink);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 3.35rem;
+  padding: 0.7rem 1.65rem;
+  border: 0;
+  border-radius: var(--home-radius-pill);
+  background: var(--home-paper);
+  color: var(--cta-fg);
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(32, 78, 74, 0.08);
+  transition:
+    color var(--motion-ui) var(--motion-out),
+    transform var(--motion-ui) var(--motion-out),
+    box-shadow var(--motion-ui) var(--motion-out);
+}
+
+.home-flow .ritual-finder-submit::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--cta-fill);
+  clip-path: inset(0.45rem 0.45rem 0.45rem calc(100% - 2.85rem) round 999px);
+  transition: clip-path var(--motion-sweep-time) var(--motion-sweep);
+  pointer-events: none;
+}
+
+.home-flow .ritual-finder-submit:hover,
+.home-flow .ritual-finder-submit:focus-visible {
+  color: var(--cta-fg);
+  transform: translateY(-1px);
+  box-shadow: 0 14px 28px rgba(32, 78, 74, 0.14);
+}
+
+.home-flow .ritual-finder-submit:hover::before,
+.home-flow .ritual-finder-submit:focus-visible::before {
+  clip-path: inset(0 round 999px);
+}
+
+.home-flow .ritual-finder-submit:focus-visible {
+  outline: 3px solid var(--home-ink);
+  outline-offset: 4px;
+}
+
+/* —— Header backing (DESIGN motion-out) —— */

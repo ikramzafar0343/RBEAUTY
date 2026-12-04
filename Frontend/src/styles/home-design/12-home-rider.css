@@ -1,0 +1,183 @@
+@keyframes home-custom-tack-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-custom-tack-cutout {
+    animation: none;
+  }
+
+  .home-custom-tack-rail-link {
+    transition: none;
+  }
+}
+
+/* —— Seen in the saddle gallery —— */
+
+.home-flow .home-rider-gallery {
+  position: relative;
+  z-index: 2;
+  padding-block: var(--home-section-space, clamp(3.5rem, 7vw, 7rem));
+  background: var(--home-paper, #fff);
+  color: var(--home-ink, #111111);
+}
+
+.home-rider-gallery-inner {
+  width: min(1180px, calc(100% - 2rem));
+  margin-inline: auto;
+}
+
+.home-rider-gallery-header {
+  max-width: 40rem;
+  margin: 0 auto 2rem;
+  text-align: center;
+}
+
+.home-rider-gallery-title {
+  margin: 0 0 0.75rem;
+  font-family: var(--font-display, Georgia, serif);
+  font-size: clamp(1.85rem, 3.8vw, 2.85rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  color: var(--home-ink, #111111);
+}
+
+.home-rider-gallery-lead {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 0.98rem;
+  line-height: 1.65;
+  color: color-mix(in srgb, var(--home-ink, #111111) 62%, transparent);
+}
+
+.home-rider-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 900px) {
+  .home-rider-gallery-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.1rem;
+  }
+}
+
+.home-rider-gallery-item {
+  margin: 0;
+  min-width: 0;
+}
+
+.home-rider-gallery-card {
+  display: block;
+  height: 100%;
+  text-decoration: none;
+  color: inherit;
+}
+
+.home-rider-gallery-media {
+  position: relative;
+  display: block;
+  aspect-ratio: 1 / 1.08;
+  overflow: hidden;
+  border-radius: 1.15rem;
+  background: #1a0a0a;
+}
+
+.home-rider-gallery-item--mint .home-rider-gallery-media,
+.home-rider-gallery-item--photo .home-rider-gallery-media,
+.home-rider-gallery-item--warm .home-rider-gallery-media {
+  background: #1a0a0a;
+}
+
+.home-rider-gallery-img {
+  object-fit: cover !important;
+  object-position: center top;
+  padding: 0 !important;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transition: transform 320ms var(--motion-out, ease);
+}
+
+.home-rider-gallery-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  object-fit: cover;
+  object-position: center top;
+  pointer-events: none;
+  background: #1a0a0a;
+  transition:
+    opacity 420ms var(--motion-out, ease),
+    transform 320ms var(--motion-out, ease);
+  will-change: opacity;
+}
+
+.home-rider-gallery-item--photo .home-rider-gallery-img {
+  object-fit: cover;
+  padding: 0;
+}
+
+.home-rider-gallery-item--video .home-rider-gallery-media {
+  background: #142221;
+  content-visibility: auto;
+  contain-intrinsic-size: 280px 300px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .home-rider-gallery-card:hover .home-rider-gallery-img {
+    transform: scale(1.04);
+  }
+
+  /* Avoid scaling decoding videos — cheaper hover cue via opacity only */
+  .home-rider-gallery-card:hover .home-rider-gallery-video[data-ready="1"] {
+    opacity: 1;
+  }
+}
+
+.home-rider-gallery-card:focus-visible {
+  outline: 2px solid var(--home-accent, #e8e8e8);
+  outline-offset: 4px;
+  border-radius: 0.5rem;
+}
+
+.home-rider-gallery-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 2rem;
+}
+
+.home-rider-gallery-cta.vd-pill-cta {
+  --cta-fill: var(--home-accent, #e8e8e8);
+  --cta-fg: var(--home-ink, #111111);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-rider-gallery-img,
+  .home-rider-gallery-video {
+    transition: none;
+  }
+
+  .home-rider-gallery-card:hover .home-rider-gallery-img {
+    transform: none;
+  }
+
+  .home-rider-gallery-video {
+    opacity: 1 !important;
+  }
+}
+
+/* Crafted for every ride — same 4-across row as desktop on every viewport */

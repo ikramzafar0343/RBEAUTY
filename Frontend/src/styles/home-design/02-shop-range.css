@@ -1,0 +1,188 @@
+.site-header-scrolled {
+  border-bottom-color: color-mix(in srgb, var(--home-ink) 10%, transparent);
+  background: color-mix(in srgb, var(--home-warm) 78%, transparent);
+  box-shadow: 0 12px 32px rgba(32, 78, 74, 0.06);
+  transition:
+    background var(--motion-reveal) var(--motion-out),
+    border-color var(--motion-reveal) var(--motion-out),
+    box-shadow var(--motion-reveal) var(--motion-out);
+}
+
+.site-header-frost {
+  background: color-mix(in srgb, var(--home-warm) 48%, transparent);
+  backdrop-filter: blur(14px) saturate(1.12);
+  -webkit-backdrop-filter: blur(14px) saturate(1.12);
+}
+
+.site-header-link {
+  transition: color var(--motion-ui) var(--motion-out);
+}
+
+.site-header-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.15rem;
+  height: 1.5px;
+  transform: scaleX(0);
+  transform-origin: left center;
+  background: currentColor;
+  transition: transform 0.75s var(--motion-out);
+  pointer-events: none;
+}
+
+.site-header-link:hover::after,
+.site-header-link:focus-visible::after {
+  transform: scaleX(1);
+}
+
+/* —— Ritual finder bar —— */
+
+.home-flow .ritual-finder-bar {
+  border-radius: clamp(1.5rem, 3vw, 999px);
+  background: var(--home-warm);
+  box-shadow: 0 10px 28px rgba(32, 78, 74, 0.05);
+}
+
+.home-flow .ritual-finder-select {
+  border-radius: var(--home-radius-pill);
+  transition: box-shadow var(--motion-ui) var(--motion-out);
+}
+
+.home-flow .ritual-finder-select:focus-visible {
+  outline: 3px solid var(--home-ink);
+  outline-offset: 2px;
+}
+
+/* —— Trust / feature soft surfaces (not product/category cards) —— */
+
+.home-flow .feature-item {
+  border-radius: var(--home-radius-card);
+  background: var(--home-warm);
+  transition:
+    transform var(--motion-ui) var(--motion-out),
+    box-shadow var(--motion-ui) var(--motion-out);
+}
+
+/* Shop-range trust strip — inverted to footer / custom-tack palette.
+ * Same 4-across row as desktop on every viewport. */
+
+.home-flow .shop-range-trust {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  margin-top: clamp(1.75rem, 4vw, 3.75rem);
+  padding: clamp(0.75rem, 2vw, 1.45rem) clamp(0.35rem, 1vw, 0.75rem);
+  overflow: hidden;
+  border-radius: clamp(1rem, 2.5vw, 1.5rem);
+  background: var(--vd-footer, #111111);
+  color: color-mix(in srgb, var(--vd-cream, #ffffff) 88%, transparent);
+  border: 0;
+}
+
+.home-flow .shop-range-trust-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.4rem, 1.2vw, 0.75rem);
+  min-width: 0;
+  padding: clamp(0.35rem, 1vw, 0.55rem) clamp(0.35rem, 1.2vw, 1rem);
+  border-radius: var(--home-radius-card);
+  background: transparent;
+  border: 0;
+  transition:
+    transform var(--motion-ui) var(--motion-out),
+    background-color var(--motion-ui) var(--motion-out);
+}
+
+.home-flow .shop-range-trust-item + .shop-range-trust-item {
+  border-left: 1px solid color-mix(in srgb, var(--home-accent, #e8e8e8) 28%, transparent);
+}
+
+.home-flow .shop-range-trust-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: clamp(1.55rem, 4vw, 2.35rem);
+  height: clamp(1.55rem, 4vw, 2.35rem);
+  border-radius: 0.55rem;
+  background: color-mix(in srgb, #fff 8%, transparent);
+  color: var(--home-accent, #e8e8e8);
+}
+
+.home-flow .shop-range-trust-icon svg {
+  width: clamp(0.8rem, 2.2vw, 1.15rem);
+  height: clamp(0.8rem, 2.2vw, 1.15rem);
+}
+
+.home-flow .shop-range-trust-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.home-flow .shop-range-trust-title {
+  font-family: var(--font-body, var(--vd-font));
+  font-size: clamp(0.58rem, 1.55vw, 0.82rem);
+  font-weight: 600;
+  line-height: 1.25;
+  color: #fff;
+}
+
+.home-flow .shop-range-trust-detail {
+  margin-top: 0.1rem;
+  font-family: var(--font-body, var(--vd-font));
+  font-size: clamp(0.52rem, 1.35vw, 0.72rem);
+  line-height: 1.3;
+  color: color-mix(in srgb, var(--vd-cream, #ffffff) 68%, transparent);
+}
+
+.home-flow .shop-range-signature {
+  font-family: var(--font-body, var(--vd-font));
+  font-size: clamp(0.62rem, 1.6vw, 0.78rem);
+  font-weight: 600;
+  font-style: normal;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--home-ink, var(--vd-green));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .home-flow .feature-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 26px rgba(32, 78, 74, 0.08);
+  }
+
+  .home-flow .shop-range-trust-item:hover {
+    transform: translateY(-2px);
+    background: color-mix(in srgb, #fff 7%, transparent);
+  }
+}
+
+.home-flow .brand-story-text {
+  font-size: clamp(1.15rem, 2vw, 1.55rem);
+  line-height: 1.65;
+  color: var(--home-ink);
+  max-width: 62ch;
+}
+
+.home-flow .glow-stats {
+  background: var(--home-ink);
+}
+
+.home-flow .glow-stats-title {
+  font-family: var(--font-display);
+  color: var(--home-paper);
+  text-wrap: balance;
+}
+
+.home-flow .glow-stats-copy p,
+.home-flow .glow-stats-lead {
+  color: color-mix(in srgb, var(--home-paper) 88%, transparent);
+  font-size: var(--home-type-body);
+  line-height: 1.65;
+}
+
+/* —— Motion tokens for section reveals only (hero owned by GSAP) —— */

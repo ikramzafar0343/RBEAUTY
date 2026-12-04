@@ -1,0 +1,75 @@
+/*
+ * RBEAUTY admin design tokens. Scoped to `.admin-root` so storefront styles are untouched.
+ * Components consume these through Tailwind's `(--token)` shorthand, e.g. `bg-(--a-surface)`.
+ */
+/* Layered as `base` so Tailwind utilities on admin components always win. */
+@layer base {
+  .admin-root {
+    --a-canvas: #ffffff;
+    --a-surface: #ffffff;
+    --a-subtle: #f5f5f5;
+    --a-muted-bg: #f0f0f0;
+    --a-hover: #f7f7f7;
+    --a-border: #e8e8e8;
+    --a-border-strong: #d4d4d4;
+    --a-fg: #111111;
+    --a-fg-2: #4a4a4a;
+    --a-fg-3: #6b6b6b;
+    --a-primary: #111111;
+    --a-primary-hover: #0a0a0a;
+    --a-primary-press: #000000;
+    --a-primary-soft: #f0f0f0;
+    --a-primary-fg: #ffffff;
+    --a-ring: rgba(17, 17, 17, 0.38);
+    --a-danger: #a3292c;
+    --a-danger-soft: #fbeceb;
+    --a-success: #2e6a3d;
+    --a-success-soft: #e7f2e8;
+    --a-warning: #8a5a12;
+    --a-warning-soft: #fbf1dd;
+    --a-info: #2e4a6b;
+    --a-info-soft: #e8eef5;
+    --a-shadow-card: 0 1px 0 rgba(36, 29, 27, 0.04), 0 1px 3px rgba(36, 29, 27, 0.06);
+    --a-shadow-pop: 0 12px 32px rgba(36, 29, 27, 0.14), 0 2px 6px rgba(36, 29, 27, 0.08);
+    --a-sidebar-w: 248px;
+    --a-topbar-h: 60px;
+
+    min-height: 100dvh;
+    background: var(--a-canvas);
+    color: var(--a-fg);
+    font-family: var(--font-nourd), "Nourd", ui-sans-serif, system-ui, sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .admin-root h1,
+  .admin-root h2,
+  .admin-root h3,
+  .admin-root h4 {
+    color: var(--a-fg);
+    font-weight: 600;
+    letter-spacing: -0.005em;
+  }
+
+  .admin-root :focus-visible {
+    outline: 2px solid var(--a-primary);
+    outline-offset: 2px;
+  }
+
+  .admin-root ::selection {
+    background: var(--a-primary-soft);
+    color: var(--a-primary-press);
+  }
+
+  .admin-root input[type="number"]::-webkit-inner-spin-button {
+    opacity: 0.6;
+  }
+}
+
+/* Storefront-only chrome (pointer companion, shopper cookie notice) stays off admin surfaces. */
+body:has(.admin-root) .cursor-dot,
+body:has(.admin-root) .cookie-banner {
+  display: none;
+}

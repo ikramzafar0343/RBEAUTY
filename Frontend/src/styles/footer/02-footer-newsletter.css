@@ -1,0 +1,56 @@
+@keyframes site-footer-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-footer-badge-ring {
+    animation-duration: 48s;
+  }
+}
+
+.footer-newsletter {
+  width: min(22rem, 100%);
+  margin: 1.5rem auto 0;
+}
+
+.footer-newsletter-form {
+  gap: 0.65rem;
+}
+
+.footer-newsletter-input,
+.footer-newsletter-btn {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.7rem 1rem;
+  font-size: 0.82rem;
+}
+
+.footer-newsletter-input {
+  border: 1px solid color-mix(in srgb, var(--vd-cream) 28%, transparent);
+  background: color-mix(in srgb, var(--vd-cream) 10%, transparent);
+  color: var(--vd-cream);
+}
+
+.footer-newsletter-input::placeholder {
+  color: color-mix(in srgb, var(--vd-cream) 62%, transparent);
+}
+
+.footer-newsletter-btn {
+  border: 0;
+  background: var(--vd-sorrel);
+  color: var(--vd-green);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.footer-newsletter-btn:hover {
+  background: color-mix(in srgb, var(--vd-sorrel) 82%, black);
+}
+
+.footer-newsletter-message {
+  margin: 0;
+  font-size: 0.78rem;
+  color: color-mix(in srgb, var(--vd-cream) 72%, transparent);
+}

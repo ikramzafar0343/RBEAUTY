@@ -1,0 +1,53 @@
+"use client";
+
+import { Trash2 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+import { toast } from "sonner";
+
+import { Button } from "@/features/admin/ui/Button";
+import { ConfirmDialog } from "@/features/admin/ui/Dialog";
+
+import { deleteProductAction } from "./actions";
+
+export function DeleteProductButton({ productId, title }: { productId: string; title: string }) {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [pending, startTransition] = useTransition();
+
+  const confirm = () => {
+    startTransition(async () => {
+      const result = await deleteProductAction(productId);
+      if (!result.ok) {
+        toast.error(result.error);
+        return;
+      }
+      toast.success(`“${title}” deleted`);
+      setOpen(false);
+      router.replace("/admin/inventory");
+    });
+  };
+
+  return (
+    <>
+      <Button variant="dangerGhost" onClick={() => setOpen(true)}>
+        <Trash2 aria-hidden="true" />
+        Delete product
+      </Button>
+      <ConfirmDialog
+        open={open}
+        onOpenChange={(next) => {
+          if (!pending) {
+            setOpen(next);
+          }
+        }}
+        title={`Delete “${title}”?`}
+        description="It disappears from the store and from this list. Past orders keep their line items. To hide it temporarily, set the status to Draft or Archived instead."
+        confirmLabel="Delete product"
+        tone="danger"
+        pending={pending}
+        onConfirm={confirm}
+      />
+    </>
+  );
+}

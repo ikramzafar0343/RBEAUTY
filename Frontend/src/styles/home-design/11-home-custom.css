@@ -1,0 +1,253 @@
+.header-fullscreen-ribbon .ribbon-marquee {
+  position: relative;
+  width: 120%;
+  margin-left: -10%;
+  margin-bottom: -1.5rem;
+}
+
+.site-header--menu-open .site-header-brand {
+  position: relative;
+  z-index: 95;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-rbeauty-header] .header-nav-label::before,
+  .header-mega-card-media {
+    transition: none !important;
+  }
+
+  .header-mega-card:hover .header-mega-card-media {
+    transform: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .header-mega-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.info-page-link-list {
+  margin: 1.25rem 0;
+  padding-left: 1.15rem;
+}
+
+.info-page-link-list a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+.home-faq-question {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  text-align: left;
+}
+
+.home-faq-question:focus-visible {
+  outline: 2px solid var(--home-accent);
+  outline-offset: 4px;
+}
+
+/* —— Custom tack showcase (forest / footer palette) —— */
+
+/* Same composition as desktop on every viewport: copy left, product right. */
+
+.home-flow .home-custom-tack {
+  position: relative;
+  z-index: 2;
+  padding-block: 0;
+  overflow: visible;
+  background: var(--vd-footer, #111111);
+  color: var(--vd-cream, #ffffff);
+}
+
+.home-custom-tack-body {
+  position: relative;
+  z-index: 2;
+  padding-block: clamp(1.75rem, 4vw, 4.5rem);
+}
+
+.home-custom-tack-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  grid-template-areas:
+    "title stage"
+    "lead stage"
+    "rail stage"
+    "actions stage";
+  align-items: center;
+  gap: clamp(0.75rem, 2.5vw, 3.5rem) clamp(0.65rem, 2vw, 3.5rem);
+  width: min(1180px, calc(100% - 1.5rem));
+  margin-inline: auto;
+}
+
+.home-custom-tack-title {
+  grid-area: title;
+  margin: 0;
+  max-width: 16ch;
+  font-family: var(--font-display, Georgia, serif);
+  font-size: clamp(1.15rem, 4.2vw, 3.15rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  color: #fff;
+  text-wrap: balance;
+}
+
+.home-custom-tack-title-accent {
+  color: var(--home-accent, #e8e8e8);
+}
+
+.home-custom-tack-lead {
+  grid-area: lead;
+  margin: 0;
+  max-width: 36rem;
+  font-family: var(--font-body);
+  font-size: clamp(0.72rem, 1.8vw, 0.95rem);
+  font-weight: 400;
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--vd-cream, #ffffff) 78%, transparent);
+}
+
+.home-custom-tack-rail {
+  grid-area: rail;
+  display: grid;
+  gap: clamp(0.1rem, 0.6vw, 0.35rem);
+  width: 100%;
+  max-width: 28rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-custom-tack-rail-item {
+  margin: 0;
+}
+
+.home-custom-tack-rail-link {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: clamp(0.4rem, 1.2vw, 0.85rem);
+  align-items: start;
+  min-height: 0;
+  padding: clamp(0.35rem, 1vw, 0.75rem) clamp(0.4rem, 1.1vw, 0.9rem);
+  border-radius: 0.85rem;
+  text-decoration: none;
+  color: inherit;
+  transition:
+    background-color 220ms var(--motion-out, ease),
+    transform 220ms var(--motion-out, ease);
+}
+
+.home-custom-tack-rail-link:hover,
+.home-custom-tack-rail-link:focus-visible {
+  background: color-mix(in srgb, #fff 8%, transparent);
+}
+
+.home-custom-tack-rail-link:focus-visible {
+  outline: 2px solid var(--home-accent, #e8e8e8);
+  outline-offset: 2px;
+}
+
+.home-custom-tack-rail-index {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: clamp(1.35rem, 3.5vw, 2rem);
+  height: clamp(1.35rem, 3.5vw, 2rem);
+  margin-top: 0.1rem;
+  border-radius: 999px;
+  background: var(--home-accent, #e8e8e8);
+  color: var(--vd-footer, #111111);
+  font-family: var(--font-body);
+  font-size: clamp(0.58rem, 1.5vw, 0.72rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.home-custom-tack-rail-text {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.home-custom-tack-rail-title {
+  font-family: var(--font-body);
+  font-size: clamp(0.72rem, 1.9vw, 1rem);
+  font-weight: 700;
+  color: #fff;
+}
+
+.home-custom-tack-rail-desc {
+  font-family: var(--font-body);
+  font-size: clamp(0.62rem, 1.55vw, 0.88rem);
+  line-height: 1.4;
+  color: color-mix(in srgb, var(--vd-cream, #ffffff) 68%, transparent);
+}
+
+.home-custom-tack-actions {
+  grid-area: actions;
+  margin-top: clamp(0.25rem, 1vw, 0.65rem);
+}
+
+.home-custom-tack-cta.vd-pill-cta {
+  --cta-fill: var(--home-accent, #e8e8e8);
+  --cta-fg: var(--vd-footer, #111111);
+  background: var(--vd-cream, #ffffff);
+  color: var(--cta-fg);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+  font-size: clamp(0.65rem, 1.7vw, 0.82rem);
+  padding-inline: clamp(0.85rem, 2vw, 1.35rem);
+}
+
+.home-custom-tack-stage {
+  grid-area: stage;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: clamp(9.5rem, 42vw, 28rem);
+  margin-block: 0;
+  isolation: isolate;
+}
+
+.home-custom-tack-orb {
+  position: absolute;
+  inset: 12% 10%;
+  z-index: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 30%, color-mix(in srgb, #fff 55%, var(--home-accent, #e8e8e8)), var(--home-accent, #e8e8e8) 62%, color-mix(in srgb, var(--home-accent, #e8e8e8) 55%, var(--vd-footer, #111111)));
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, #fff 18%, transparent),
+    0 24px 60px rgba(0, 0, 0, 0.28);
+}
+
+.home-custom-tack-ring {
+  position: absolute;
+  inset: 4% 2%;
+  z-index: 0;
+  border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--home-accent, #e8e8e8) 45%, transparent);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.home-custom-tack-product {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 26rem);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+}
+
+.home-custom-tack-cutout {
+  width: 100%;
+  height: auto;
+  max-height: 100%;
+  object-fit: contain;
+  /* Dark-only shadow — matte is decontaminated so alpha edges are subject-colored. */
+  filter: drop-shadow(0 22px 28px rgba(0, 0, 0, 0.42));
+  animation: home-custom-tack-float 7s ease-in-out infinite;
+}

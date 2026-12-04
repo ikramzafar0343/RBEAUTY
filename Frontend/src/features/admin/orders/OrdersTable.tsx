@@ -1,0 +1,67 @@
+import { formatMoney } from "@/constants/commerce";
+import { formatAdminDate } from "@/features/admin/model/dates";
+import { OrderStatusBadge } from "@/features/admin/ui/StatusBadge";
+import { RowLink, Table, Td, Th, Tr } from "@/features/admin/ui/Table";
+import type { OrderRecord } from "@/types/order";
+
+export function orderHref(orderNumber: string): string {
+  return `/admin/orders/${encodeURIComponent(orderNumber)}`;
+}
+
+function itemCount(order: OrderRecord): number {
+  return order.items.reduce((sum, item) => sum + item.quantity, 0);
+}
+
+export function OrdersTable({ orders, currency }: { orders: readonly OrderRecord[]; currency: string }) {
+  return (
+    <Table label="Orders">
+      <thead>
+        <tr>
+          <Th>Order</Th>
+          <Th className="hidden md:table-cell">Date</Th>
+          <Th className="hidden sm:table-cell">Customer</Th>
+          <Th className="hidden lg:table-cell">Items</Th>
+          <Th className="hidden xl:table-cell">Payment</Th>
+          <Th className="hidden sm:table-cell">Status</Th>
+          <Th className="text-right">Total</Th>
+        </tr>
+      </thead>
+      <tbody>
+        {orders.map((order) => {
+          const units = itemCount(order);
+          return (
+            <Tr key={order.id}>
+              <Td className="whitespace-nowrap">
+                <RowLink href={orderHref(order.orderNumber)}>#{order.orderNumber}</RowLink>
+                <p className="max-w-[11rem] truncate text-[12px] text-(--a-fg-3) sm:hidden">{order.customer}</p>
+                <p className="text-[12px] text-(--a-fg-3) md:hidden">{formatAdminDate(order.createdAt)}</p>
+              </Td>
+              <Td className="hidden whitespace-nowrap text-(--a-fg-2) md:table-cell">
+                {formatAdminDate(order.createdAt)}
+              </Td>
+              <Td className="hidden max-w-[14rem] sm:table-cell">
+                <p className="truncate">{order.customer}</p>
+                <p className="truncate text-[12px] text-(--a-fg-3)">{order.shipping.city}</p>
+              </Td>
+              <Td className="hidden text-(--a-fg-2) tabular-nums lg:table-cell">
+                {units} item{units === 1 ? "" : "s"}
+              </Td>
+              <Td className="hidden whitespace-nowrap text-(--a-fg-2) xl:table-cell">
+                {order.paymentMethod === "cod" ? "Cash on delivery" : "Paid online"}
+              </Td>
+              <Td className="hidden sm:table-cell">
+                <OrderStatusBadge status={order.status} />
+              </Td>
+              <Td className="text-right font-medium whitespace-nowrap tabular-nums">
+                {formatMoney(order.total, order.currency || currency)}
+                <div className="mt-1 sm:hidden">
+                  <OrderStatusBadge status={order.status} />
+                </div>
+              </Td>
+            </Tr>
+          );
+        })}
+      </tbody>
+    </Table>
+  );
+}

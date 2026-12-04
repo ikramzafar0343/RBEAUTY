@@ -1,0 +1,204 @@
+.product-section-title {
+  font-family: var(--font-heading);
+  font-style: italic;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: -0.03em;
+}
+
+.product-section-title-accent {
+  color: var(--color-brand-accent);
+}
+
+.product-carousel-section {
+  border-top-color: color-mix(in srgb, var(--color-brand-primary) 8%, transparent);
+}
+
+.info-page-content {
+  margin-left: 0;
+  max-width: 36rem;
+  text-align: left;
+}
+
+.info-page-content.legal-copy {
+  max-width: 44rem;
+}
+
+.info-page-actions {
+  justify-content: flex-start;
+}
+
+.info-page-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 2.5rem;
+}
+
+@media (min-width: 900px) {
+  .info-page-shell {
+    grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr);
+    align-items: start;
+    gap: 4rem;
+  }
+}
+
+.info-page-shell .ritual-still {
+  min-height: 22rem;
+}
+
+.ritual-still--jar {
+  min-height: 26rem;
+  width: 100%;
+}
+
+.ritual-still--jar .ritual-still-arch {
+  left: 10%;
+  right: 10%;
+  top: 22%;
+}
+
+.ritual-still--jar .ritual-still-image {
+  width: min(18rem, 92%);
+  max-width: none;
+  height: auto;
+  max-height: 22rem;
+  object-fit: contain;
+  object-position: center bottom;
+}
+
+@media (max-width: 767px) {
+  .ritual-still--jar {
+    min-height: 20rem;
+  }
+
+  .ritual-still--jar .ritual-still-image {
+    width: min(14.5rem, 78%);
+    max-height: 17rem;
+  }
+}
+
+.order-confirmation-title,
+.wishlist-title,
+.cart-empty-title {
+  font-family: var(--font-heading);
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+
+.order-confirmation-lead,
+.wishlist-description,
+.cart-empty-description {
+  font-family: var(--font-body);
+}
+
+@media (max-width: 767px) {
+  .collection-hero {
+    min-height: 24rem;
+    padding-top: 6.75rem;
+    padding-bottom: 6.5rem;
+    text-align: center;
+  }
+
+  .collection-hero-copy {
+    margin: 0 auto;
+  }
+
+  .collection-hero-product {
+    height: min(22rem, 52vh);
+    max-width: 13rem;
+  }
+}
+
+@keyframes collection-hero-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+
+  50% {
+    transform: translate3d(0, -14px, 0);
+  }
+}
+
+@keyframes collection-hero-glow {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0.62;
+  }
+
+  50% {
+    transform: translate(-50%, -50%) scale(1.12);
+    opacity: 0.92;
+  }
+}
+
+@keyframes collection-hero-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+
+  50% {
+    transform: translate3d(28px, -20px, 0) scale(1.08);
+  }
+}
+
+@keyframes collection-hero-title-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .luxury-button-solid,
+  .luxury-button-outline,
+  .luxury-button-solid:hover,
+  .luxury-button-outline:hover,
+  .product-card-still,
+  .product-card-glow,
+  .product-card .product-card-cta.vd-pill-cta,
+  .product-card:hover .product-card-still {
+    transition: none;
+    transform: none;
+  }
+
+  .product-card-glow,
+  .product-card:hover .product-card-glow,
+  .product-card:focus-within .product-card-glow {
+    opacity: 0.82;
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+
+  .product-card .product-card-cta.vd-pill-cta {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .collection-hero::before,
+  .collection-hero::after {
+    animation-duration: 36s;
+  }
+
+  .collection-hero-pill,
+  .collection-hero-product {
+    animation-duration: 12s;
+  }
+
+  .collection-hero-copy {
+    transition: none;
+    transform: none;
+  }
+
+  .collection-hero-pill {
+    transform: translate(-50%, -50%);
+  }
+}

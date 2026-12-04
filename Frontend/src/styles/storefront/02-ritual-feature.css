@@ -1,0 +1,203 @@
+.collection-catalog {
+  position: relative;
+  z-index: 2;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 1.25rem 1.5rem 4rem;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-brand-mint) 16%, var(--color-brand-bg)) 0%,
+    var(--color-brand-bg) 7.5rem
+  );
+}
+
+.collection-hero--olive + .collection-catalog {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-brand-accent) 12%, var(--color-brand-bg)) 0%,
+    var(--color-brand-bg) 7.5rem
+  );
+}
+
+.collection-hero--blush + .collection-catalog {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-brand-blush) 16%, var(--color-brand-bg)) 0%,
+    var(--color-brand-bg) 7.5rem
+  );
+}
+
+@media (min-width: 768px) {
+  .collection-catalog {
+    padding: 1.5rem 5rem 5rem;
+  }
+}
+
+.ritual-feature {
+  position: relative;
+  z-index: 1;
+  margin: 3.25rem 0 3.75rem;
+  padding: 2.75rem 0 3.25rem;
+  overflow: visible;
+}
+
+.ritual-feature-title {
+  margin: 0 0 2rem;
+  text-align: center;
+  font-family: var(--font-heading);
+  font-size: clamp(2rem, 4vw, 3.1rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  color: var(--color-brand-primary);
+}
+
+.ritual-feature-mark {
+  font-style: italic;
+  color: var(--color-brand-accent);
+}
+
+.ritual-feature-board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(10.5rem, 15rem) minmax(0, 1fr);
+  align-items: center;
+  column-gap: clamp(0.75rem, 3vw, 2.25rem);
+}
+
+.ritual-feature-note {
+  display: flex;
+  max-width: 16.5rem;
+  flex-direction: column;
+}
+
+.ritual-feature-note--left {
+  justify-self: end;
+  align-items: flex-end;
+  text-align: right;
+}
+
+.ritual-feature-note--right {
+  justify-self: start;
+  align-items: flex-start;
+  text-align: left;
+}
+
+.ritual-feature-icon {
+  display: inline-flex;
+  width: 2.7rem;
+  height: 2.7rem;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.75rem;
+  border-radius: 1.05rem;
+  background: color-mix(in srgb, var(--color-brand-mint) 62%, white);
+  color: var(--color-brand-primary);
+}
+
+.ritual-feature--olive .ritual-feature-icon {
+  background: color-mix(in srgb, var(--color-brand-accent) 28%, white);
+}
+
+.ritual-feature--blush .ritual-feature-icon {
+  background: color-mix(in srgb, var(--color-brand-blush) 62%, white);
+}
+
+.ritual-feature-icon svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.ritual-feature-name {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(1.2rem, 1.7vw, 1.5rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--color-brand-primary);
+}
+
+.ritual-feature-copy {
+  margin: 0.45rem 0 0;
+  font-family: var(--font-body);
+  font-size: 0.84rem;
+  line-height: 1.65;
+  color: var(--color-text-sub);
+}
+
+.ritual-feature-stage,
+.ritual-still {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-height: 22rem;
+  align-items: stretch;
+  justify-content: center;
+}
+
+.ritual-still-arch,
+.ritual-still-frame {
+  position: absolute;
+  left: 16%;
+  right: 16%;
+  top: 18%;
+  bottom: 0;
+  z-index: 0;
+  border-radius: 12rem 12rem 1.35rem 1.35rem;
+  background: color-mix(in srgb, var(--color-brand-mint) 58%, white);
+  overflow: hidden;
+}
+
+.ritual-feature--olive .ritual-still-arch,
+.ritual-feature--olive .ritual-still-frame,
+.ritual-still--olive .ritual-still-arch {
+  background: color-mix(in srgb, var(--color-brand-accent) 42%, white);
+}
+
+.ritual-feature--blush .ritual-still-arch,
+.ritual-feature--blush .ritual-still-frame {
+  background: color-mix(in srgb, var(--color-brand-blush) 62%, white);
+}
+
+.ritual-still-image,
+.ritual-still-video {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: center center;
+}
+
+/* Legacy info-page stills: cutout sits on the colored arch, not clipped into it. */
+
+.ritual-still > .ritual-still-image {
+  position: relative;
+  inset: auto;
+  width: auto;
+  height: min(24rem, 56vh);
+  max-width: 11.5rem;
+  object-fit: contain;
+  filter: drop-shadow(0 20px 22px rgba(63, 55, 52, 0.16));
+}
+
+.ritual-still-frame--cutout .ritual-still-image {
+  object-fit: contain;
+  object-position: bottom center;
+  padding: 0.75rem 0.35rem 0;
+  filter: drop-shadow(0 20px 22px rgba(63, 55, 52, 0.16));
+}
+
+.ritual-still-frame--video .ritual-still-video {
+  background: #142221;
+}
+
+.ritual-still-video[data-ready="0"] {
+  opacity: 0.55;
+}
+
+.ritual-still-video[data-ready="1"] {
+  opacity: 1;
+}

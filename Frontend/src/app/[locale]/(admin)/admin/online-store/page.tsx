@@ -1,0 +1,26 @@
+import type { Metadata } from "next";
+
+import { requireAdminPage } from "@/features/admin/server/adminSession";
+import { OnlineStoreEditor } from "@/features/admin/storefront/OnlineStoreEditor";
+import { toDraftSnapshot } from "@/features/admin/storefront/snapshot";
+import { productService } from "@/lib/api/products";
+import { storefrontService } from "@/lib/api/storefront";
+
+export const metadata: Metadata = { title: "Online Store" };
+
+/** Hero video uploads are processed by the API while the editor waits (up to a few minutes). */
+export const maxDuration = 180;
+
+export default async function AdminOnlineStorePage() {
+  await requireAdminPage(["MANAGE_CMS"]);
+  const [draft, catalog] = await Promise.all([
+    storefrontService.getDraft(),
+    productService.list({ status: "published", limit: 100 }),
+  ]);
+  return (
+    <OnlineStoreEditor
+      initial={toDraftSnapshot(draft)}
+      productOptions={catalog.products.map((product) => ({ id: product.id, sku: product.sku, title: product.title }))}
+    />
+  );
+}

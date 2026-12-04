@@ -1,0 +1,12 @@
+/* storefront: split into ordered parts (≤300 lines each). Order is the cascade order — keep it. */
+@import "./storefront/01-collection-hero.css";
+@import "./storefront/02-ritual-feature.css";
+@import "./storefront/03-product-card.css";
+@import "./storefront/04-product-card.css";
+@import "./storefront/05-collection-catalog.css";
+@import "./storefront/06-product-thumb.css";
+@import "./storefront/07-product-feature.css";
+@import "./storefront/08-luxury-button.css";
+@import "./storefront/09-mini-cart.css";
+@import "./storefront/10-collection-sort.css";
+@import "./storefront/11-product-guide.css";

@@ -1,0 +1,213 @@
+.home-hero-video-canvas.is-live {
+  opacity: 1;
+}
+
+@media (min-width: 768px) {
+  .home-hero-poster,
+  .home-hero-video-canvas {
+    /* Small tuck into the ribbon overlap zone (panel clips overflow; ribbon paints above). */
+    transform: translateY(1.15rem);
+  }
+}
+
+/* Legacy solid pill — overridden by .vd-pill-cta when PillCta is used */
+
+.home-hero-cta:not(.vd-pill-cta) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 15px 35px;
+  border-radius: 50px;
+  background: var(--vd-lime);
+  color: var(--vd-green);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.home-hero-cta-wrap .home-hero-cta {
+  position: relative;
+  right: auto;
+  bottom: auto;
+}
+
+.home-hero-cta:not(.vd-pill-cta):hover {
+  background: var(--vd-lime-deep);
+  transform: none;
+}
+
+@keyframes home-pill-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (max-width: 767px) {
+  .home-flow {
+    /* The ribbon svg widens to 200% below 768px, so it is taller. */
+    --hero-side-inset: 0.75rem;
+    --hero-ribbon-overlap: calc((100vw - (var(--hero-side-inset) * 2)) * 0.1111);
+    --hero-top-pad: 0.65rem;
+  }
+
+  .home-hero-panel {
+    min-height: clamp(28rem, 72svh, 36rem);
+    padding-bottom: calc(var(--hero-ribbon-overlap) + 4.75rem);
+    border-radius: clamp(1.5rem, 5vw, 2rem) clamp(1.5rem, 5vw, 2rem) 0 0;
+  }
+
+  .home-hero-wordmark {
+    top: clamp(4.25rem, 11vw, 5.25rem);
+    padding-inline: 0.65rem;
+    z-index: 1;
+  }
+
+  .home-hero-wordmark-line {
+    font-size: clamp(1.85rem, 8.8vw, 2.65rem);
+    letter-spacing: -0.025em;
+    line-height: 0.92;
+    max-width: 100%;
+  }
+
+  .home-hero-intro-type {
+    font-size: clamp(1.35rem, 6.5vw, 1.85rem);
+  }
+
+  .home-hero-scene {
+    /* Keep absolute fill; don’t let progress leftovers clip mobile layout. */
+    transform: none;
+    opacity: 1;
+  }
+
+  .home-hero-subject {
+    top: clamp(5.75rem, 16vw, 7rem);
+    bottom: calc(var(--hero-ribbon-overlap) * 0.08);
+    width: min(100%, 22rem);
+    max-width: calc(100% - 1rem);
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 5;
+    transform: translate3d(-50%, 0, 0);
+  }
+
+  .home-hero-subject-motion {
+    width: 100%;
+    height: 100%;
+    max-height: 100%;
+  }
+
+  .home-hero-poster,
+  .home-hero-video-canvas {
+    /* Mobile: light tuck so the wave still masks the crop edge. */
+    transform: translateY(0.85rem);
+  }
+
+  .home-hero-cta-wrap {
+    left: 0;
+    right: 0;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    padding-inline: 1rem;
+    bottom: calc(var(--hero-ribbon-overlap) + 1.15rem);
+  }
+
+  .home-hero-cta {
+    padding: 13px 30px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-highlights-cutout {
+    animation: none;
+  }
+}
+
+/* Tablet: the wordmark reads above the cutout (as on phones) instead of being hidden by it. */
+
+@media (min-width: 768px) and (max-width: 1099px) {
+  .home-hero-wordmark-line {
+    font-size: clamp(64px, 13.5vw, 132px);
+  }
+
+  .home-hero-subject {
+    top: calc(var(--hero-header-slot, 6.25rem) + clamp(4.5rem, 12vw, 8.5rem));
+    width: min(86%, 40rem);
+  }
+}
+
+/* Wide desktop: near full-bleed panel + dominant video. */
+
+@media (min-width: 1100px) {
+  .home-flow {
+    --hero-side-inset: clamp(1rem, 1.8vw, 1.65rem);
+    --hero-top-pad: 0.9rem;
+  }
+
+  .home-hero-subject {
+    top: clamp(4.5rem, 8vh, 6.5rem);
+    bottom: calc(var(--hero-ribbon-overlap) * 0.05);
+    width: min(98rem, 99%);
+  }
+
+  .home-hero-poster,
+  .home-hero-video-canvas {
+    transform: translateY(1.35rem);
+  }
+
+  .home-hero-wordmark {
+    top: clamp(5.25rem, 10vh, 6.75rem);
+  }
+
+  .home-hero-cta {
+    bottom: calc(var(--hero-ribbon-overlap) + clamp(0.85rem, 2vw, 1.75rem));
+  }
+}
+
+/* —— Ribbon marquee (wavy band with scrolling type) —— */
+
+.ribbon-marquee {
+  position: relative;
+  z-index: 6;
+  margin-top: clamp(-3.5rem, -3vw, -1.5rem);
+  margin-bottom: clamp(-3rem, -2.5vw, -1rem);
+  overflow: visible;
+  line-height: 0;
+  pointer-events: none;
+}
+
+/*
+ * Sits on the hero panel's bottom edge so the two read as one shape. It shares
+ * the panel's side inset, so the silver above the band is the panel itself and no
+ * white can peek through where the wave dips.
+ * mix-blend multiply: dark ribbon darkens into the olive hero (VOLDOG join).
+ * z-index must beat the panel (1) so ribbon type never sits under the horse canvas.
+ */
+
+.ribbon-marquee--merged {
+  position: relative;
+  width: 100%;
+  max-width: none;
+  margin: calc(-1 * var(--hero-ribbon-overlap)) 0 -1.5vw;
+  z-index: 12;
+  isolation: isolate;
+}
+
+.ribbon-marquee--merged .ribbon-marquee-band {
+  stroke: var(--vd-ribbon-deep, #142221);
+  mix-blend-mode: multiply;
+}
+
+.ribbon-marquee--merged .ribbon-marquee-type-layer {
+  isolation: isolate;
+  mix-blend-mode: normal;
+  /* Promote type above the band stroke inside the SVG stacking. */
+  position: relative;
+  z-index: 2;
+}

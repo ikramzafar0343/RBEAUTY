@@ -1,0 +1,277 @@
+/*
+ * Homepage layout + hero. Card chrome lives in storefront.css / storefront.css
+ * (VOLDOG structure, Saddlera tile colors). Do not fight GSAP hero transforms here.
+ */
+
+.home-flow {
+  position: relative;
+  /* Keep children able to mix-blend with each other (hero ↔ ribbon). */
+  isolation: auto;
+  overflow-x: clip;
+  background: #ffffff;
+  font-family: var(--vd-font);
+  color: var(--vd-body);
+  /*
+   * Half the hero ribbon's height: the svg is 126% of the ribbon's width and its
+   * viewBox is 1440x160. The ribbon is pulled up by this much and the hero panel
+   * grows by the same amount, so the panel's straight bottom edge lands on the
+   * ribbon's centre line, where the brown band always covers it.
+   */
+  --hero-side-inset: clamp(0.85rem, 2.2vw, 1.75rem);
+  --hero-ribbon-overlap: calc((100vw - (var(--hero-side-inset) * 2)) * 0.07);
+  /* How far the band's highest point reaches above the panel's bottom edge. */
+  --hero-ribbon-crest: calc(var(--hero-ribbon-overlap) * 0.7625);
+  /* Header floats over the panel — no white strip above the scene. */
+  --hero-top-pad: clamp(0.75rem, 1.5vw, 1.15rem);
+}
+
+/* —— Hero —— */
+
+.home-hero {
+  position: relative;
+  z-index: 3;
+  min-height: 0;
+  padding: var(--hero-top-pad) var(--hero-side-inset) 0;
+  overflow: visible;
+  background: #ffffff;
+}
+
+.home-hero-panel {
+  position: relative;
+  /* Explicit stacking context so the WebGL horse canvas cannot paint over the ribbon. */
+  z-index: 1;
+  /* Don’t isolate the panel — merged ribbon must multiply into this olive surface. */
+  isolation: auto;
+  display: block;
+  /* Full viewport scene; header overlays the top of this panel. */
+  min-height: max(32rem, calc(100vh - var(--hero-top-pad) + var(--hero-ribbon-crest)));
+  min-height: max(32rem, calc(100svh - var(--hero-top-pad) + var(--hero-ribbon-crest)));
+  margin: 0 auto;
+  max-width: none;
+  width: 100%;
+  padding-bottom: calc(var(--hero-ribbon-overlap) + 5.5rem);
+  overflow: hidden;
+  border-radius: var(--home-radius-hero) var(--home-radius-hero) 0 0;
+  /* Stable fill for the ribbon join. Progress scales .home-hero-scene, not this box. */
+  background:
+    /* Top scrim: keeps the white logo, nav and icons legible on light stage colours. */
+    linear-gradient(180deg, rgba(20, 16, 16, 0.26) 0%, rgba(20, 16, 16, 0) 22%),
+    radial-gradient(circle at 76% 26%, rgba(255, 255, 255, 0.28), transparent 42%),
+    linear-gradient(
+      168deg,
+      var(--hero-stage, var(--home-sage, #8f9d6e)) 0%,
+      color-mix(in srgb, var(--hero-stage, var(--home-sage, #8f9d6e)) 62%, #142221) 100%
+    );
+}
+
+/* During the intro, hide the panel fill so the scaled backdrop reads against the page. */
+
+html.hero-intro-active .home-hero-panel {
+  background: transparent;
+}
+
+.home-hero-scene {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  isolation: isolate;
+  transform-origin: 50% 100%;
+}
+
+.home-hero-backdrop-intro {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  transform-origin: 50% 50%;
+  background:
+    /* Top scrim: keeps the white logo, nav and icons legible on light stage colours. */
+    linear-gradient(180deg, rgba(20, 16, 16, 0.26) 0%, rgba(20, 16, 16, 0) 22%),
+    radial-gradient(circle at 76% 26%, rgba(255, 255, 255, 0.28), transparent 42%),
+    linear-gradient(
+      168deg,
+      var(--hero-stage, var(--home-sage, #8f9d6e)) 0%,
+      color-mix(in srgb, var(--hero-stage, var(--home-sage, #8f9d6e)) 62%, #142221) 100%
+    );
+}
+
+/* Settled: backdrop is redundant with the panel fill — keep it painted for intro only. */
+
+html:not(.hero-intro-active) .home-hero-backdrop-intro {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.home-hero-intro-anchor {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.home-hero-intro-anchor.is-active {
+  /* Only during the entrance — never sit above the settled cutout. */
+  z-index: 30;
+  visibility: visible;
+}
+
+.home-hero-intro-motion {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-width: min(450px, calc(100% - 2rem));
+  width: 100%;
+}
+
+.home-hero-intro-mask {
+  overflow: hidden;
+  max-width: 100%;
+  padding-block: 0.12em;
+}
+
+.home-hero-wordmark {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--hero-header-slot, 6.25rem) + 0.2rem);
+  /* Behind the cutout — subject (z-index 5) must cover the centre of the word. */
+  z-index: 1;
+  margin: 0;
+  padding-inline: 0.5rem;
+  text-align: center;
+  pointer-events: none;
+  user-select: none;
+}
+
+.home-hero-wordmark-scroll,
+.home-hero-wordmark-reveal {
+  display: block;
+  width: 100%;
+}
+
+.home-hero-wordmark-line,
+.home-hero-intro-type {
+  display: block;
+  width: 100%;
+  font-family: var(--font-display, var(--vd-display));
+  font-size: clamp(32px, 13vw, 248px);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 0.9;
+  text-transform: uppercase;
+  color: #ffffff;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.home-hero-intro-type {
+  font-size: clamp(1.75rem, 5vw, 2.85rem);
+}
+
+@media (max-width: 389px) {
+  .home-hero-wordmark-line {
+    font-size: clamp(28px, 9.6vw, 34px);
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .home-hero-wordmark-line {
+    font-size: clamp(48px, 9vw, 104px);
+  }
+}
+
+/* Cropped silhouette — layout centers on this wrapper; GSAP does not.
+ * In front of the wordmark (VOLDOG). Ribbon (.ribbon-marquee--merged) stays above this. */
+
+.home-hero-subject {
+  position: absolute;
+  left: 50%;
+  top: clamp(3.25rem, 7vh, 5.25rem);
+  bottom: calc(var(--hero-ribbon-overlap) * 0.12);
+  z-index: 5;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: min(92rem, 98%);
+  /* translateZ keeps this layer above the wordmark on iOS when GSAP promotes text. */
+  transform: translate3d(-50%, 0, 0);
+  isolation: isolate;
+  pointer-events: none;
+}
+
+.home-hero-subject-reveal,
+.home-hero-subject-motion {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+.home-hero-subject-motion {
+  transform-origin: 50% 100%;
+}
+
+/* Settled H1 and CTA stay readable if JS never runs. */
+
+.home-hero-wordmark-line,
+.home-hero-cta-wrap {
+  opacity: 1;
+}
+
+.home-hero-panel,
+.home-hero-scene,
+.home-hero-backdrop-intro,
+.home-hero-intro-motion,
+.home-hero-intro-type,
+.home-hero-wordmark-scroll,
+.home-hero-wordmark-reveal,
+.home-hero-subject-reveal {
+  transition: none;
+}
+
+/* Poster (a `fill` image over the whole box) and canvas share containment and anchoring,
+ * so the handover from poster to first video frame never shifts the horse. */
+
+.home-hero-poster,
+.home-hero-video-canvas {
+  object-fit: contain;
+  object-position: bottom center;
+  pointer-events: none;
+}
+
+.home-hero-poster {
+  z-index: 1;
+  opacity: 1;
+  transition: opacity 220ms ease;
+}
+
+.home-hero-poster.is-hidden {
+  opacity: 0;
+}
+
+.home-hero-video-source {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.home-hero-video-canvas {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: auto;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  opacity: 0;
+  transition: opacity 180ms ease;
+}

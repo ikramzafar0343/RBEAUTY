@@ -1,0 +1,30 @@
+.home-flow .home-disciplines .home-disciplines-grid,
+.home-disciplines .home-disciplines-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(0.4rem, 1.2vw, 1rem);
+  width: 100%;
+}
+
+.home-disciplines-card-cta a {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  color: var(--home-ink, #111111);
+}
+
+.home-disciplines-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: clamp(1.15rem, 3vw, 2rem);
+}
+
+@media (max-width: 767px) {
+  .home-disciplines .home-disciplines-header {
+    margin-bottom: 1.1rem;
+  }
+
+  .home-disciplines .home-disciplines-card-cta {
+    margin-top: 0.45rem;
+  }
+}

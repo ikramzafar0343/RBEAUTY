@@ -1,0 +1,184 @@
+@media (prefers-reduced-motion: reduce) {
+  [data-rbeauty-header] .header-nav-label::after,
+  [data-rbeauty-header] .header-utility-visual,
+  [data-rbeauty-header] .header-utility-visual::before,
+  [data-rbeauty-header] .header-pill-cta.vd-pill-cta,
+  [data-rbeauty-header] .header-nav-chevron {
+    transition: none !important;
+  }
+
+  [data-rbeauty-header] .header-utility:hover .header-utility-visual,
+  [data-rbeauty-header] .header-utility:active .header-utility-visual,
+  [data-rbeauty-header] .header-pill-cta.vd-pill-cta:active {
+    transform: none;
+  }
+
+  [data-rbeauty-header] .site-header-link:hover .header-nav-label::after,
+  [data-rbeauty-header] .site-header-link[aria-current="page"] .header-nav-label::after,
+  [data-rbeauty-header] .site-header-link[data-current-section="true"] .header-nav-label::after,
+  [data-rbeauty-header] .site-header-link[aria-expanded="true"] .header-nav-label::after {
+    transform: scaleX(1);
+  }
+
+  [data-rbeauty-header] .header-utility:hover .header-utility-visual::before,
+  [data-rbeauty-header] .header-utility:focus-visible .header-utility-visual::before {
+    opacity: 0.92;
+    transform: scale(1);
+  }
+}
+
+/* —— VOLDOG-style overlay header —— */
+
+.site-header--home.site-header--overlay {
+  color: #fff;
+}
+
+.site-header--home.site-header--overlay .site-header-frost {
+  display: none;
+}
+
+.site-header-shell--voldog {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 1600px;
+  margin-inline: auto;
+  min-height: 6.5rem;
+  padding-block: 0.85rem;
+  padding-inline: clamp(1.35rem, 3vw, 3.25rem);
+}
+
+/* Mobile / tablet: Menu | Brand | Cart — desktop uses full nav (no hamburger) */
+
+.site-header-menu-btn--start {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .site-header-shell--voldog,
+  .site-header--home.site-header--overlay .site-header-shell--voldog,
+  .site-header-scrolled .site-header-shell--voldog,
+  .site-header-compact .site-header-shell--voldog {
+    position: relative;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    column-gap: 0.45rem;
+    padding-inline: 1.25rem;
+  }
+
+  .site-header-menu-btn--start {
+    display: inline-flex;
+    grid-column: 1;
+    justify-self: start;
+    z-index: 2;
+    margin-left: 0.15rem;
+  }
+
+  .site-header-menu-btn--end {
+    display: none !important;
+  }
+
+  .site-header-nav--start {
+    display: none !important;
+  }
+
+  /* True center of the bar (not the leftover middle column) */
+  .site-header-brand {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    grid-column: unset;
+    justify-self: center;
+    justify-content: center;
+    max-width: min(46vw, 11rem);
+    z-index: 1;
+    pointer-events: auto;
+  }
+
+  .site-header-brand .brand-logo-mark--nav .brand-logo-mark-img,
+  .header-brand-mark .brand-logo-mark-img {
+    width: auto;
+    height: 1.45rem;
+    max-width: min(11rem, 48vw);
+  }
+
+  .site-header-end {
+    grid-column: 3;
+    justify-self: end;
+    display: flex;
+    align-items: center;
+    gap: 0.15rem;
+    flex-shrink: 0;
+    z-index: 2;
+  }
+
+  .site-header-icons {
+    display: flex;
+    align-items: center;
+    gap: 0.1rem;
+  }
+
+  .site-header-utility--secondary,
+  .site-header-utility--search {
+    display: none;
+  }
+
+  .site-header-menu-btn--start.is-open {
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .site-header-shop-cta {
+    display: none !important;
+  }
+}
+
+@media (min-width: 1024px) {
+  .site-header-menu-btn--start {
+    display: none !important;
+  }
+
+  /* Desktop already has primary nav — keep hamburger for mobile/tablet only */
+  .site-header-menu-btn--end {
+    display: none !important;
+  }
+}
+
+/* Sit a touch lower in the hero green band when overlaying */
+
+.site-header--home.site-header--overlay .site-header-shell--voldog {
+  min-height: 6.15rem;
+  padding-top: clamp(1.35rem, 2.4vw, 1.85rem);
+  padding-bottom: 0.95rem;
+  padding-inline: clamp(1.35rem, 3vw, 3.25rem);
+}
+
+.site-header-scrolled .site-header-shell--voldog,
+.site-header-compact .site-header-shell--voldog {
+  min-height: 5.15rem;
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+  padding-inline: clamp(1.35rem, 3vw, 3.25rem);
+}
+
+.site-header-nav--start {
+  display: none;
+  justify-content: flex-start;
+  gap: clamp(0.85rem, 1.6vw, 1.75rem);
+}
+
+@media (min-width: 1024px) {
+  .site-header-nav--start {
+    display: flex;
+  }
+}
+
+.site-header-brand {
+  display: flex;
+  justify-content: center;
+  justify-self: center;
+}

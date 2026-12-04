@@ -1,0 +1,236 @@
+@media (prefers-reduced-motion: reduce) {
+  .home-flow .ritual-finder-submit::before,
+  .site-header-link::after {
+    transition: none !important;
+  }
+
+  .home-flow .ritual-finder-submit::before {
+    clip-path: inset(0 round 999px);
+  }
+
+  .home-flow .shop-range-trust-item:hover,
+  .home-flow .feature-item:hover,
+  .home-flow .home-hero-cta:hover,
+  .home-flow .best-sellers-cta:hover,
+  .home-flow .ritual-finder-submit:hover,
+  .home-flow .glow-stats-cta:hover {
+    transform: none;
+  }
+}
+
+/* —— FAQ / testimonials / footer (surfaces only; no card/ribbon internals) —— */
+
+.home-flow .home-faq-lead {
+  font-size: var(--home-type-body);
+  color: var(--home-body);
+  line-height: 1.7;
+}
+
+.home-flow .home-faq-item {
+  border-color: color-mix(in srgb, var(--home-ink) 12%, transparent);
+  transition: border-color var(--motion-ui) var(--motion-out);
+}
+
+.home-flow .home-faq-item.is-open,
+.home-flow .home-faq-item[open],
+.home-flow .home-faq-item:hover {
+  border-color: color-mix(in srgb, var(--home-ink) 28%, transparent);
+}
+
+.home-flow .home-faq-question {
+  font-family: var(--font-body);
+  font-weight: 600;
+  color: var(--home-ink);
+  transition: color var(--motion-ui) var(--motion-out);
+}
+
+.home-flow .home-faq-cta {
+  --cta-fill: var(--home-accent);
+  --cta-fg: var(--home-ink);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: var(--home-radius-pill);
+  background: var(--home-warm);
+  color: var(--cta-fg);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  transition:
+    color var(--motion-ui) var(--motion-out),
+    transform var(--motion-ui) var(--motion-out),
+    box-shadow var(--motion-ui) var(--motion-out);
+}
+
+.home-flow .home-faq-cta::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--cta-fill);
+  clip-path: inset(0.4rem 0.4rem 0.4rem calc(100% - 2.6rem) round 999px);
+  transition: clip-path var(--motion-sweep-time) var(--motion-sweep);
+  pointer-events: none;
+}
+
+.home-flow .home-faq-cta:hover,
+.home-flow .home-faq-cta:focus-visible {
+  color: var(--cta-fg);
+  transform: translateY(-1px);
+  box-shadow: 0 12px 24px rgba(32, 78, 74, 0.1);
+}
+
+.home-flow .home-faq-cta:hover::before,
+.home-flow .home-faq-cta:focus-visible::before {
+  clip-path: inset(0 round 999px);
+}
+
+.home-flow .home-faq-cta:focus-visible {
+  outline: 3px solid var(--home-ink);
+  outline-offset: 4px;
+}
+
+.home-flow .home-testimonials-name {
+  font-family: var(--font-display);
+  color: var(--home-ink);
+}
+
+.home-flow .home-testimonials-body {
+  color: var(--home-body);
+  line-height: 1.7;
+}
+
+.site-footer {
+  background: var(--home-ink);
+}
+
+.site-footer-statement {
+  font-family: var(--font-display);
+  color: var(--home-paper);
+  text-wrap: balance;
+}
+
+.site-footer-link {
+  transition: color var(--motion-ui) var(--motion-out);
+}
+
+.site-footer-link:hover {
+  color: var(--home-accent);
+}
+
+@media (max-width: 767px) {
+  .home-flow .home-hero {
+    padding-left: clamp(0.75rem, 3vw, 1rem);
+    padding-right: clamp(0.75rem, 3vw, 1rem);
+    padding-top: 0.65rem;
+  }
+
+  .home-flow .home-hero-panel {
+    border-radius: clamp(1.5rem, 5vw, 2rem) clamp(1.5rem, 5vw, 2rem) 0 0;
+  }
+
+  .home-flow .home-hero-cta {
+    min-height: 3.1rem;
+    padding-inline: 1.4rem;
+  }
+
+  /* Mobile header density */
+  .site-header-shell--voldog,
+  .site-header--home.site-header--overlay .site-header-shell--voldog,
+  .site-header-scrolled .site-header-shell--voldog,
+  .site-header-compact .site-header-shell--voldog {
+    min-height: 4.25rem;
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+    padding-inline: 1.25rem;
+  }
+
+  .site-header-menu-btn--start {
+    margin-left: 0.2rem;
+  }
+
+  .site-header-brand .brand-logo-mark--nav .brand-logo-mark-img,
+  .header-brand-mark .brand-logo-mark-img {
+    width: auto;
+    height: 1.35rem;
+    max-width: min(9.5rem, 46vw);
+  }
+
+  .site-header-icons {
+    gap: 0.1rem;
+  }
+
+  .site-header-icon-btn {
+    width: 2.15rem;
+    height: 2.15rem;
+  }
+
+  [data-rbeauty-header] .header-utility {
+    min-width: 2.4rem;
+    min-height: 2.4rem;
+  }
+
+  [data-rbeauty-header] .header-utility-visual {
+    width: 2rem;
+    height: 2rem;
+  }
+
+  .site-header-menu-btn {
+    width: 2.45rem;
+    height: 2.45rem;
+  }
+
+  [data-rbeauty-header] .header-menu-toggle {
+    min-width: 2.55rem;
+    min-height: 2.55rem;
+  }
+
+  .vd-pill-cta,
+  .home-flow .vd-pill-cta {
+    min-height: 3.1rem;
+    font-size: 0.8rem;
+    padding: 0.6rem 1.15rem 0.6rem 1.25rem;
+  }
+
+  .home-flow .shop-range-inner,
+  .home-flow .best-sellers-inner,
+  .home-flow .ritual-finder-inner {
+    padding-inline: 1.15rem;
+  }
+
+  .home-flow .shop-range-title,
+  .home-flow .best-sellers-title,
+  .home-flow .ritual-finder-title {
+    font-size: clamp(1.65rem, 7.5vw, 2.25rem);
+  }
+
+  .home-flow .shop-range-support,
+  .home-flow .best-sellers-support {
+    font-size: 0.95rem;
+    max-width: none;
+  }
+
+  .home-flow .ritual-finder-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.65rem;
+  }
+
+  .home-flow .ritual-finder-submit {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .home-flow .glow-stats {
+    min-height: min(58vh, 28rem);
+  }
+
+  .home-flow .glow-stats-inner {
+    padding: 2.25rem 1.15rem 2.5rem;
+  }
+
+  .home-flow .glow-stats-title {
+    font-size: clamp(1.55rem, 6.5vw, 2rem);
+  }
+}

@@ -1,0 +1,6 @@
+/* home: split into ordered parts (≤300 lines each). Order is the cascade order — keep it. */
+@import "./home/01-home-hero.css";
+@import "./home/02-home-flow.css";
+@import "./home/03-ribbon-marquee.css";
+@import "./home/04-ritual-finder.css";
+@import "./home/05-brand-story.css";

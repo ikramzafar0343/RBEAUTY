@@ -1,0 +1,213 @@
+@media (prefers-reduced-motion: reduce) {
+  .home-flow .home-faq-cta::before {
+    transition: none !important;
+    clip-path: inset(0 round 999px);
+  }
+
+  .home-flow .home-faq-cta:hover {
+    transform: none;
+  }
+}
+
+/* —— VOLDOG motion layers (composition + M04–M11 chrome) —— */
+
+.home-hero-layout,
+.home-hero-scroll {
+  position: relative;
+  width: 100%;
+}
+
+.home-hero-entrance {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+html.hero-intro-active .home-hero-entrance {
+  opacity: 0;
+}
+
+.home-hero-decor {
+  position: absolute;
+  border: 2px solid rgba(255, 255, 255, 0.28);
+  pointer-events: none;
+}
+
+.home-hero-decor--ring {
+  width: min(42vw, 28rem);
+  height: min(42vw, 28rem);
+  right: -8%;
+  top: 12%;
+  border-radius: 50%;
+}
+
+.home-hero-decor--stroke {
+  width: min(28vw, 18rem);
+  height: min(28vw, 18rem);
+  left: -4%;
+  bottom: 18%;
+  border-radius: 42% 58% 60% 40%;
+  border-color: rgba(105, 38, 43, 0.32);
+}
+
+.vd-reveal-mask {
+  display: inline-block;
+  overflow: hidden;
+  max-width: 100%;
+  vertical-align: bottom;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+.vd-reveal-word {
+  display: inline-block;
+  will-change: transform;
+}
+
+.home-hero-cta-wrap {
+  position: absolute;
+  left: clamp(1rem, 3vw, 2.5rem);
+  right: auto;
+  bottom: calc(var(--hero-ribbon-overlap) + clamp(1rem, 3vw, 2.5rem));
+  z-index: 40;
+}
+
+@media (max-width: 767px) {
+  .home-hero-cta-wrap {
+    left: 0;
+    right: 0;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    padding-inline: 1rem;
+    bottom: calc(var(--hero-ribbon-overlap) + 1.15rem);
+  }
+
+  .home-hero-decor--ring {
+    width: 70vw;
+    height: 70vw;
+  }
+}
+
+/* Shared pill CTA with exchanging arrows */
+
+.vd-pill-cta,
+.home-flow .vd-pill-cta {
+  --cta-fill: var(--home-accent);
+  --cta-fg: var(--home-ink);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  min-height: 3.35rem;
+  padding: 0.7rem 1.35rem 0.7rem 1.55rem;
+  border: 0;
+  border-radius: var(--home-radius-pill);
+  background: var(--home-paper);
+  color: var(--cta-fg);
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(32, 78, 74, 0.08);
+  transition:
+    color var(--motion-ui) var(--motion-out),
+    transform var(--motion-ui) var(--motion-out),
+    box-shadow var(--motion-ui) var(--motion-out);
+}
+
+.vd-pill-cta::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--cta-fill);
+  clip-path: inset(0.45rem 0.45rem 0.45rem calc(100% - 2.85rem) round 999px);
+  transition: clip-path var(--motion-sweep-time) var(--motion-sweep);
+  pointer-events: none;
+}
+
+.vd-pill-cta-label {
+  position: relative;
+  z-index: 1;
+}
+
+.vd-pill-cta-arrow {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  overflow: hidden;
+}
+
+.vd-pill-cta-arrow-track {
+  position: relative;
+  display: block;
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.vd-pill-cta-arrow-item {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  transition: transform 0.45s var(--motion-sweep);
+}
+
+.vd-pill-cta-arrow-item svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.vd-pill-cta-arrow-item--a {
+  transform: translateX(0);
+}
+
+.vd-pill-cta-arrow-item--b {
+  transform: translateX(-120%);
+}
+
+.vd-pill-cta:hover::before,
+.vd-pill-cta:focus-visible::before {
+  clip-path: inset(0 round 999px);
+}
+
+.vd-pill-cta:hover .vd-pill-cta-arrow-item--a,
+.vd-pill-cta:focus-visible .vd-pill-cta-arrow-item--a {
+  transform: translateX(120%);
+  transition-delay: 0ms;
+}
+
+.vd-pill-cta:hover .vd-pill-cta-arrow-item--b,
+.vd-pill-cta:focus-visible .vd-pill-cta-arrow-item--b {
+  transform: translateX(0);
+  transition-delay: 100ms;
+}
+
+.vd-pill-cta:hover,
+.vd-pill-cta:focus-visible {
+  color: var(--cta-fg);
+  transform: translateY(-1px);
+  box-shadow: 0 14px 28px rgba(32, 78, 74, 0.14);
+}
+
+.vd-pill-cta:focus-visible {
+  outline: 3px solid var(--home-ink);
+  outline-offset: 4px;
+}
+
+.vd-pill-cta:active {
+  transform: translateY(0);
+}

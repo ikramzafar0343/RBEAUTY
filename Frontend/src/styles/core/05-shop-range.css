@@ -1,0 +1,267 @@
+@layer components {
+
+  @media (max-width: 639px) {
+    .shop-range-card-product {
+      height: min(13.5rem, 62vw);
+    }
+  }
+
+  @media (max-width: 1199px) {
+    .shop-range-trust {
+      border-radius: 1.35rem;
+      padding: 1.15rem 0.75rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .shop-range-card-image,
+    .shop-range-card-glow,
+    .shop-range-card .shop-range-card-cta.vd-pill-cta {
+      transition: none;
+    }
+
+    .shop-range-card:hover .shop-range-card-image,
+    .shop-range-card:focus-within .shop-range-card-image {
+      transform: none;
+    }
+
+    .shop-range-card-glow,
+    .shop-range-card:hover .shop-range-card-glow,
+    .shop-range-card:focus-within .shop-range-card-glow {
+      opacity: 0.82;
+      transform: translate(-50%, -50%) scale(0.96);
+    }
+
+    .shop-range-card .shop-range-card-cta.vd-pill-cta,
+    .shop-range-card:hover .shop-range-card-cta.vd-pill-cta,
+    .shop-range-card:focus-within .shop-range-card-cta.vd-pill-cta {
+      opacity: 1;
+      transform: none;
+      pointer-events: auto;
+    }
+  }
+
+  .best-sellers {
+    @apply relative;
+    z-index: 1;
+    padding: 6.5rem 0 8.5rem;
+    margin-top: -1.5rem;
+    overflow: visible;
+    background: transparent;
+  }
+
+  .best-sellers-wash {
+    position: absolute;
+    inset: 0 4% -7.5rem;
+    z-index: 0;
+    border-radius: 5.5rem 7.5rem 6.5rem 8rem;
+    background: color-mix(in srgb, var(--color-brand-blush) 46%, var(--color-brand-bg));
+    pointer-events: none;
+  }
+
+  .best-sellers-blob {
+    position: absolute;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .best-sellers-blob--mint {
+    right: -10%;
+    bottom: -11rem;
+    width: min(34rem, 52vw);
+    height: min(24rem, 40vw);
+    border-radius: 58% 42% 48% 52%;
+    background: color-mix(in srgb, var(--color-brand-mint) 52%, transparent);
+  }
+
+  .best-sellers-blob--blush {
+    left: -8%;
+    top: 12%;
+    width: min(22rem, 38vw);
+    height: min(18rem, 30vw);
+    border-radius: 48% 52% 42% 58%;
+    background: color-mix(in srgb, var(--color-brand-blush) 48%, transparent);
+  }
+
+  .best-sellers-inner {
+    @apply relative z-10 mx-auto max-w-[1600px] px-6 md:px-10 xl:px-14;
+  }
+
+  .best-sellers-title {
+    @apply mb-12 md:mb-16;
+    font-family: var(--font-heading);
+    font-size: clamp(2.4rem, 5vw, 4rem);
+    font-style: italic;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+    color: var(--color-brand-primary);
+  }
+
+  @media (max-width: 767px) {
+    .best-sellers {
+      padding: 4rem 0 5.5rem;
+    }
+
+    .best-sellers-inner {
+      padding-inline: 1.15rem;
+    }
+
+    .best-sellers-title {
+      margin-bottom: 1.5rem;
+      font-size: clamp(1.85rem, 8vw, 2.6rem);
+    }
+
+    .best-sellers-actions {
+      margin-top: 2rem;
+    }
+  }
+
+  .best-sellers-actions {
+    @apply mt-12 flex justify-center md:mt-16;
+  }
+
+  /* Section CTA uses shared .vd-pill-cta — avoid legacy mint fill fight */
+  .best-sellers-cta:not(.vd-pill-cta) {
+    @apply inline-flex items-center justify-center rounded-full px-8 py-3;
+    background-color: color-mix(in srgb, var(--color-brand-mint) 88%, var(--color-brand-accent));
+    color: var(--color-brand-primary);
+    font-family: var(--font-nav);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+
+    .best-sellers-cta:hover {
+      transform: none;
+    }
+  }
+
+  @media (max-width: 1023px) {
+    .site-header-shell {
+      min-height: 4.9rem;
+    }
+
+    .home-hero {
+      padding-top: 6.75rem;
+    }
+  }
+
+  @media (max-width: 767px) {
+
+    .shop-range {
+      padding: 4.25rem 0 2.25rem;
+      margin-top: 0;
+    }
+
+    .best-sellers {
+      padding: 5.5rem 0 6.5rem;
+      margin-top: -3rem;
+    }
+
+    .best-sellers-wash {
+      inset: -2rem 0.65rem -4.5rem;
+      border-radius: 2.75rem 3.25rem 3rem 3.5rem;
+    }
+
+  }
+
+  /* Cards & surfaces */
+
+  .brand-story {
+    @apply relative;
+    z-index: 1;
+    padding: 7.25rem 0 8rem;
+    margin-top: -3.25rem;
+    overflow: hidden;
+    background: color-mix(in srgb, var(--color-brand-bg) 28%, white);
+  }
+
+  .brand-story-vine {
+    position: absolute;
+    z-index: 0;
+    width: min(20rem, 38vw);
+    color: color-mix(in srgb, var(--color-brand-primary) 55%, var(--color-brand-secondary));
+    opacity: 0.16;
+    pointer-events: none;
+  }
+
+  .brand-story-vine--tl {
+    top: -3.5rem;
+    left: -4.5rem;
+  }
+
+  .brand-story-vine--br {
+    right: -5rem;
+    bottom: -4.5rem;
+    transform: scaleX(-1) rotate(12deg);
+  }
+
+  .brand-story-shell {
+    @apply relative z-10 mx-auto grid max-w-[1080px] items-center px-6 md:px-10;
+    grid-template-columns: minmax(10rem, 15.5rem) minmax(17rem, 1fr) minmax(9.5rem, 14rem);
+    gap: clamp(1.5rem, 3.2vw, 3.5rem);
+  }
+
+  .brand-story-still {
+    position: relative;
+    isolation: isolate;
+    width: 100%;
+    aspect-ratio: 0.7407;
+    margin-top: 3.75rem;
+    justify-self: start;
+    overflow: hidden;
+    border-radius: 1.5rem;
+    background: color-mix(in srgb, var(--color-brand-blush) 58%, white);
+  }
+
+  .brand-story-still-orb {
+    position: absolute;
+    left: 50%;
+    top: 48%;
+    width: 72%;
+    height: 58%;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.42);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  .brand-story-still-product {
+    position: absolute;
+  }
+
+  .brand-story-still-product--rear {
+    left: 8%;
+    top: 10%;
+    width: 46%;
+    height: 62%;
+    z-index: 1;
+  }
+
+  .brand-story-still-product--front {
+    left: 28%;
+    bottom: 6%;
+    width: 62%;
+    height: 72%;
+    z-index: 2;
+  }
+
+  .brand-story-cutout {
+    object-fit: contain;
+    object-position: center bottom;
+    filter: drop-shadow(0 16px 18px rgba(63, 55, 52, 0.18));
+  }
+
+  .brand-story-photo {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 0.7143;
+    margin-bottom: 3.25rem;
+    justify-self: end;
+    overflow: visible;
+  }
+}

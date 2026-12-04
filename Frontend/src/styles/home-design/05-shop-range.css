@@ -1,0 +1,208 @@
+.home-flow .home-hero-cta.vd-pill-cta {
+  position: relative;
+  right: auto;
+  bottom: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vd-pill-cta::before,
+  .vd-pill-cta-arrow-item {
+    transition: none !important;
+  }
+
+  .vd-pill-cta::before {
+    clip-path: inset(0 round 999px);
+  }
+
+  .vd-pill-cta:hover {
+    transform: none;
+  }
+}
+
+/* M08 — outer entrance wrappers inherit shop-range track sizing */
+
+.shop-range-track > .vd-card-entrance {
+  display: flex;
+  flex: 0 0 calc((100% - (var(--shop-range-cols) - 1) * var(--shop-range-gap)) / var(--shop-range-cols));
+  min-width: 0;
+}
+
+.shop-range-track > .vd-card-entrance > .shop-range-card {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: inherit;
+}
+
+/* Category rail — snap slider on mobile, grid wrap on desktop */
+
+.shop-range-rail {
+  position: relative;
+  width: 100%;
+}
+
+.shop-range-rail-controls {
+  display: none;
+}
+
+.shop-range-rail-btn {
+  display: grid;
+  place-items: center;
+  width: 2.55rem;
+  height: 2.55rem;
+  border: 1px solid color-mix(in srgb, var(--home-ink) 18%, transparent);
+  border-radius: 999px;
+  background: var(--home-paper);
+  color: var(--home-ink);
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background var(--motion-ui) var(--motion-out),
+    border-color var(--motion-ui) var(--motion-out),
+    opacity var(--motion-ui) var(--motion-out);
+}
+
+.shop-range-rail-btn:hover:not(:disabled),
+.shop-range-rail-btn:focus-visible {
+  background: var(--home-accent);
+  border-color: var(--home-accent);
+}
+
+.shop-range-rail-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.shop-range-rail-viewport {
+  width: 100%;
+}
+
+@media (max-width: 767px) {
+  .shop-range-rail-controls {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.45rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .shop-range-rail-viewport {
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scroll-padding-inline: 1.15rem;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    margin-inline: -1.15rem;
+    padding-inline: 1.15rem;
+    scrollbar-width: none;
+    /* Both axes: the browser locks to the gesture and lets vertical reach the page. */
+    touch-action: pan-x pan-y;
+  }
+
+  .shop-range-rail-viewport::-webkit-scrollbar {
+    display: none;
+  }
+
+  .shop-range-rail .shop-range-track {
+    --shop-range-gap: 0.85rem;
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    align-items: stretch;
+    width: max-content;
+    gap: var(--shop-range-gap);
+    padding-block: 0.15rem 0.35rem;
+  }
+
+  .shop-range-rail .shop-range-track > .vd-card-entrance {
+    flex: 0 0 min(78vw, 17.75rem);
+    width: min(78vw, 17.75rem);
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+  }
+
+  .shop-range-rail .shop-range-track > .vd-card-entrance > .shop-range-card {
+    min-height: 23.5rem;
+    padding: 1.15rem 1.1rem 1.2rem;
+  }
+
+  .shop-range-rail .shop-range-card-product {
+    height: min(14rem, 42vw);
+  }
+
+  .shop-range-rail .shop-range-card-title {
+    font-size: clamp(1.2rem, 5vw, 1.45rem);
+  }
+}
+
+@media (min-width: 768px) {
+  .shop-range-rail-viewport {
+    overflow: visible;
+  }
+}
+
+/* Bestsellers rail (M09) — wrapper only; card chrome in storefront.css */
+
+.best-sellers-rail {
+  position: relative;
+}
+
+.best-sellers-rail-controls {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.best-sellers-rail-btn {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid color-mix(in srgb, var(--home-ink) 18%, transparent);
+  border-radius: 999px;
+  background: var(--home-paper);
+  color: var(--home-ink);
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background var(--motion-ui) var(--motion-out),
+    border-color var(--motion-ui) var(--motion-out);
+}
+
+.best-sellers-rail-btn:hover:not(:disabled),
+.best-sellers-rail-btn:focus-visible {
+  background: var(--home-accent);
+  border-color: var(--home-accent);
+}
+
+.best-sellers-rail-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.best-sellers-rail-viewport {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x pan-y;
+  scrollbar-width: none;
+  margin-inline: calc(-1 * clamp(0.5rem, 2vw, 1rem));
+  padding-inline: clamp(0.5rem, 2vw, 1rem);
+  scroll-padding-inline: clamp(0.5rem, 2vw, 1rem);
+}
+
+.best-sellers-rail-viewport::-webkit-scrollbar {
+  display: none;
+}
+
+.best-sellers-rail-track {
+  display: flex;
+  gap: 1.75rem;
+  width: max-content;
+}

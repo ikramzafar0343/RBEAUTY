@@ -1,0 +1,263 @@
+@layer components {
+
+  .product-actions {
+    @apply space-y-2.5 pt-1;
+  }
+
+  .product-btn-cart {
+    @apply w-full cursor-pointer border border-brand-primary bg-brand-primary py-3.5 text-brand-white uppercase transition-colors duration-300;
+    font-family: var(--font-ui);
+    font-size: clamp(0.62rem, 0.72vw, 0.68rem);
+    font-weight: 500;
+    letter-spacing: 0.28em;
+  }
+
+  .product-btn-cart:hover {
+    @apply bg-transparent text-brand-primary;
+  }
+
+  .product-btn-buy {
+    @apply w-full cursor-pointer border border-brand-primary bg-transparent py-3.5 text-brand-primary uppercase transition-colors duration-300;
+    font-family: var(--font-ui);
+    font-size: clamp(0.62rem, 0.72vw, 0.68rem);
+    font-weight: 500;
+    letter-spacing: 0.28em;
+  }
+
+  .product-btn-buy:hover {
+    @apply bg-brand-primary text-brand-white;
+  }
+
+  .product-wishlist-btn {
+    @apply flex w-full items-center justify-center gap-2 py-2 text-text-muted uppercase transition-colors hover:text-brand-primary;
+    font-family: var(--font-ui);
+    font-size: clamp(0.58rem, 0.68vw, 0.64rem);
+    font-weight: 400;
+    letter-spacing: 0.2em;
+  }
+
+  .product-trust-row {
+    @apply grid grid-cols-1 gap-3 pt-4 sm:grid-cols-3;
+  }
+
+  .product-trust-item {
+    @apply flex items-center gap-2 text-text-muted;
+    font-family: var(--font-ui);
+    font-size: clamp(0.56rem, 0.64vw, 0.62rem);
+    font-weight: 400;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .product-trust-item svg {
+    @apply shrink-0 text-brand-accent/80;
+  }
+
+  .product-tabs-wrap {
+    @apply mt-14 md:mt-16;
+    max-width: 64rem;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .product-tabs-nav {
+    @apply mb-6 flex flex-wrap gap-x-8 gap-y-3 border-b border-brand-border pb-0 md:gap-x-10;
+  }
+
+  .product-tab-btn {
+    @apply relative pb-3 whitespace-nowrap uppercase transition-colors duration-300;
+    font-family: var(--font-ui);
+    font-size: clamp(0.58rem, 0.68vw, 0.64rem);
+    font-weight: 500;
+    letter-spacing: 0.2em;
+  }
+
+  .product-tab-btn-active {
+    @apply text-brand-primary;
+  }
+
+  .product-tab-btn-inactive {
+    @apply text-text-muted hover:text-brand-primary;
+  }
+
+  .product-tab-indicator {
+    @apply absolute bottom-0 left-0 h-px w-full bg-brand-primary;
+  }
+
+  .product-tab-panel {
+    min-height: 10rem;
+    padding-top: 1.5rem;
+  }
+
+  .product-tab-content {
+    @apply w-full text-left;
+    max-width: 42rem;
+  }
+
+  .product-tab-prose {
+    @apply space-y-4 text-left text-text-sub;
+    font-family: var(--font-body);
+    font-size: clamp(0.84rem, 0.95vw, 0.92rem);
+    line-height: 1.75;
+  }
+
+  .product-tab-prose p {
+    @apply text-left leading-relaxed;
+  }
+
+  .product-tab-list {
+    @apply mt-4 w-full space-y-2 text-left;
+    max-width: 36rem;
+    padding-left: 1rem;
+    list-style-type: disc;
+    list-style-position: outside;
+    font-family: var(--font-body);
+  }
+
+  .product-tab-list li {
+    @apply pl-1 leading-relaxed;
+  }
+
+  .product-tab-details {
+    @apply w-full space-y-3 text-left text-text-sub;
+    max-width: 36rem;
+    font-family: var(--font-body);
+    font-size: clamp(0.84rem, 0.95vw, 0.92rem);
+    line-height: 1.75;
+  }
+
+  .product-section-title {
+    @apply mb-8 text-center uppercase text-brand-primary md:mb-10;
+    font-family: var(--font-heading);
+    font-size: clamp(1.2rem, 2vw, 1.65rem);
+    font-weight: 400;
+    letter-spacing: 0.14em;
+    line-height: 1.2;
+  }
+
+  .product-section-title-accent {
+    font-style: italic;
+    font-weight: 300;
+  }
+
+  .product-feature-grid {
+    @apply mt-14 grid grid-cols-1 items-center gap-8 border-t border-brand-border pt-14 md:mt-16 lg:grid-cols-2 lg:gap-12;
+  }
+
+  .product-feature-label {
+    @apply mb-3 text-brand-primary/70;
+    font-family: var(--font-ui);
+    font-size: clamp(0.58rem, 0.68vw, 0.64rem);
+    font-weight: 500;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+  }
+
+  .product-feature-title {
+    @apply mb-4 uppercase text-brand-primary;
+    font-family: var(--font-heading);
+    font-size: clamp(1.45rem, 2.4vw, 2rem);
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    line-height: 1.15;
+  }
+
+  .product-feature-title-accent {
+    font-style: italic;
+    font-weight: 300;
+  }
+
+  .product-feature-desc {
+    @apply max-w-[28rem] leading-relaxed text-text-sub;
+    font-family: var(--font-body);
+    font-size: clamp(0.84rem, 0.95vw, 0.92rem);
+  }
+
+  .product-carousel-section {
+    @apply mt-14 border-t border-brand-border pt-14 md:mt-16;
+  }
+
+  .product-carousel-section--last {
+    @apply pb-16;
+  }
+
+  /* Wishlist */
+  .wishlist-page {
+    @apply bg-brand-bg min-h-[70vh] pt-32 pb-24 md:pt-36 md:pb-28;
+  }
+
+  .cart-page {
+    @apply bg-brand-bg min-h-[70vh] pb-16 pt-32 md:pb-20 md:pt-36;
+  }
+
+  .section-intro {
+    @apply mb-10 w-full md:mb-14;
+  }
+
+  .section-intro-eyebrow {
+    @apply mb-4 block text-xs font-medium uppercase tracking-[0.32em] text-brand-accent md:text-sm;
+    font-family: var(--font-ui);
+  }
+
+  .section-intro-title {
+    @apply mb-4 w-full text-3xl font-medium normal-case tracking-[0.04em] text-brand-primary md:text-5xl;
+    font-family: var(--font-heading);
+    line-height: 1.15;
+  }
+
+  .section-intro-description {
+    @apply mx-auto w-full max-w-[36rem] text-base leading-relaxed text-text-sub md:text-lg;
+    font-family: var(--font-ui);
+  }
+
+  .cart-page-intro {
+    @apply mb-10 md:mb-12;
+  }
+
+  .cart-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  @media (min-width: 1024px) {
+    .cart-layout {
+      grid-template-columns: minmax(0, 1fr) minmax(18rem, 22rem);
+      gap: 2rem;
+    }
+  }
+
+  .cart-items-list {
+    @apply flex flex-col gap-4;
+  }
+
+  .cart-item-card {
+    @apply grid gap-4 border border-brand-border bg-brand-white p-4 md:grid-cols-[7.5rem_minmax(0,1fr)] md:gap-5 md:p-5;
+  }
+
+  .cart-item-media {
+    @apply relative block overflow-hidden bg-brand-bg;
+    aspect-ratio: 0.7500;
+  }
+
+  .cart-item-image {
+    @apply h-full w-full object-cover object-top transition-transform duration-500;
+  }
+
+  .cart-item-media:hover .cart-item-image {
+    transform: scale(1.03);
+  }
+
+  .cart-item-body {
+    @apply flex min-w-0 flex-col justify-between gap-4;
+  }
+
+  .cart-item-top {
+    @apply flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between;
+  }
+
+  .cart-item-details {
+    @apply min-w-0 flex-1;
+  }
+}

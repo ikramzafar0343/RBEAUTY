@@ -1,0 +1,14 @@
+/* home-design: split into ordered parts (≤300 lines each). Order is the cascade order — keep it. */
+@import "./home-design/01-home-hero.css";
+@import "./home-design/02-shop-range.css";
+@import "./home-design/03-home-hero.css";
+@import "./home-design/04-vd-pill.css";
+@import "./home-design/05-shop-range.css";
+@import "./home-design/06-best-sellers.css";
+@import "./home-design/07-header-utility.css";
+@import "./home-design/08-site-header.css";
+@import "./home-design/09-header-mega.css";
+@import "./home-design/10-header-fullscreen.css";
+@import "./home-design/11-home-custom.css";
+@import "./home-design/12-home-rider.css";
+@import "./home-design/13-home-disciplines.css";

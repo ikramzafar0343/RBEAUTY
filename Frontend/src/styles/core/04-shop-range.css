@@ -1,0 +1,263 @@
+@layer components {
+
+  .shop-range-card-title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: clamp(1.35rem, 2.2vw, 1.7rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    overflow-wrap: break-word;
+    color: var(--vd-green);
+  }
+
+  .shop-range-card-meta {
+    display: -webkit-box;
+    margin: 0;
+    max-width: 100%;
+    overflow: hidden;
+    font-family: var(--font-body);
+    font-size: 0.92rem;
+    font-weight: 400;
+    line-height: 1.45;
+    color: var(--vd-body);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+
+  /* Same Shop Now pill (vd-pill-cta) — full-width in card, revealed on hover */
+  .shop-range-card .shop-range-card-cta.vd-pill-cta {
+    position: relative;
+    z-index: 2;
+    display: inline-flex;
+    width: 100%;
+    min-height: 3.35rem;
+    margin-top: 1rem;
+    justify-content: space-between;
+    padding: 0.55rem 0.55rem 0.55rem 1.25rem;
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition:
+      opacity 400ms var(--shop-card-ease),
+      transform 400ms var(--shop-card-ease),
+      color var(--motion-ui) var(--motion-out),
+      box-shadow var(--motion-ui) var(--motion-out);
+  }
+
+  .shop-range-card .shop-range-card-cta.vd-pill-cta:hover,
+  .shop-range-card .shop-range-card-cta.vd-pill-cta:focus-visible {
+    transform: translateY(-1px);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .shop-range-card:hover .shop-range-card-glow,
+    .shop-range-card:focus-within .shop-range-card-glow {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1.06);
+    }
+
+    .shop-range-card:hover .shop-range-card-image,
+    .shop-range-card:focus-within .shop-range-card-image {
+      transform: scale(1.05);
+    }
+
+    .shop-range-card:hover .shop-range-card-cta.vd-pill-cta,
+    .shop-range-card:focus-within .shop-range-card-cta.vd-pill-cta {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .shop-range-card:hover .shop-range-card-cta.vd-pill-cta:hover,
+    .shop-range-card:focus-within .shop-range-card-cta.vd-pill-cta:hover,
+    .shop-range-card .shop-range-card-cta.vd-pill-cta:focus-visible {
+      transform: translateY(-1px);
+    }
+  }
+
+  @media (pointer: coarse) {
+    .shop-range-card-glow {
+      opacity: 0.86;
+      transform: translate(-50%, -50%) scale(0.96);
+    }
+
+    .shop-range-card .shop-range-card-cta.vd-pill-cta {
+      opacity: 1;
+      transform: none;
+      pointer-events: auto;
+    }
+  }
+
+  .shop-range-trust {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
+    margin-top: 3.25rem;
+    padding: 1.35rem 0.75rem;
+    overflow: hidden;
+    border-radius: 1.5rem;
+    background: color-mix(in srgb, var(--color-brand-blush) 52%, white);
+  }
+
+  .shop-range-trust-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    min-width: 0;
+    padding: 0.15rem 1rem;
+  }
+
+  .shop-range-trust-item + .shop-range-trust-item {
+    border-left: 1px solid color-mix(in srgb, var(--color-brand-primary) 12%, transparent);
+  }
+
+  .shop-range-trust-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 1.2rem;
+    height: 1.2rem;
+    color: var(--color-brand-primary);
+  }
+
+  .shop-range-trust-icon svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .shop-range-trust-copy {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+  }
+
+  .shop-range-trust-title {
+    font-family: var(--font-nav);
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--color-brand-primary);
+  }
+
+  .shop-range-trust-detail {
+    margin-top: 0.15rem;
+    font-family: var(--font-body);
+    font-size: 0.72rem;
+    line-height: 1.35;
+    color: var(--color-text-sub);
+  }
+
+  .shop-range-signature {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    margin: 1.15rem 0 0;
+    font-family: var(--font-heading);
+    font-size: 0.78rem;
+    font-style: italic;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-brand-primary);
+  }
+
+  .shop-range-signature-mark {
+    width: 0.7rem;
+    height: 0.7rem;
+    color: var(--color-brand-primary);
+  }
+
+  @media (min-width: 640px) {
+    .shop-range-track {
+      --shop-range-cols: 2;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .shop-range-track {
+      --shop-range-gap: 1.15rem;
+      --shop-range-cols: 3;
+    }
+  }
+
+  @media (min-width: 1200px) {
+    .shop-range-track {
+      --shop-range-cols: 4;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .shop-range {
+      padding: 3.75rem 0 3.25rem;
+      margin-top: -0.75rem;
+    }
+
+    .shop-range-inner {
+      padding-inline: 1.15rem;
+    }
+
+    .shop-range-header {
+      margin-bottom: 1.75rem;
+    }
+
+    .shop-range-blob--mint,
+    .shop-range-blob--blush,
+    .shop-range-vine {
+      opacity: 0.55;
+    }
+
+    .shop-range-card {
+      min-height: 0;
+      padding: 1.15rem 1.1rem 1.2rem;
+      border-radius: 1.5rem;
+    }
+
+    .shop-range-card-media {
+      min-height: 11.5rem;
+    }
+
+    .shop-range-card-media .card-brand-chip {
+      top: 0.4rem;
+      left: 0.4rem;
+      width: auto;
+      height: auto;
+      background: none;
+      border: 0;
+      box-shadow: none;
+    }
+
+    .shop-range-card-media .card-brand-chip .brand-logo-mark,
+    .shop-range-card-media .card-brand-chip .brand-logo-mark-img {
+      width: 1.3rem;
+      height: 1.3rem;
+    }
+
+    .shop-range-card-product {
+      height: min(14rem, 58vw);
+      max-height: 15rem;
+    }
+
+    .shop-range-card-title {
+      font-size: 1.3rem;
+    }
+
+    .shop-range-card .shop-range-card-cta.vd-pill-cta {
+      opacity: 1;
+      transform: none;
+      pointer-events: auto;
+      min-height: 3.1rem;
+      margin-top: 0.85rem;
+    }
+
+    .shop-range-card-glow {
+      opacity: 0.84;
+      transform: translate(-50%, -50%) scale(0.94);
+    }
+  }
+}

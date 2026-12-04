@@ -1,0 +1,253 @@
+.header-brand-link {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  text-decoration: none;
+}
+
+.header-brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+}
+
+.header-brand-mark .brand-logo-mark-img {
+  width: auto;
+  height: clamp(1.55rem, 2.4vw, 2.15rem);
+  max-width: min(14rem, 52vw);
+}
+
+.site-header-brand .brand-logo-mark--nav .brand-logo-mark-img {
+  width: auto;
+  height: clamp(1.55rem, 2.4vw, 2.15rem);
+  max-width: min(14rem, 52vw);
+}
+
+.site-header-end {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.55rem;
+  justify-self: end;
+}
+
+.site-header-shop-cta:not(.vd-pill-cta) {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.55rem;
+  padding: 0.55rem 1.15rem;
+  border-radius: 999px;
+  background: var(--home-accent, #e8e8e8);
+  color: var(--home-ink, #111111);
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition:
+    transform 200ms var(--motion-out),
+    background 200ms var(--motion-out);
+}
+
+.site-header-shop-cta:not(.vd-pill-cta):hover {
+  background: var(--home-lime-deep, #aeb4b8);
+  transform: translateY(-1px);
+}
+
+@media (min-width: 900px) {
+  .site-header-shop-cta:not(.vd-pill-cta) {
+    display: inline-flex;
+  }
+}
+
+.site-header-menu-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.65rem;
+  height: 2.65rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--home-accent, #e8e8e8);
+  color: var(--home-ink, #111111);
+  cursor: pointer;
+  transition: transform 200ms var(--motion-out);
+}
+
+.site-header-menu-btn:hover {
+  transform: scale(1.04);
+}
+
+.site-header-menu-btn.is-overlay {
+  background: var(--home-accent, #e8e8e8);
+  color: var(--home-ink, #111111);
+}
+
+.site-header-scrolled .site-header-menu-btn {
+  background: var(--home-ink, #111111);
+  color: var(--home-accent, #e8e8e8);
+}
+
+.site-header-scrolled .site-header-shop-cta:not(.vd-pill-cta) {
+  background: var(--home-ink, #111111);
+  color: #fff;
+}
+
+.site-header--home.site-header--overlay .site-header-link,
+.site-header--home.site-header--overlay .site-header-icon-btn {
+  color: rgba(255, 255, 255, 0.96);
+}
+
+.home-faq-answer-wrap {
+  overflow: hidden;
+}
+
+.home-faq-item.is-open .home-faq-toggle {
+  background: var(--vd-ribbon);
+}
+
+/* Nested IA nav — replaced by Voldog mega + fullscreen (kept dropdown trigger only) */
+
+.site-header-dropdown {
+  position: relative;
+}
+
+.site-header-desktop-layer {
+  position: relative;
+  width: 100%;
+}
+
+/* —— Desktop mega-menu —— */
+
+.header-mega-panel {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .header-mega-panel {
+    display: block;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 55;
+    width: 100%;
+    max-width: none;
+    /* Do not use transform for centering — Motion owns transform for enter/exit. */
+    padding: 0;
+    border-radius: 0 0 1.35rem 1.35rem;
+    background: #fff;
+    color: var(--home-ink, #111111);
+    box-shadow: 0 18px 40px rgba(32, 78, 74, 0.12);
+  }
+}
+
+.header-mega-inner {
+  width: 100%;
+  max-width: 1600px;
+  margin-inline: auto;
+  padding: clamp(1.5rem, 3vw, 2.35rem) clamp(1rem, 2.5vw, 2.75rem) clamp(1.75rem, 3vw, 2.75rem);
+  box-sizing: border-box;
+}
+
+.header-mega-top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.25rem;
+  margin-bottom: 1.35rem;
+}
+
+.header-mega-headline {
+  margin: 0;
+  max-width: 22ch;
+  font-family: var(--font-display, Georgia, serif);
+  font-size: clamp(1.55rem, 2.4vw, 2.15rem);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--home-ink, #111111);
+}
+
+.header-mega-view-all {
+  flex: none;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--home-ink, #111111);
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 0.1rem;
+}
+
+.header-mega-view-all:hover {
+  color: color-mix(in srgb, var(--home-ink, #111111) 70%, transparent);
+}
+
+.header-mega-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(0.85rem, 1.8vw, 1.35rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.header-mega-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  text-decoration: none;
+  color: inherit;
+}
+
+.header-mega-card-media {
+  position: relative;
+  display: block;
+  aspect-ratio: 1 / 1.05;
+  overflow: hidden;
+  border-radius: 1.15rem;
+  background: #eceae4;
+}
+
+.header-mega-card-img {
+  object-fit: contain;
+  object-position: center;
+  padding: 10%;
+  background: transparent;
+  filter: drop-shadow(0 10px 14px rgba(105, 38, 43, 0.12));
+}
+
+.header-mega-card-placeholder {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background:
+    radial-gradient(circle at 30% 30%, color-mix(in srgb, var(--home-accent, #e8e8e8) 35%, transparent), transparent 55%),
+    #eceae4;
+}
+
+.header-mega-card-label {
+  display: block;
+  text-align: center;
+  font-family: var(--font-body);
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--home-ink, #111111);
+}
+
+.header-mega-card:hover .header-mega-card-media {
+  transform: translateY(-2px);
+  transition: transform 280ms var(--header-ease-out, var(--motion-out));
+}
+
+.header-mega-card-media {
+  transition: transform 280ms var(--header-ease-out, var(--motion-out));
+}
+
+/* Lime letter cue on nav hover / current */

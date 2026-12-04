@@ -1,0 +1,83 @@
+import type { Metadata } from "next";
+import nextDynamic from "next/dynamic";
+
+import { HomeMotion } from "@/components/motion/home-motion";
+import { brandDescription } from "@/constants/brand";
+import { HOME_TESTIMONIALS } from "@/constants/site";
+import { visibleShopCategories } from "@/constants/storefront-view";
+import { BestSellers } from "@/features/catalog/best-sellers";
+import { HeroHome } from "@/features/catalog/hero-home";
+import { LookFinder } from "@/features/catalog/look-finder";
+import { mergeUniqueProducts, resolveBestSellers } from "@/features/catalog/resolve-best-sellers";
+import { ShopByCategory } from "@/features/catalog/shop-by-category";
+import { productService } from "@/lib/api/products";
+import { pageMetadata } from "@/lib/seo/metadata";
+import { getStorefront } from "@/lib/storefront";
+import { readWishlist } from "@/lib/wishlist-cookie";
+
+/** Below-the-fold chunks hydrate after the hero — keeps cold navigations snappy. */
+const Features = nextDynamic(() => import("@/features/catalog/features").then((m) => m.Features));
+const ProductHighlights = nextDynamic(() =>
+  import("@/features/catalog/product-highlights").then((m) => m.ProductHighlights),
+);
+const WhyRbeauty = nextDynamic(() =>
+  import("@/features/catalog/why-rbeauty").then((m) => m.WhyRbeauty),
+);
+const CustomiseYourLook = nextDynamic(() =>
+  import("@/features/catalog/customise-your-look").then((m) => m.CustomiseYourLook),
+);
+const BrandStory = nextDynamic(() => import("@/features/catalog/brand-story").then((m) => m.BrandStory));
+const Lookbook = nextDynamic(() =>
+  import("@/features/catalog/lookbook").then((m) => m.Lookbook),
+);
+const HomeTestimonials = nextDynamic(() =>
+  import("@/features/catalog/home-testimonials").then((m) => m.HomeTestimonials),
+);
+const SizeFitGuide = nextDynamic(() =>
+  import("@/features/catalog/size-fit-guide").then((m) => m.SizeFitGuide),
+);
+const HomeFaq = nextDynamic(() => import("@/features/catalog/home-faq").then((m) => m.HomeFaq));
+const BrandStatement = nextDynamic(() => import("@/features/catalog/brand-statement").then((m) => m.BrandStatement));
+
+export const metadata: Metadata = pageMetadata({
+  title: "Contemporary Pakistani Menswear",
+  description: brandDescription,
+  path: "/",
+});
+
+export default async function HomePage() {
+  const [storefront, wishlist] = await Promise.all([getStorefront(), readWishlist()]);
+  let products = await productService.getBySkus(storefront.content.bestSellerSkus);
+  if (products.length < 3) {
+    const flagged = await productService.list({ bestSeller: true, limit: 12 });
+    products = mergeUniqueProducts(products, flagged.products);
+  }
+  const bestSellers = resolveBestSellers(products, wishlist.ids, storefront.content.bestSellerColors);
+
+  return (
+    <div className="home-flow">
+      <HomeMotion />
+      <HeroHome content={storefront.content} />
+      <LookFinder />
+      <ShopByCategory categories={visibleShopCategories(storefront.content)} />
+      <BestSellers items={bestSellers} currency={storefront.commerce.currency} />
+      <Features content={storefront.content} />
+      <ProductHighlights image={storefront.content.productHighlightsImage} />
+      {storefront.content.disciplinesSection.items.length > 0 &&
+      storefront.content.disciplinesSection.title ? (
+        <WhyRbeauty content={storefront.content.disciplinesSection} />
+      ) : null}
+      {storefront.content.customTack.options.length > 0 && storefront.content.customTack.title ? (
+        <CustomiseYourLook content={storefront.content.customTack} />
+      ) : null}
+      <BrandStory content={storefront.content} />
+      {storefront.content.riderGallery.items.length > 0 ? (
+        <Lookbook content={storefront.content.riderGallery} />
+      ) : null}
+      {HOME_TESTIMONIALS.length > 0 ? <HomeTestimonials /> : null}
+      <SizeFitGuide />
+      <HomeFaq content={storefront.content} />
+      <BrandStatement image={storefront.content.glowStatsImage} />
+    </div>
+  );
+}

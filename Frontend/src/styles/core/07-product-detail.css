@@ -1,0 +1,261 @@
+@layer components {
+
+  .product-detail-page {
+    @apply bg-brand-bg min-h-screen pb-16;
+    padding-top: 5.5rem;
+  }
+
+  .product-breadcrumb {
+    @apply mb-8 flex items-center gap-2 overflow-x-auto whitespace-nowrap text-text-muted md:mb-10;
+    font-family: var(--font-ui);
+    font-size: clamp(0.58rem, 0.68vw, 0.64rem);
+    font-weight: 400;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  .product-breadcrumb a {
+    @apply transition-colors hover:text-brand-primary;
+  }
+
+  .product-hero {
+    display: grid;
+    gap: 1.25rem;
+    grid-template-columns: 1fr;
+  }
+
+  @media (min-width: 768px) {
+    .product-hero {
+      grid-template-columns: 5rem minmax(0, 1fr) minmax(0, 21rem);
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    .product-hero:has(.product-main-image--solo) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 21rem);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .product-hero {
+      grid-template-columns: 5rem minmax(0, 1.15fr) minmax(0, 24rem);
+      gap: 2rem;
+    }
+
+    .product-hero:has(.product-main-image--solo) {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 24rem);
+    }
+  }
+
+  .product-thumbs {
+    @apply order-2 flex gap-2.5 overflow-x-auto md:order-1 md:flex-col md:overflow-visible;
+  }
+
+  .product-thumb {
+    @apply h-20 w-16 flex-shrink-0 border bg-brand-bg transition-opacity duration-300 md:h-[6.25rem] md:w-[5rem];
+    border-color: transparent;
+  }
+
+  .product-thumb-image {
+    @apply block h-full w-full object-contain object-center;
+  }
+
+  .product-thumb-active {
+    border-color: var(--color-brand-primary);
+  }
+
+  .product-thumb:not(.product-thumb-active) {
+    @apply opacity-60 hover:opacity-100;
+  }
+
+  .product-main-image {
+    @apply relative order-1 flex items-center justify-center overflow-hidden bg-brand-bg md:order-2;
+    aspect-ratio: 0.7500;
+  }
+
+  .product-main-image img {
+    @apply block h-full w-full;
+    object-fit: contain;
+    object-position: center center;
+  }
+
+  .product-info {
+    @apply order-3 space-y-7 md:sticky md:top-28;
+  }
+
+  .product-info-head {
+    @apply space-y-3;
+  }
+
+  .product-title {
+    @apply text-brand-primary;
+    font-family: var(--font-heading);
+    font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+    font-weight: 400;
+    letter-spacing: 0.05em;
+    line-height: 1.25;
+    text-transform: uppercase;
+  }
+
+  .product-sku {
+    @apply text-text-muted;
+    font-family: var(--font-ui);
+    font-size: 0.72rem;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+  }
+
+  .product-price {
+    @apply pt-1 text-brand-primary;
+    font-family: var(--font-ui);
+    font-size: clamp(1rem, 1.35vw, 1.15rem);
+    font-weight: 500;
+    letter-spacing: 0.06em;
+  }
+
+  .product-option {
+    @apply space-y-3;
+  }
+
+  .product-option-label {
+    @apply block text-text-muted;
+    font-family: var(--font-ui);
+    font-size: clamp(0.58rem, 0.68vw, 0.64rem);
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+
+  .product-color-swatches {
+    @apply flex gap-2.5;
+  }
+
+  .product-color-swatch {
+    @apply h-7 w-7 rounded-full border border-transparent p-0 transition-colors duration-300;
+  }
+
+  .product-color-swatch span {
+    @apply block h-full w-full rounded-full border border-black/8;
+  }
+
+  .product-color-swatch-active {
+    border-color: var(--color-brand-primary);
+  }
+
+  .product-size-list {
+    @apply flex flex-wrap gap-2;
+  }
+
+  .product-size-btn {
+    @apply min-h-[2.5rem] min-w-[2.75rem] border px-3 transition-colors duration-300;
+    font-family: var(--font-ui);
+    font-size: clamp(0.62rem, 0.72vw, 0.68rem);
+    font-weight: 400;
+    letter-spacing: 0.12em;
+  }
+
+  .product-size-btn-active {
+    @apply border-brand-primary bg-brand-primary text-brand-white;
+  }
+
+  .product-size-btn-inactive {
+    @apply border-brand-border bg-transparent text-brand-primary hover:border-brand-primary/35;
+  }
+
+  .product-custom-box {
+    @apply mt-4 space-y-3.5 border border-brand-border bg-brand-white p-4;
+  }
+
+  .product-custom-title {
+    @apply text-brand-primary;
+    font-family: var(--font-ui);
+    font-size: clamp(0.72rem, 0.86vw, 0.82rem);
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .product-custom-hint,
+  .product-custom-status {
+    @apply text-text-muted;
+    font-family: var(--font-body);
+    font-size: 0.82rem;
+    line-height: 1.45;
+  }
+
+  .product-custom-field {
+    @apply block space-y-2;
+  }
+
+  .product-custom-input {
+    @apply w-full border border-brand-border bg-brand-white px-3 py-2.5 text-sm text-brand-primary outline-none transition-colors placeholder:text-text-muted/70 focus:border-brand-primary;
+    font-family: var(--font-body);
+  }
+
+  .product-custom-notes {
+    @apply min-h-[5.5rem] resize-y;
+  }
+
+  .product-custom-file {
+    @apply w-full text-sm text-brand-primary;
+    font-family: var(--font-body);
+  }
+
+  .product-custom-color {
+    @apply flex items-center gap-2;
+  }
+
+  .product-custom-swatch {
+    @apply h-10 w-10 shrink-0 cursor-pointer border border-brand-border bg-transparent p-0.5;
+  }
+
+  .product-custom-logo-row {
+    @apply flex flex-wrap items-center gap-3;
+  }
+
+  .product-custom-clear {
+    @apply border-0 bg-transparent p-0 text-brand-primary/70 underline-offset-4 hover:text-brand-primary hover:underline;
+    font-family: var(--font-ui);
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .product-custom-error {
+    @apply text-sm text-red-800;
+    font-family: var(--font-body);
+  }
+
+  .custom-details {
+    @apply mt-1 space-y-0.5 text-sm text-text-sub;
+    font-family: var(--font-body);
+  }
+
+  .custom-details-color,
+  .custom-details-logo {
+    @apply flex items-center gap-2;
+  }
+
+  .custom-details-swatch {
+    @apply inline-block h-3.5 w-3.5 shrink-0 border border-brand-border;
+  }
+
+  .custom-details-logo-image {
+    @apply h-14 w-14 object-contain;
+  }
+
+  .product-qty {
+    @apply inline-flex items-center border border-brand-border bg-transparent;
+  }
+
+  .product-qty-btn {
+    @apply p-2.5 text-brand-primary transition-colors hover:text-brand-accent;
+  }
+
+  .product-qty-value {
+    @apply w-10 text-center text-brand-primary;
+    font-family: var(--font-ui);
+    font-size: 0.82rem;
+    font-weight: 500;
+  }
+}

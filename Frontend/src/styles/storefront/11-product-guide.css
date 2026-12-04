@@ -1,0 +1,25 @@
+.product-guide-btn,
+.product-share-btn {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 0.35rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-brand-primary);
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+@media print {
+  .site-header,
+  .site-footer,
+  .cookie-banner,
+  .no-print,
+  .order-confirmation-actions,
+  .order-confirmation-assurance {
+    display: none !important;
+  }
+}
