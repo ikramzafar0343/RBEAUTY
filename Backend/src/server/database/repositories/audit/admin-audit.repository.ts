@@ -12,7 +12,7 @@ export type AuditEntry = {
   readonly actor: AuditActor;
   /** `<entity>.<verb>`, e.g. `order.status_changed`. */
   readonly action: string;
-  readonly entityType: "order" | "product" | "promo" | "storefront";
+  readonly entityType: "order" | "product" | "promo" | "storefront" | "contact";
   readonly entityId: string;
   readonly before: unknown;
   readonly after: unknown;

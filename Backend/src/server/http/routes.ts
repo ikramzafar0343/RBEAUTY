@@ -22,6 +22,9 @@ import * as accountBagGet from "@/server/api/account/bag-get";
 import * as accountBagPut from "@/server/api/account/bag-put";
 import * as accountPassword from "@/server/api/account/password";
 import * as accountProfile from "@/server/api/account/profile";
+import * as adminContactDelete from "@/server/api/admin/contact/delete";
+import * as adminContactList from "@/server/api/admin/contact/list";
+import * as adminContactUpdate from "@/server/api/admin/contact/update";
 import * as adminOrdersDelete from "@/server/api/admin/orders/delete";
 import * as adminOrdersList from "@/server/api/admin/orders/list";
 import * as adminOrdersSummary from "@/server/api/admin/orders/summary";
@@ -129,6 +132,9 @@ export const ROUTES: readonly RegisteredRoute[] = [
   registerRoute(adminOrdersTracking),
   registerRoute(adminOrdersDelete),
   registerRoute(adminProductsGet),
+  registerRoute(adminContactList),
+  registerRoute(adminContactUpdate),
+  registerRoute(adminContactDelete),
   registerRoute(adminPromosList),
   registerRoute(adminPromosCreate, { successStatus: 201 }),
   registerRoute(adminPromosToggle),

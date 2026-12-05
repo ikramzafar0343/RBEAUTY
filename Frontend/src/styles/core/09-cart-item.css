@@ -140,8 +140,16 @@
     @apply bg-brand-bg pb-20 pt-32 md:pb-24 md:pt-36;
   }
 
+  .info-page--editorial {
+    background: #ffffff;
+  }
+
   .info-page-content {
     @apply mx-auto max-w-[36rem] text-center;
+  }
+
+  .info-page-shell--editorial .info-page-content {
+    @apply mx-0 text-left;
   }
 
   .info-page-content p {
@@ -151,6 +159,10 @@
 
   .info-page-content p + p {
     @apply mt-4;
+  }
+
+  .info-page-content .info-page-lead + p {
+    @apply mt-5;
   }
 
   .info-page-actions {
@@ -163,7 +175,7 @@
   }
 
   .info-page-contact-list {
-    @apply flex flex-col gap-6 text-left;
+    @apply flex flex-col gap-7 text-left;
   }
 
   .info-page-contact-item {
@@ -171,7 +183,7 @@
   }
 
   .info-page-contact-icon {
-    @apply mt-1 shrink-0 text-brand-accent;
+    @apply mt-1 shrink-0 text-brand-primary;
   }
 
   .info-page-contact-label {

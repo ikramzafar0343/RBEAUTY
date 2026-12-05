@@ -1,6 +1,6 @@
 "use client";
 
-import { House, type LucideIcon, Package, ShoppingBag, Store, Tag } from "lucide-react";
+import { House, Inbox, type LucideIcon, Package, ShoppingBag, Store, Tag } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -11,6 +11,7 @@ import { cn } from "@/lib/cn";
 const ICONS: Record<AdminNavIcon, LucideIcon> = {
   home: House,
   orders: ShoppingBag,
+  messages: Inbox,
   products: Package,
   promos: Tag,
   storefront: Store,

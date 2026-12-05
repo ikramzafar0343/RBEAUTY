@@ -47,6 +47,138 @@
   min-height: 22rem;
 }
 
+/* Editorial About / Contact — opaque plate clipped inside the arch. */
+.info-page--editorial {
+  background: #ffffff;
+}
+
+.info-page-shell--editorial {
+  gap: clamp(2.25rem, 4vw, 3.5rem);
+}
+
+@media (min-width: 900px) {
+  .info-page-shell--editorial {
+    grid-template-columns: minmax(18rem, 22rem) minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(3.5rem, 6vw, 5.5rem);
+  }
+}
+
+.info-page-copy .info-page-intro {
+  margin-bottom: 1.75rem;
+}
+
+.info-page-intro-description {
+  margin-left: 0;
+  text-align: left;
+}
+
+.info-page-lead {
+  font-family: var(--font-heading);
+  font-size: clamp(1.05rem, 1.6vw, 1.2rem);
+  line-height: 1.7;
+  color: var(--color-brand-primary);
+}
+
+.info-page-brand {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.info-page-subhead {
+  margin: 2rem 0 0.85rem;
+  font-family: var(--font-heading);
+  font-size: clamp(1.05rem, 1.5vw, 1.2rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.35;
+  color: var(--color-brand-primary);
+}
+
+.info-page-content .info-page-subhead + p {
+  margin-top: 0;
+}
+
+.info-page-content--contact {
+  max-width: 32rem;
+}
+
+.info-page-divider {
+  margin: 1.75rem 0 0.35rem;
+  height: 1px;
+  width: 100%;
+  max-width: 28rem;
+  background: color-mix(in srgb, var(--color-brand-primary) 10%, transparent);
+}
+
+.ritual-still--editorial {
+  width: 100%;
+  /* Tall arched window — width alone must not become a circle. */
+  min-height: 32rem;
+  aspect-ratio: 3 / 4.75;
+  height: auto;
+}
+
+.ritual-still--editorial .ritual-still-frame {
+  left: 8%;
+  right: 8%;
+  top: 0;
+  bottom: 0;
+  border-radius: 11rem 11rem 1.15rem 1.15rem;
+  /* Solid plate behind the photo — never reads as a hollow / transparent arch. */
+  background: #111111;
+  box-shadow: 0 28px 48px rgba(17, 17, 17, 0.12);
+}
+
+.ritual-still-frame--fill .ritual-still-image {
+  object-fit: cover;
+  object-position: center center;
+  filter: none;
+  opacity: 1;
+  background: #111111;
+}
+
+@media (min-width: 900px) {
+  .ritual-still--editorial {
+    min-height: 34rem;
+  }
+}
+
+@media (max-width: 899px) {
+  .ritual-still--editorial {
+    min-height: 26rem;
+    max-width: 18rem;
+    margin-inline: auto;
+  }
+
+  .ritual-still--editorial .ritual-still-frame {
+    left: 10%;
+    right: 10%;
+    top: 0;
+  }
+
+  .info-page-copy .info-page-intro,
+  .info-page-shell--editorial .info-page-content {
+    text-align: center;
+  }
+
+  .info-page-intro-description {
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  .info-page-shell--editorial .info-page-actions {
+    justify-content: center;
+  }
+
+  .info-page-shell--editorial .info-page-contact-list,
+  .info-page-shell--editorial .contact-form,
+  .info-page-divider {
+    margin-inline: auto;
+    text-align: left;
+  }
+}
+
 .ritual-still--jar {
   min-height: 26rem;
   width: 100%;

@@ -18,28 +18,32 @@ export const metadata: Metadata = pageMetadata({
 export default async function ContactPage() {
   const storefront = await getStorefront();
   return (
-    <div className="info-page">
+    <div className="info-page info-page--editorial">
       <div className="mx-auto max-w-[1600px] px-6 md:px-20">
-        <div className="info-page-shell">
-          <figure className="ritual-still ritual-still--olive ritual-still--jar">
-            <span className="ritual-still-arch" aria-hidden="true" />
-            <Image
-              src={INFO_STILLS.contact.src}
-              alt={INFO_STILLS.contact.alt}
-              width={800}
-              height={800}
-              sizes="(max-width: 899px) 14rem, 18rem"
-              className="ritual-still-image"
-            />
+        <div className="info-page-shell info-page-shell--editorial">
+          <figure className="ritual-still ritual-still--editorial">
+            <div className="ritual-still-frame ritual-still-frame--fill">
+              <Image
+                src={INFO_STILLS.contact.src}
+                alt={INFO_STILLS.contact.alt}
+                fill
+                sizes="(max-width: 899px) 70vw, 22rem"
+                className="ritual-still-image"
+                priority
+              />
+            </div>
           </figure>
-          <div>
-            <header className="section-intro">
+          <div className="info-page-copy">
+            <header className="section-intro info-page-intro">
               <span className="section-intro-eyebrow">Get in Touch</span>
               <h1 className="section-intro-title">Contact Us</h1>
-              <p className="section-intro-description">{storefront.content.contactLead}</p>
+              <p className="section-intro-description info-page-intro-description">
+                {storefront.content.contactLead}
+              </p>
             </header>
-            <div className="info-page-content">
+            <div className="info-page-content info-page-content--contact">
               <ContactDetails />
+              <div className="info-page-divider" aria-hidden="true" />
               <ContactForm />
               <p className="info-page-note">
                 Our client care team responds within one business day, Monday through Saturday.

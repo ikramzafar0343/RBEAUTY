@@ -94,10 +94,10 @@ export function writeLocalEnvIfMissing() {
         "WHATSAPP_API_VERSION=v21.0",
         "UPLOAD_MAX_FILE_SIZE=41943040",
         "UPLOAD_DIR=../Frontend/public/uploads",
-        "SEED_ADMIN_EMAIL=admin@example.com",
-        "SEED_ADMIN_PASSWORD=ChangeMeAdmin123!",
+        "SEED_ADMIN_EMAIL=admin@rbeauty.com",
+        "SEED_ADMIN_PASSWORD=Admin@0343",
         "SEED_ADMIN_NAME=RBEAUTY Admin",
-        "ADMIN_PASSCODE=1234",
+        "ADMIN_PASSCODE=0343",
         "",
       ].join("\n"),
     );
