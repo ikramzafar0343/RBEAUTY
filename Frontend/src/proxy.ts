@@ -65,13 +65,6 @@ function hasLocalePrefix(pathname: string): boolean {
 
 export function proxy(request: NextRequest): NextResponse {
   const { pathname } = request.nextUrl;
-
-  if (hasLocalePrefix(pathname)) {
-    const url = request.nextUrl.clone();
-    url.pathname = pathname.slice(LOCALE_PREFIX.length) || "/";
-    return NextResponse.redirect(url, 308);
-  }
-
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
   const csp = contentSecurityPolicy(nonce);
   const requestHeaders = new Headers(request.headers);
@@ -82,10 +75,20 @@ export function proxy(request: NextRequest): NextResponse {
     return withSecurityHeaders(NextResponse.next({ request: { headers: requestHeaders } }), csp);
   }
 
+  // Prefixed `/en/...` stays as-is (canonical tags point at the unprefixed URL).
+  // Do NOT 308 `/en` → `/` here: under `next start` in Docker the locale rewrite is
+  // re-dispatched through this proxy; a strip-redirect creates ERR_TOO_MANY_REDIRECTS
+  // (Next emits x-middleware-rewrite + location to the same path).
+  if (hasLocalePrefix(pathname)) {
+    return withSecurityHeaders(NextResponse.next({ request: { headers: requestHeaders } }), csp);
+  }
+
   const url = request.nextUrl.clone();
   url.pathname = `${LOCALE_PREFIX}${pathname === "/" ? "" : pathname}`;
-  if (url.hostname === "localhost" || url.hostname === "127.0.0.1") {
+  // Keep rewrite on the same origin Next is listening on so it stays an internal rewrite.
+  if (url.hostname === "localhost" || url.hostname === "127.0.0.1" || url.hostname === "0.0.0.0") {
     url.protocol = "http:";
+    url.hostname = "localhost";
   }
   return withSecurityHeaders(NextResponse.rewrite(url, { request: { headers: requestHeaders } }), csp);
 }

@@ -179,6 +179,7 @@ services:
     restart: unless-stopped
     environment:
       NODE_ENV: production
+      HOSTNAME: localhost
       APP_URL: ${APP_URL:-https://rbeautyusa.com}
       API_URL: http://backend:5000
       API_PREFIX: /api/v1
