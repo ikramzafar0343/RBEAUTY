@@ -11,7 +11,7 @@ scrape_configs:
       type: Bearer
       credentials: "<METRICS_TOKEN>"
     static_configs:
-      - targets: ["127.0.0.1:5000"]
+      - targets: ["127.0.0.1:5040"]
 ```
 
 Without `METRICS_TOKEN`, `/metrics` answers loopback/private peers only.

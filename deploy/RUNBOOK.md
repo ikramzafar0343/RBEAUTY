@@ -4,14 +4,14 @@ Domain: **rbeautyusa.com**. Full inspect + first deploy commands: [`HOSTINGER.md
 
 ## Processes
 
-| Process | Port | Command |
-| --- | --- | --- |
-| Next frontend | 3000 | `npm run start --prefix Frontend` or Compose `frontend` |
-| API | 5000 | `npm run start --prefix Backend` or Compose `backend` |
-| Outbox worker | — | `npm run worker --prefix Backend` or Compose `worker` |
-| nginx | 443 | see `nginx.conf` |
+| Process | Container port | Host (srv2029499) | Command |
+| --- | --- | --- | --- |
+| Next frontend | 3000 | `127.0.0.1:3040` | Compose `frontend` |
+| API | 5000 | `127.0.0.1:5040` | Compose `backend` |
+| Outbox worker | — | — | Compose `worker` |
+| nginx | — | 80 / 443 | `deploy/nginx.conf` → `sites-enabled` |
 
-Prefer Compose: `docker compose -f deploy/docker-compose.yml --env-file Backend/.env up -d --build`.
+Prefer Compose: `docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d --build`.
 
 ## Health
 

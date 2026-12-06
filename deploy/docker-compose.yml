@@ -4,7 +4,9 @@
 #
 # Secrets must come from env files — never commit real passwords.
 
-name: musafir
+# Host ports chosen for srv2029499 (Hostinger): 3000/5000 = zermae, 3020/5010 = musafir.
+# RBEAUTY uses 3040 (web) + 5040 (API). Postgres stays internal only.
+name: rbeauty
 
 services:
   postgres:
@@ -22,8 +24,7 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
-    ports:
-      - "5432:5432"
+    # Do not publish 5432 — host Postgres + other stacks already use it.
 
   migrate:
     build:
@@ -110,7 +111,7 @@ services:
       migrate:
         condition: service_completed_successfully
     ports:
-      - "5000:5000"
+      - "127.0.0.1:5040:5000"
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5000/health/live').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 10s
@@ -184,7 +185,7 @@ services:
       backend:
         condition: service_healthy
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3040:3000"
 
 volumes:
   postgres_data:
