@@ -15,7 +15,7 @@ export default function TermsPage() {
     <LegalPage
       eyebrow="Policies"
       title="Terms & Conditions"
-      lead="These Terms & Conditions govern your access to rbeauty.store and any purchases made through our online store."
+      lead="These Terms & Conditions govern your access to rbeautyusa.com and any purchases made through our online store."
     >
       <TermsAndConditionsCopy />
     </LegalPage>

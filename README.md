@@ -12,7 +12,9 @@ Barber shop essentials — clippers, shears, styling products, tools and kits.
 RBEAUTY/
 ├── Frontend/   Next.js storefront + admin
 ├── Backend/    Node API + worker + local-dev scripts
-└── Database/   PostgreSQL migrations
+├── Database/   PostgreSQL migrations
+├── deploy/     Compose, nginx, backup/runbook (VPS)
+└── e2e/        Playwright smoke (no design assertions)
 ```
 
 Shared constants live in `Backend/src` and are mirrored to `Frontend/src`.  
@@ -41,3 +43,7 @@ npm run dev
 | `npm run seed:admin` | Create admin from `SEED_ADMIN_*` |
 | `npm run check:shared` | Backend ↔ Frontend constant sync |
 | `npm run build` / `start` | Production build & run |
+| `npm run test:e2e` | Playwright smoke against `APP_URL` |
+| `docker compose -f deploy/docker-compose.yml up -d --build` | Prod-like stack |
+
+Production ops: [`deploy/HOSTINGER.md`](deploy/HOSTINGER.md) (inspect live sites + deploy), [`deploy/RUNBOOK.md`](deploy/RUNBOOK.md), [`deploy/READINESS.md`](deploy/READINESS.md).

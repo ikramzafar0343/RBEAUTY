@@ -1,0 +1,17 @@
+**/node_modules
+**/.next
+**/dist
+**/.pgdata
+**/.git
+**/.env
+**/.env.*
+!**/.env.example
+**/coverage
+**/logs
+**/*.log
+**/playwright-report
+**/test-results
+**/.cursor
+**/agent-transcripts
+**/*.tar.gz
+**/output

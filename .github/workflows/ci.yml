@@ -1,0 +1,91 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Lint · typecheck · unit · shared
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.12"
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            Backend/package-lock.json
+            Frontend/package-lock.json
+
+      - name: Install root
+        run: npm ci
+
+      - name: Install Backend
+        run: npm ci
+        working-directory: Backend
+
+      - name: Install Frontend
+        run: npm ci
+        working-directory: Frontend
+
+      - name: Shared constants drift
+        run: npm run check:shared
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm run test:unit
+
+      - name: npm audit (high+)
+        run: npm run audit
+        continue-on-error: true
+
+  integration:
+    name: Backend integration (Postgres)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: verify
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: musafir_test
+          POSTGRES_USER: musafir
+          POSTGRES_PASSWORD: musafir_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U musafir -d musafir_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://musafir:musafir_test@127.0.0.1:5432/musafir_test
+      DATABASE_MIGRATE_URL: postgresql://musafir:musafir_test@127.0.0.1:5432/musafir_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.12"
+          cache: npm
+          cache-dependency-path: Backend/package-lock.json
+      - name: Install Backend
+        run: npm ci
+        working-directory: Backend
+      - name: Integration tests
+        run: npm run test:integration
+        working-directory: Backend

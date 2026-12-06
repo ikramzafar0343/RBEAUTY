@@ -1,0 +1,26 @@
+# RBEAUTY Backend API / worker. Build context = repository root.
+FROM node:22.12-bookworm-slim
+WORKDIR /app
+
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends python3 make g++ ca-certificates \
+  && rm -rf /var/lib/apt/lists/* \
+  && useradd --system --uid 10001 --create-home rbeauty
+
+COPY package.json ./
+COPY Backend ./Backend
+COPY Database ./Database
+COPY Frontend/public ./Frontend/public
+
+WORKDIR /app/Backend
+RUN npm ci \
+  && npm run build \
+  && npm prune --omit=dev \
+  && mkdir -p /app/Frontend/public/uploads \
+  && chown -R rbeauty:rbeauty /app
+
+USER rbeauty
+ENV NODE_ENV=production
+ENV UPLOAD_DIR=/app/Frontend/public/uploads
+EXPOSE 5000
+CMD ["node", "dist/server/http/start.js"]

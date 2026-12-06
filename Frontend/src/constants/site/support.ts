@@ -5,7 +5,7 @@ export type Locale = (typeof LOCALES)[number];
 
 export const DEFAULT_LOCALE: Locale = "en";
 
-export const SUPPORT_EMAIL = "sales@rbeauty.store";
+export const SUPPORT_EMAIL = "sales@rbeautyusa.com";
 
 export type SupportContact = {
   readonly id: "pk";

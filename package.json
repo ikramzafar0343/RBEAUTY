@@ -12,6 +12,7 @@
     "test": "npm run test --prefix Backend && npm run test --prefix Frontend",
     "test:unit": "npm run test:unit --prefix Backend && npm run test:unit --prefix Frontend",
     "test:integration": "npm run test:integration --prefix Backend",
+    "test:e2e": "playwright test",
     "audit": "npm run audit --prefix Backend && npm run audit --prefix Frontend",
     "db:migrate": "npm run migrate:dev --prefix Backend",
     "db:seed": "npm run seed:dev --prefix Backend",
@@ -24,6 +25,7 @@
     "check:max-lines": "node Backend/scripts/check-max-lines.mjs"
   },
   "devDependencies": {
+    "@playwright/test": "^1.57.0",
     "typescript": "5.9.2"
   },
   "engines": {
