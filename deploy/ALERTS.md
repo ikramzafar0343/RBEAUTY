@@ -20,7 +20,7 @@ Without `METRICS_TOKEN`, `/metrics` answers loopback/private peers only.
 
 | Alert | Signal | Severity |
 | --- | --- | --- |
-| API down | `up == 0` or `/health/ready` failing for 2m | page |
+| API down | `up == 0` or `/api/v1/health/ready` failing for 2m | page |
 | High 5xx | HTTP 5xx rate > 2% for 5m | page |
 | Pool pressure | waiting clients / pool saturation rising 5m | ticket |
 | Outbox DLQ | dead-letter depth > 0 for 15m | ticket |

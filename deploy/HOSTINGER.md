@@ -88,7 +88,7 @@ nano Backend/.env
 cd /opt/rbeauty
 docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d --build
 docker compose -f deploy/docker-compose.yml ps
-curl -sS http://127.0.0.1:5040/health/live
+curl -sS http://127.0.0.1:5040/api/v1/health/live
 curl -sS -o /dev/null -w "%{http_code}\n" http://127.0.0.1:3040/
 ```
 
@@ -126,7 +126,7 @@ cd /opt/rbeauty
 git fetch origin && git checkout main && git pull --ff-only
 docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d --build
 docker compose -f deploy/docker-compose.yml --env-file deploy/.env run --rm migrate
-curl -sS http://127.0.0.1:5040/health/ready
+curl -sS http://127.0.0.1:5040/api/v1/health/ready
 ```
 
 ---

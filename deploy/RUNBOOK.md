@@ -15,8 +15,8 @@ Prefer Compose: `docker compose -f deploy/docker-compose.yml --env-file deploy/.
 
 ## Health
 
-- Liveness: `GET /health/live` (API process up)
-- Readiness: `GET /health/ready` (DB + not draining)
+- Liveness: `GET /api/v1/health/live` (API process up)
+- Readiness: `GET /api/v1/health/ready` (DB + not draining)
 - Frontend probe: `GET /healthz` (proxies backend readiness)
 - Metrics: `GET /metrics` on API only (loopback / bearer token). **Never** nginx-proxy this path.
 
