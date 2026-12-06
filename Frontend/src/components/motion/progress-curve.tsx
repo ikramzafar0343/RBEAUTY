@@ -39,6 +39,10 @@ export function lowerSurfacePath(progress: number): string {
 type ProgressCurveProps = {
   from: ProgressCurveSurface;
   to: ProgressCurveSurface;
+  /** Optional CSS colour override for the preceding surface (A). */
+  fromColor?: string;
+  /** Optional CSS colour override for the following surface (B). */
+  toColor?: string;
   className?: string;
 };
 
@@ -46,7 +50,7 @@ type ProgressCurveProps = {
  * M06 — one shared curved edge between two surfaces.
  * Cap background = preceding (A); SVG fill = following (B).
  */
-export function ProgressCurve({ from, to, className }: ProgressCurveProps) {
+export function ProgressCurve({ from, to, fromColor, toColor, className }: ProgressCurveProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const pathRef = useRef<SVGPathElement>(null);
 
@@ -135,8 +139,8 @@ export function ProgressCurve({ from, to, className }: ProgressCurveProps) {
       className={["home-progress-curve", className].filter(Boolean).join(" ")}
       style={
         {
-          "--curve-from": SURFACE_CSS[from],
-          "--curve-to": SURFACE_CSS[to],
+          "--curve-from": fromColor?.trim() || SURFACE_CSS[from],
+          "--curve-to": toColor?.trim() || SURFACE_CSS[to],
         } as CSSProperties
       }
       aria-hidden="true"

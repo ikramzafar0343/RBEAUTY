@@ -76,7 +76,7 @@ export const EDITOR_SECTIONS: readonly EditorSection[] = [
   {
     id: "whyRbeauty",
     label: "Why RBEAUTY",
-    description: "Centerpiece photo, accent copy, and the four highlight cards.",
+    description: "Section backdrop (colour, image or video), centerpiece photo, accent copy, and the four highlight cards.",
     icon: "sparkles",
     group: "homepage",
     selector: ".product-highlights",

@@ -105,12 +105,30 @@ export function HeroSettings({ document, setContent }: SectionEditorProps) {
                 if (mode === "color") {
                   setContent("heroBackdropSrc", "");
                   setContent("heroBackdropPosterSrc", "");
+                  setContent("heroBackdropMobileSrc", "");
+                  setContent("heroBackdropMobilePosterSrc", "");
                 } else if (mode === "image" && content.heroBackdropSrc && isVideoSrc(content.heroBackdropSrc)) {
                   setContent("heroBackdropSrc", "");
                   setContent("heroBackdropPosterSrc", "");
+                  setContent("heroBackdropMobileSrc", "");
+                  setContent("heroBackdropMobilePosterSrc", "");
                 } else if (mode === "video" && content.heroBackdropSrc && !isVideoSrc(content.heroBackdropSrc)) {
                   setContent("heroBackdropSrc", "");
                   setContent("heroBackdropPosterSrc", "");
+                  setContent("heroBackdropMobileSrc", "");
+                  setContent("heroBackdropMobilePosterSrc", "");
+                } else if (mode === "image") {
+                  if (content.heroBackdropMobileSrc && isVideoSrc(content.heroBackdropMobileSrc)) {
+                    setContent("heroBackdropMobileSrc", "");
+                    setContent("heroBackdropMobilePosterSrc", "");
+                  } else {
+                    setContent("heroBackdropMobilePosterSrc", "");
+                  }
+                } else if (mode === "video") {
+                  if (content.heroBackdropMobileSrc && !isVideoSrc(content.heroBackdropMobileSrc)) {
+                    setContent("heroBackdropMobileSrc", "");
+                    setContent("heroBackdropMobilePosterSrc", "");
+                  }
                 }
               }}
             >
@@ -130,39 +148,74 @@ export function HeroSettings({ document, setContent }: SectionEditorProps) {
           }
         />
         {content.heroBackdropMode === "image" ? (
-          <MediaField
-            label="Backdrop image"
-            hint="Full-bleed cover photo. Use a wide landscape shot for best results."
-            value={content.heroBackdropSrc}
-            onChange={(src) => {
-              setContent("heroBackdropSrc", src);
-              setContent("heroBackdropPosterSrc", "");
-              if (src) {
-                setContent("heroBackdropMode", "image");
-              }
-            }}
-            fit="cover"
-            showCutoutToggle={false}
-          />
+          <>
+            <MediaField
+              label="Backdrop image"
+              hint="Full-bleed cover photo. Use a wide landscape shot for best results."
+              value={content.heroBackdropSrc}
+              onChange={(src) => {
+                setContent("heroBackdropSrc", src);
+                setContent("heroBackdropPosterSrc", "");
+                if (src) {
+                  setContent("heroBackdropMode", "image");
+                } else {
+                  setContent("heroBackdropMobileSrc", "");
+                  setContent("heroBackdropMobilePosterSrc", "");
+                }
+              }}
+              fit="cover"
+              showCutoutToggle={false}
+            />
+            <MediaField
+              label="Mobile backdrop image"
+              hint="Optional. Phones (≤767px). Left empty, desktop media is used."
+              value={content.heroBackdropMobileSrc}
+              onChange={(src) => {
+                setContent("heroBackdropMobileSrc", src);
+                setContent("heroBackdropMobilePosterSrc", "");
+              }}
+              fit="cover"
+              showCutoutToggle={false}
+            />
+          </>
         ) : null}
         {content.heroBackdropMode === "video" ? (
-          <MediaField
-            label="Backdrop video"
-            hint="Muted looping cover video (MP4, MOV or WEBM). Kept as-is — no cut-out."
-            value={content.heroBackdropSrc}
-            poster={content.heroBackdropPosterSrc}
-            allowVideo
-            videoOnly
-            showCutoutToggle={false}
-            onChange={(src, poster) => {
-              setContent("heroBackdropSrc", src);
-              setContent("heroBackdropPosterSrc", poster);
-              if (src) {
-                setContent("heroBackdropMode", "video");
-              }
-            }}
-            fit="cover"
-          />
+          <>
+            <MediaField
+              label="Backdrop video"
+              hint="Muted looping cover video (MP4, MOV or WEBM). Kept as-is — no cut-out."
+              value={content.heroBackdropSrc}
+              poster={content.heroBackdropPosterSrc}
+              allowVideo
+              videoOnly
+              showCutoutToggle={false}
+              onChange={(src, poster) => {
+                setContent("heroBackdropSrc", src);
+                setContent("heroBackdropPosterSrc", poster);
+                if (src) {
+                  setContent("heroBackdropMode", "video");
+                } else {
+                  setContent("heroBackdropMobileSrc", "");
+                  setContent("heroBackdropMobilePosterSrc", "");
+                }
+              }}
+              fit="cover"
+            />
+            <MediaField
+              label="Mobile backdrop video"
+              hint="Optional. Phones (≤767px). Left empty, desktop media is used."
+              value={content.heroBackdropMobileSrc}
+              poster={content.heroBackdropMobilePosterSrc}
+              allowVideo
+              videoOnly
+              showCutoutToggle={false}
+              onChange={(src, poster) => {
+                setContent("heroBackdropMobileSrc", src);
+                setContent("heroBackdropMobilePosterSrc", poster);
+              }}
+              fit="cover"
+            />
+          </>
         ) : null}
       </SettingsGroup>
       <SettingsGroup title="Subject">

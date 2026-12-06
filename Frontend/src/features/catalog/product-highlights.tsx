@@ -1,6 +1,7 @@
-import type { ComponentType } from "react";
+import type { ComponentType, CSSProperties } from "react";
 
 import { IconBalance, IconLeather, IconShield, IconStitch } from "@/components/icons/icons";
+import { BackdropCoverMedia } from "@/components/media/backdrop-cover-media";
 import { CmsImage } from "@/components/media/cms-image";
 import { ProgressCurve } from "@/components/motion/progress-curve";
 import { brandName } from "@/constants/brand";
@@ -67,16 +68,58 @@ function HighlightBotanical({ className }: { className: string }) {
   );
 }
 
+/** Relative luminance so solid dark stages can flip copy to light. */
+function isDarkHex(hex: string): boolean {
+  const match = /^#([0-9a-f]{6})$/i.exec(hex.trim());
+  if (!match?.[1]) {
+    return false;
+  }
+  const value = match[1];
+  const r = Number.parseInt(value.slice(0, 2), 16) / 255;
+  const g = Number.parseInt(value.slice(2, 4), 16) / 255;
+  const b = Number.parseInt(value.slice(4, 6), 16) / 255;
+  const linear = [r, g, b].map((channel) =>
+    channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4,
+  );
+  const luminance = 0.2126 * (linear[0] ?? 0) + 0.7152 * (linear[1] ?? 0) + 0.0722 * (linear[2] ?? 0);
+  return luminance < 0.45;
+}
+
 export function ProductHighlights({ content }: { content: StorefrontContent }) {
   const image = content.productHighlightsImage;
   const mark = content.productHighlightsMark.trim();
   const lead = content.productHighlightsLead.trim();
   const alt = content.productHighlightsAlt.trim() || `${brandName} highlight`;
   const cards = content.productHighlightsCards;
+  const backdropMode = content.productHighlightsBackdropMode;
+  const backdropSrc = backdropMode === "color" ? "" : content.productHighlightsBackdropSrc.trim();
+  const hasBackdropMedia = Boolean(backdropSrc);
+  const stageColor = content.productHighlightsStageColor || "#ffffff";
+  const onDarkStage = !hasBackdropMedia && isDarkHex(stageColor);
 
   return (
-    <section className="product-highlights" id="why-rbeauty" aria-labelledby="product-highlights-title">
-      <ProgressCurve from="white" to="cream" />
+    <section
+      className="product-highlights"
+      id="why-rbeauty"
+      aria-labelledby="product-highlights-title"
+      data-backdrop={backdropMode}
+      data-backdrop-media={hasBackdropMedia ? "true" : undefined}
+      data-stage-tone={onDarkStage ? "dark" : "light"}
+      style={{ ["--why-stage"]: stageColor } as CSSProperties}
+    >
+      {hasBackdropMedia ? (
+        <div className="product-highlights-backdrop" aria-hidden="true">
+          <BackdropCoverMedia
+            src={backdropSrc}
+            mobileSrc={content.productHighlightsBackdropMobileSrc}
+            posterSrc={content.productHighlightsBackdropPosterSrc}
+            mobilePosterSrc={content.productHighlightsBackdropMobilePosterSrc}
+            className="product-highlights-backdrop-media"
+          />
+          <span className="product-highlights-backdrop-scrim" />
+        </div>
+      ) : null}
+      <ProgressCurve from="white" to="cream" toColor={stageColor} />
       <HighlightBotanical className="product-highlights-vine" />
       <div className="product-highlights-inner">
         <h2 id="product-highlights-title" className="product-highlights-title">
@@ -118,7 +161,7 @@ export function ProductHighlights({ content }: { content: StorefrontContent }) {
           })}
         </div>
       </div>
-      <ProgressCurve from="cream" to="white" />
+      <ProgressCurve from="cream" to="white" fromColor={stageColor} />
     </section>
   );
 }

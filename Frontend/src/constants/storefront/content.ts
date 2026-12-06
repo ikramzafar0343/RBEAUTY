@@ -194,6 +194,30 @@ export function resolveStorefrontContent(raw: unknown): StorefrontContent {
     productHighlightsLead: asBrandText(record.productHighlightsLead, DEFAULT_STOREFRONT_CONTENT.productHighlightsLead),
     productHighlightsCards: asProductHighlightsCards(record.productHighlightsCards),
     productHighlightsFloats: { ...DEFAULT_STOREFRONT_CONTENT.productHighlightsFloats },
+    productHighlightsBackdropMode: asHeroBackdropMode(
+      record.productHighlightsBackdropMode,
+      DEFAULT_STOREFRONT_CONTENT.productHighlightsBackdropMode,
+    ),
+    productHighlightsStageColor: asHex(
+      record.productHighlightsStageColor,
+      DEFAULT_STOREFRONT_CONTENT.productHighlightsStageColor,
+    ),
+    productHighlightsBackdropSrc: asAssetSrc(
+      record.productHighlightsBackdropSrc,
+      DEFAULT_STOREFRONT_CONTENT.productHighlightsBackdropSrc,
+    ),
+    productHighlightsBackdropPosterSrc: asAssetSrc(
+      record.productHighlightsBackdropPosterSrc,
+      DEFAULT_STOREFRONT_CONTENT.productHighlightsBackdropPosterSrc,
+    ),
+    productHighlightsBackdropMobileSrc: asAssetSrc(
+      record.productHighlightsBackdropMobileSrc,
+      DEFAULT_STOREFRONT_CONTENT.productHighlightsBackdropMobileSrc,
+    ),
+    productHighlightsBackdropMobilePosterSrc: asAssetSrc(
+      record.productHighlightsBackdropMobilePosterSrc,
+      DEFAULT_STOREFRONT_CONTENT.productHighlightsBackdropMobilePosterSrc,
+    ),
     glowStatsImage: asAssetSrc(record.glowStatsImage, DEFAULT_STOREFRONT_CONTENT.glowStatsImage),
     faqImage: asAssetSrc(record.faqImage, DEFAULT_STOREFRONT_CONTENT.faqImage),
     faqImageAlt: asStoredText(record.faqImageAlt, DEFAULT_STOREFRONT_CONTENT.faqImageAlt),
@@ -234,6 +258,14 @@ export function resolveStorefrontContent(raw: unknown): StorefrontContent {
     heroBackdropPosterSrc: asAssetSrc(
       record.heroBackdropPosterSrc,
       DEFAULT_STOREFRONT_CONTENT.heroBackdropPosterSrc,
+    ),
+    heroBackdropMobileSrc: asAssetSrc(
+      record.heroBackdropMobileSrc,
+      DEFAULT_STOREFRONT_CONTENT.heroBackdropMobileSrc,
+    ),
+    heroBackdropMobilePosterSrc: asAssetSrc(
+      record.heroBackdropMobilePosterSrc,
+      DEFAULT_STOREFRONT_CONTENT.heroBackdropMobilePosterSrc,
     ),
     productCardColors: asHexList(record.productCardColors, DEFAULT_STOREFRONT_CONTENT.productCardColors),
   };

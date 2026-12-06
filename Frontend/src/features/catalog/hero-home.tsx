@@ -1,35 +1,12 @@
 import type { CSSProperties } from "react";
 
 import { RibbonMarquee } from "@/components/brand/ribbon-marquee";
-import { CmsImage } from "@/components/media/cms-image";
+import { BackdropCoverMedia } from "@/components/media/backdrop-cover-media";
 import { PillCta } from "@/components/motion/pill-cta";
 import { brandName, heroCtaHref, heroCtaLabel, heroHeadline } from "@/constants/brand";
 import type { StorefrontContent } from "@/constants/storefront";
 import { HeroTransparentVideo } from "@/features/catalog/hero-transparent-video";
 import { resolveHeroVideoSet } from "@/lib/hero-video";
-import { isVideoSrc } from "@/lib/media-src";
-
-function HeroBackdropMedia({ src, posterSrc }: { src: string; posterSrc: string }) {
-  if (!src) {
-    return null;
-  }
-  if (isVideoSrc(src)) {
-    return (
-      <video
-        className="home-hero-backdrop-media"
-        src={src}
-        poster={posterSrc || undefined}
-        muted
-        playsInline
-        loop
-        autoPlay
-        preload="metadata"
-        aria-hidden="true"
-      />
-    );
-  }
-  return <CmsImage src={src} alt="" fill sizes="100vw" className="home-hero-backdrop-media" />;
-}
 
 export function HeroHome({ content }: { content: StorefrontContent }) {
   const title = content.heroHeadline || heroHeadline;
@@ -61,7 +38,13 @@ export function HeroHome({ content }: { content: StorefrontContent }) {
             <div className="home-hero-scene">
               {/* Preloader plate — GSAP scales this node; cover media rides along inside it. */}
               <div className="home-hero-backdrop-intro" aria-hidden="true">
-                <HeroBackdropMedia src={backdropSrc} posterSrc={content.heroBackdropPosterSrc} />
+                <BackdropCoverMedia
+                  src={backdropSrc}
+                  mobileSrc={content.heroBackdropMobileSrc}
+                  posterSrc={content.heroBackdropPosterSrc}
+                  mobilePosterSrc={content.heroBackdropMobilePosterSrc}
+                  className="home-hero-backdrop-media"
+                />
                 <span className="home-hero-backdrop-scrim" />
               </div>
 

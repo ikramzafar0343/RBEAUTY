@@ -12,6 +12,26 @@ export function isVideoSrc(src: string): boolean {
   return VIDEO_SRC.test(src);
 }
 
+/** Keep optional mobile backdrop aligned with the active desktop mode (or clear it). */
+function normalizeMobileBackdrop(
+  mode: StorefrontContent["heroBackdropMode"],
+  mobileSrcRaw: string,
+  mobilePosterRaw: string,
+): { src: string; poster: string } {
+  if (mode === "color") {
+    return { src: "", poster: "" };
+  }
+  const mobileSrc = mobileSrcRaw.trim();
+  if (!mobileSrc) {
+    return { src: "", poster: "" };
+  }
+  const mobileIsVideo = isVideoSrc(mobileSrc);
+  if (mode === "image") {
+    return mobileIsVideo ? { src: "", poster: "" } : { src: mobileSrc, poster: "" };
+  }
+  return mobileIsVideo ? { src: mobileSrc, poster: mobilePosterRaw.trim() } : { src: "", poster: "" };
+}
+
 function defaultCategoryImage(category: StorefrontShopCategory, index: number): string {
   return (
     DEFAULT_STOREFRONT_CONTENT.shopCategories.find((item) => item.id === category.id)?.image ??
@@ -59,6 +79,26 @@ export function finalizeStorefrontContent(content: StorefrontContent): Storefron
   } else if (heroBackdropMode !== "color" && !backdropSrc) {
     heroBackdropMode = "color";
   }
+  const heroMobile = normalizeMobileBackdrop(
+    heroBackdropMode,
+    content.heroBackdropMobileSrc,
+    content.heroBackdropMobilePosterSrc,
+  );
+  const whyBackdropSrc = content.productHighlightsBackdropSrc.trim();
+  const whyBackdropIsVideo = Boolean(whyBackdropSrc) && isVideoSrc(whyBackdropSrc);
+  let productHighlightsBackdropMode = content.productHighlightsBackdropMode;
+  if (productHighlightsBackdropMode === "image" && whyBackdropIsVideo) {
+    productHighlightsBackdropMode = "video";
+  } else if (productHighlightsBackdropMode === "video" && whyBackdropSrc && !whyBackdropIsVideo) {
+    productHighlightsBackdropMode = "image";
+  } else if (productHighlightsBackdropMode !== "color" && !whyBackdropSrc) {
+    productHighlightsBackdropMode = "color";
+  }
+  const whyMobile = normalizeMobileBackdrop(
+    productHighlightsBackdropMode,
+    content.productHighlightsBackdropMobileSrc,
+    content.productHighlightsBackdropMobilePosterSrc,
+  );
   const collectionImagePosters = Object.fromEntries(
     Object.entries(content.collectionImages).map(([key, src]) => [
       key,
@@ -84,6 +124,15 @@ export function finalizeStorefrontContent(content: StorefrontContent): Storefron
     heroBackdropMode,
     heroBackdropSrc: backdropSrc,
     heroBackdropPosterSrc: backdropIsVideo ? content.heroBackdropPosterSrc.trim() : "",
+    heroBackdropMobileSrc: heroMobile.src,
+    heroBackdropMobilePosterSrc: heroMobile.poster,
+    productHighlightsBackdropMode,
+    productHighlightsBackdropSrc: whyBackdropSrc,
+    productHighlightsBackdropPosterSrc: whyBackdropIsVideo
+      ? content.productHighlightsBackdropPosterSrc.trim()
+      : "",
+    productHighlightsBackdropMobileSrc: whyMobile.src,
+    productHighlightsBackdropMobilePosterSrc: whyMobile.poster,
     productHighlightsFloats: { seeds: "", slice: "", leaf: "", petal: "", droplet: "" },
     glowStatsImage: "",
     faqImageAlt: content.faqImageAlt.trim() || "Frequently asked questions",

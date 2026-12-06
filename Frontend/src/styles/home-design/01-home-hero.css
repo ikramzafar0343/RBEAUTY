@@ -74,7 +74,8 @@
 
 .home-flow .product-highlights {
   padding-block: 0;
-  background: var(--home-warm);
+  /* Admin stage colour (--why-stage) must win over the shared warm page fill. */
+  background: var(--why-stage, var(--home-warm));
 }
 
 .home-flow .shop-range {

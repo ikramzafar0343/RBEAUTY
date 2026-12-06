@@ -2,12 +2,32 @@
 
 import { useId } from "react";
 
-import { PRODUCT_HIGHLIGHT_ICONS } from "@/constants/storefront";
+import {
+  HERO_BACKDROP_MODES,
+  PRODUCT_CARD_COATS,
+  PRODUCT_HIGHLIGHT_ICONS,
+  type HeroBackdropMode,
+} from "@/constants/storefront";
 import { Field, Select } from "@/features/admin/ui/Field";
+import { cn } from "@/lib/cn";
 
 import { MediaField } from "../fields/MediaField";
-import { ItemPanel, SettingsGroup, TextAreaField, TextField } from "../fields/TextFields";
+import { ColorField, ItemPanel, SettingsGroup, TextAreaField, TextField } from "../fields/TextFields";
 import { replaceAt, type SectionEditorProps } from "../model/editorState";
+import { isVideoSrc } from "../model/finalize";
+
+const BACKDROP_MODE_LABELS: Record<HeroBackdropMode, string> = {
+  color: "Solid colour",
+  image: "Image",
+  video: "Video",
+};
+
+const WHY_BACKDROP_PRESETS = [
+  { label: "White", color: "#ffffff" },
+  { label: "Soft grey", color: PRODUCT_CARD_COATS[0] ?? "#d0d5d2" },
+  { label: "Cool grey", color: PRODUCT_CARD_COATS[2] ?? "#c5c9cc" },
+  { label: "Matte black", color: "#111111" },
+];
 
 const FEATURE_ICONS = [
   { value: "stitch", label: "Stitch" },
@@ -37,6 +57,155 @@ export function WhyRbeautySettings({ document, setContent }: SectionEditorProps)
 
   return (
     <>
+      <SettingsGroup
+        title="Section backdrop"
+        description="Full-bleed layer behind the Why RBEAUTY copy and cards. Pick a solid colour, a cover image, or a looping video."
+      >
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Backdrop type">
+          {HERO_BACKDROP_MODES.map((mode) => (
+            <button
+              key={mode}
+              type="button"
+              className={cn(
+                "h-8 rounded-[8px] border px-3 text-[13px] font-medium transition-colors",
+                content.productHighlightsBackdropMode === mode
+                  ? "border-(--a-primary) bg-(--a-primary) text-white"
+                  : "border-(--a-border-strong) bg-(--a-surface) text-(--a-fg) hover:bg-(--a-hover)",
+              )}
+              aria-pressed={content.productHighlightsBackdropMode === mode}
+              onClick={() => {
+                setContent("productHighlightsBackdropMode", mode);
+                if (mode === "color") {
+                  setContent("productHighlightsBackdropSrc", "");
+                  setContent("productHighlightsBackdropPosterSrc", "");
+                  setContent("productHighlightsBackdropMobileSrc", "");
+                  setContent("productHighlightsBackdropMobilePosterSrc", "");
+                } else if (
+                  mode === "image" &&
+                  content.productHighlightsBackdropSrc &&
+                  isVideoSrc(content.productHighlightsBackdropSrc)
+                ) {
+                  setContent("productHighlightsBackdropSrc", "");
+                  setContent("productHighlightsBackdropPosterSrc", "");
+                  setContent("productHighlightsBackdropMobileSrc", "");
+                  setContent("productHighlightsBackdropMobilePosterSrc", "");
+                } else if (
+                  mode === "video" &&
+                  content.productHighlightsBackdropSrc &&
+                  !isVideoSrc(content.productHighlightsBackdropSrc)
+                ) {
+                  setContent("productHighlightsBackdropSrc", "");
+                  setContent("productHighlightsBackdropPosterSrc", "");
+                  setContent("productHighlightsBackdropMobileSrc", "");
+                  setContent("productHighlightsBackdropMobilePosterSrc", "");
+                } else if (mode === "image") {
+                  if (
+                    content.productHighlightsBackdropMobileSrc &&
+                    isVideoSrc(content.productHighlightsBackdropMobileSrc)
+                  ) {
+                    setContent("productHighlightsBackdropMobileSrc", "");
+                    setContent("productHighlightsBackdropMobilePosterSrc", "");
+                  } else {
+                    setContent("productHighlightsBackdropMobilePosterSrc", "");
+                  }
+                } else if (mode === "video") {
+                  if (
+                    content.productHighlightsBackdropMobileSrc &&
+                    !isVideoSrc(content.productHighlightsBackdropMobileSrc)
+                  ) {
+                    setContent("productHighlightsBackdropMobileSrc", "");
+                    setContent("productHighlightsBackdropMobilePosterSrc", "");
+                  }
+                }
+              }}
+            >
+              {BACKDROP_MODE_LABELS[mode]}
+            </button>
+          ))}
+        </div>
+        <ColorField
+          label={content.productHighlightsBackdropMode === "color" ? "Section colour" : "Fallback colour"}
+          value={content.productHighlightsStageColor}
+          presets={WHY_BACKDROP_PRESETS}
+          onChange={(value) => setContent("productHighlightsStageColor", value)}
+          hint={
+            content.productHighlightsBackdropMode === "color"
+              ? "Solid fill for the whole Why RBEAUTY section."
+              : "Shows while the image or video loads, and if media fails."
+          }
+        />
+        {content.productHighlightsBackdropMode === "image" ? (
+          <>
+            <MediaField
+              label="Backdrop image"
+              hint="Full-bleed cover photo behind the cards and centerpiece."
+              value={content.productHighlightsBackdropSrc}
+              onChange={(src) => {
+                setContent("productHighlightsBackdropSrc", src);
+                setContent("productHighlightsBackdropPosterSrc", "");
+                if (src) {
+                  setContent("productHighlightsBackdropMode", "image");
+                } else {
+                  setContent("productHighlightsBackdropMobileSrc", "");
+                  setContent("productHighlightsBackdropMobilePosterSrc", "");
+                }
+              }}
+              fit="cover"
+              showCutoutToggle={false}
+            />
+            <MediaField
+              label="Mobile backdrop image"
+              hint="Optional. Phones (≤767px). Left empty, desktop media is used."
+              value={content.productHighlightsBackdropMobileSrc}
+              onChange={(src) => {
+                setContent("productHighlightsBackdropMobileSrc", src);
+                setContent("productHighlightsBackdropMobilePosterSrc", "");
+              }}
+              fit="cover"
+              showCutoutToggle={false}
+            />
+          </>
+        ) : null}
+        {content.productHighlightsBackdropMode === "video" ? (
+          <>
+            <MediaField
+              label="Backdrop video"
+              hint="Muted looping cover video (MP4, MOV or WEBM). Kept as-is — no cut-out."
+              value={content.productHighlightsBackdropSrc}
+              poster={content.productHighlightsBackdropPosterSrc}
+              allowVideo
+              videoOnly
+              showCutoutToggle={false}
+              onChange={(src, poster) => {
+                setContent("productHighlightsBackdropSrc", src);
+                setContent("productHighlightsBackdropPosterSrc", poster);
+                if (src) {
+                  setContent("productHighlightsBackdropMode", "video");
+                } else {
+                  setContent("productHighlightsBackdropMobileSrc", "");
+                  setContent("productHighlightsBackdropMobilePosterSrc", "");
+                }
+              }}
+              fit="cover"
+            />
+            <MediaField
+              label="Mobile backdrop video"
+              hint="Optional. Phones (≤767px). Left empty, desktop media is used."
+              value={content.productHighlightsBackdropMobileSrc}
+              poster={content.productHighlightsBackdropMobilePosterSrc}
+              allowVideo
+              videoOnly
+              showCutoutToggle={false}
+              onChange={(src, poster) => {
+                setContent("productHighlightsBackdropMobileSrc", src);
+                setContent("productHighlightsBackdropMobilePosterSrc", poster);
+              }}
+              fit="cover"
+            />
+          </>
+        ) : null}
+      </SettingsGroup>
+
       <SettingsGroup
         title="Centerpiece"
         description="The tall photo in the middle of Why RBEAUTY. Clear it to hide the cut-out."

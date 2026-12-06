@@ -186,6 +186,15 @@ export type StorefrontContent = {
   productHighlightsCards: StorefrontProductHighlight[];
   /** Cut-outs that drift around the product-highlights hero. Keys match CSS float modifiers. */
   productHighlightsFloats: Record<ProductHighlightsFloatId, string>;
+  /** Why RBEAUTY section backdrop: solid colour, cover image, or looping video. */
+  productHighlightsBackdropMode: HeroBackdropMode;
+  productHighlightsStageColor: string;
+  productHighlightsBackdropSrc: string;
+  productHighlightsBackdropPosterSrc: string;
+  /** Optional phone backdrop (≤767px); empty falls back to desktop. */
+  productHighlightsBackdropMobileSrc: string;
+  /** Poster when mobile Why backdrop is a video. */
+  productHighlightsBackdropMobilePosterSrc: string;
   glowStatsImage: string;
   faqImage: string;
   faqImageAlt: string;
@@ -220,6 +229,10 @@ export type StorefrontContent = {
   heroBackdropSrc: string;
   /** Poster frame when `heroBackdropSrc` is a video. */
   heroBackdropPosterSrc: string;
+  /** Optional phone backdrop (≤767px); empty falls back to desktop. */
+  heroBackdropMobileSrc: string;
+  /** Poster when mobile hero backdrop is a video. */
+  heroBackdropMobilePosterSrc: string;
   productCardColors: string[];
   navLinks: StorefrontNavLink[];
   shopCategories: StorefrontShopCategory[];
