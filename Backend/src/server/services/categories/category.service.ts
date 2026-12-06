@@ -15,6 +15,10 @@ export type CategoryDto = {
   label: string;
   sortOrder: number;
   isActive: boolean;
+  description: string;
+  imageUrl: string;
+  cardColor: string;
+  showOnHomepage: boolean;
   productCount: number;
   createdAt: string;
   updatedAt: string;
@@ -37,6 +41,10 @@ function toDto(row: CategoryRow): CategoryDto {
     label: row.label,
     sortOrder: row.sort_order,
     isActive: row.is_active,
+    description: row.description ?? "",
+    imageUrl: row.image_url ?? "",
+    cardColor: row.card_color ?? "",
+    showOnHomepage: row.show_on_homepage ?? true,
     productCount: row.product_count ?? 0,
     createdAt: row.created_at.toISOString(),
     updatedAt: row.updated_at.toISOString(),
@@ -86,7 +94,18 @@ export class CategoryService {
         throw AppError.validation([{ field: "slug", message: "That collection slug is already used" }]);
       }
       const sortOrder = await categoryRepository.nextSortOrder(client);
-      const row = await categoryRepository.insert({ slug, label, sortOrder }, client);
+      const row = await categoryRepository.insert(
+        {
+          slug,
+          label,
+          sortOrder,
+          description: input.description?.trim(),
+          imageUrl: input.imageUrl?.trim(),
+          cardColor: input.cardColor?.trim(),
+          showOnHomepage: input.showOnHomepage,
+        },
+        client,
+      );
       await adminAuditRepository.record(
         {
           actor,
@@ -94,7 +113,11 @@ export class CategoryService {
           entityType: "category",
           entityId: row.id,
           before: null,
-          after: { slug: row.slug, label: row.label },
+          after: {
+            slug: row.slug,
+            label: row.label,
+            showOnHomepage: row.show_on_homepage,
+          },
         },
         client,
       );
@@ -125,6 +148,10 @@ export class CategoryService {
           slug: nextSlug,
           sortOrder: input.sortOrder,
           isActive: input.isActive,
+          description: input.description !== undefined ? input.description.trim() : undefined,
+          imageUrl: input.imageUrl !== undefined ? input.imageUrl.trim() : undefined,
+          cardColor: input.cardColor !== undefined ? input.cardColor.trim() : undefined,
+          showOnHomepage: input.showOnHomepage,
         },
         client,
       );
@@ -140,8 +167,20 @@ export class CategoryService {
           action: "category.updated",
           entityType: "category",
           entityId: id,
-          before: { slug: before.slug, label: before.label, sortOrder: before.sort_order, isActive: before.is_active },
-          after: { slug: after.slug, label: after.label, sortOrder: after.sort_order, isActive: after.is_active },
+          before: {
+            slug: before.slug,
+            label: before.label,
+            sortOrder: before.sort_order,
+            isActive: before.is_active,
+            showOnHomepage: before.show_on_homepage,
+          },
+          after: {
+            slug: after.slug,
+            label: after.label,
+            sortOrder: after.sort_order,
+            isActive: after.is_active,
+            showOnHomepage: after.show_on_homepage,
+          },
         },
         client,
       );

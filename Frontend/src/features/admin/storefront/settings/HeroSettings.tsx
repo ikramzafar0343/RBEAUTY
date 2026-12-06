@@ -1,64 +1,27 @@
 "use client";
 
-import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
-import { useId } from "react";
+import { ArrowDown, ArrowUp, FolderKanban, Plus, Trash2 } from "lucide-react";
 
-import { CATEGORY_LABELS, getCategoryPath } from "@/constants/catalog";
 import {
   HERO_BACKDROP_MODES,
   PRODUCT_CARD_COATS,
-  SHOP_CATEGORY_ICONS,
   type HeroBackdropMode,
-  type StorefrontShopCategory,
 } from "@/constants/storefront";
-import { Button } from "@/features/admin/ui/Button";
+import { Button, ButtonLink } from "@/features/admin/ui/Button";
 import { Field, Select } from "@/features/admin/ui/Field";
-import { Switch } from "@/features/admin/ui/Switch";
 import { cn } from "@/lib/cn";
 
 import { HeroVideoField } from "../fields/HeroVideoField";
 import { MediaField } from "../fields/MediaField";
 import { ColorField, ItemPanel, SettingsGroup, TextAreaField, TextField } from "../fields/TextFields";
-import { moveItem, replaceAt, type SectionEditorProps } from "../model/editorState";
-import { isVideoSrc, syncMegaCardsWithCategory } from "../model/finalize";
+import { moveItem, type SectionEditorProps } from "../model/editorState";
+import { isVideoSrc } from "../model/finalize";
 
 const BACKDROP_MODE_LABELS: Record<HeroBackdropMode, string> = {
   color: "Solid colour",
   image: "Image",
   video: "Video",
 };
-
-const MAX_SHOP_CATEGORIES = 12;
-
-function categoryLinkOptions(collections: readonly { slug: string; label: string }[]) {
-  const fromDb = collections.map((item) => ({
-    label: item.label || CATEGORY_LABELS[item.slug] || item.slug,
-    href: getCategoryPath(item.slug),
-  }));
-  const hrefs = new Set(fromDb.map((item) => item.href));
-  return [
-    { label: "Shop all", href: "/collections/all" },
-    ...(!hrefs.has("/collections/new")
-      ? [{ label: CATEGORY_LABELS.new ?? "New Arrivals", href: "/collections/new" }]
-      : []),
-    ...fromDb,
-  ];
-}
-
-function createCategory(index: number): StorefrontShopCategory {
-  const tone = PRODUCT_CARD_COATS[index % PRODUCT_CARD_COATS.length] ?? "#d0d5d2";
-  return {
-    id: `category-${Date.now().toString(36)}`,
-    title: "New category",
-    description: "",
-    href: "/collections/all",
-    image: "",
-    alt: "New category",
-    icon: SHOP_CATEGORY_ICONS[index % SHOP_CATEGORY_ICONS.length] ?? "leather",
-    color: tone,
-    hidden: false,
-  };
-}
 
 const BACKDROP_PRESETS = [
   { label: "Silver", color: PRODUCT_CARD_COATS[0] ?? "#d0d5d2" },
@@ -253,146 +216,29 @@ export function HeroSettings({ document, setContent }: SectionEditorProps) {
   );
 }
 
-function IconSelect({ value, onChange }: { value: string; onChange: (value: string) => void }) {
-  const id = useId();
+/** Homepage shop tiles are owned by Admin Collections — keep this panel as a pointer. */
+export function CategorySettings(_props: SectionEditorProps) {
   return (
-    <Field label="Icon" htmlFor={id}>
-      <Select id={id} value={value} onChange={(event) => onChange(event.target.value)}>
-        {SHOP_CATEGORY_ICONS.map((icon) => (
-          <option key={icon} value={icon}>
-            {icon.charAt(0).toUpperCase() + icon.slice(1)}
-          </option>
-        ))}
-      </Select>
-    </Field>
-  );
-}
-
-export function CategorySettings({ document, setContent, collectionOptions }: SectionEditorProps) {
-  const categories = document.content.shopCategories;
-  const linkOptions = categoryLinkOptions(collectionOptions);
-  const knownHrefs = new Set(linkOptions.map((option) => option.href));
-
-  return (
-    <SettingsGroup description="Add, remove, reorder, or hide the shop-by-category tiles under the hero.">
-      <div className="flex flex-col gap-2.5">
-        {categories.map((category, index) => (
-          <ItemPanel
-            key={category.id}
-            title={category.title || category.id}
-            defaultOpen={index === 0}
-            meta={category.hidden ? <span className="text-[12px] text-(--a-fg-3)">Hidden</span> : null}
-            actions={
-              <>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  disabled={index === 0}
-                  onClick={() => setContent("shopCategories", (current) => moveItem(current, index, index - 1))}
-                >
-                  <ArrowUp aria-hidden="true" />
-                  Move up
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  disabled={index === categories.length - 1}
-                  onClick={() => setContent("shopCategories", (current) => moveItem(current, index, index + 1))}
-                >
-                  <ArrowDown aria-hidden="true" />
-                  Move down
-                </Button>
-                <Button
-                  variant="dangerGhost"
-                  size="sm"
-                  disabled={categories.length <= 1}
-                  onClick={() => setContent("shopCategories", (current) => current.filter((_, i) => i !== index))}
-                >
-                  <Trash2 aria-hidden="true" />
-                  Delete
-                </Button>
-              </>
-            }
-          >
-            <Switch
-              id={`category-visible-${category.id}`}
-              checked={!category.hidden}
-              onCheckedChange={(visible) =>
-                setContent("shopCategories", (current) => replaceAt(current, index, { hidden: !visible }))
-              }
-              label="Show on homepage"
-            />
-            <TextField
-              label="Title"
-              value={category.title}
-              maxLength={60}
-              onChange={(title) => setContent("shopCategories", (current) => replaceAt(current, index, { title }))}
-            />
-            <TextAreaField
-              label="Description"
-              value={category.description}
-              rows={2}
-              maxLength={240}
-              onChange={(description) =>
-                setContent("shopCategories", (current) => replaceAt(current, index, { description }))
-              }
-            />
-            <Field label="Links to" htmlFor={`category-href-${category.id}`}>
-              <Select
-                id={`category-href-${category.id}`}
-                value={category.href}
-                onChange={(event) =>
-                  setContent("shopCategories", (current) => replaceAt(current, index, { href: event.target.value }))
-                }
-              >
-                {!knownHrefs.has(category.href) ? (
-                  <option value={category.href}>{category.href}</option>
-                ) : null}
-                {linkOptions.map((option) => (
-                  <option key={option.href} value={option.href}>
-                    {option.label}
-                  </option>
-                ))}
-              </Select>
-            </Field>
-            <MediaField
-              label="Tile image"
-              hint="Cleared tiles fall back to the stock photo. Mega-menu cards that used the old photo update too."
-              value={category.image}
-              fit="contain"
-              defaultCutout
-              onChange={(image) => {
-                setContent("megaMenus", syncMegaCardsWithCategory(document.content, category.href, category.image, image));
-                setContent("shopCategories", (current) => replaceAt(current, index, { image }));
-              }}
-            />
-            <ColorField
-              label="Backdrop"
-              value={category.color}
-              presets={BACKDROP_PRESETS}
-              onChange={(color) => setContent("shopCategories", (current) => replaceAt(current, index, { color }))}
-            />
-            <IconSelect
-              value={category.icon}
-              onChange={(icon) => setContent("shopCategories", (current) => replaceAt(current, index, { icon }))}
-            />
-          </ItemPanel>
-        ))}
-      </div>
-      {categories.length < MAX_SHOP_CATEGORIES ? (
-        <div>
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() =>
-              setContent("shopCategories", (current) => [...current, createCategory(current.length)])
-            }
-          >
-            <Plus aria-hidden="true" />
-            Add category
-          </Button>
+    <SettingsGroup description="Shop-by-Category tiles now come from Collections, the same list that powers product Organization and collection pages.">
+      <div className="flex flex-col gap-3 rounded-[10px] border border-(--a-border) bg-(--a-muted-bg) px-4 py-4">
+        <div className="flex items-start gap-3">
+          <span className="mt-0.5 inline-flex size-8 items-center justify-center rounded-[8px] bg-(--a-surface) text-(--a-fg-2)">
+            <FolderKanban aria-hidden="true" className="size-4" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-[13.5px] font-medium text-(--a-fg)">Manage tiles in Collections</p>
+            <p className="mt-1 text-[12.5px] leading-snug text-(--a-fg-3)">
+              Edit labels, tile images, card colours, sort order, and the “Show on homepage” toggle under Admin →
+              Collections. Mega-menu marketing cards still live under Navigation.
+            </p>
+          </div>
         </div>
-      ) : null}
+        <div>
+          <ButtonLink href="/admin/categories" variant="secondary" size="sm">
+            Open Collections
+          </ButtonLink>
+        </div>
+      </div>
     </SettingsGroup>
   );
 }

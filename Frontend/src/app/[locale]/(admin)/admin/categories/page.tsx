@@ -18,7 +18,7 @@ export default async function AdminCategoriesPage() {
     <AdminPage>
       <PageHeader
         title="Collections"
-        description="Create and manage product collections. They appear on every product’s Organization checklist and power collection pages."
+        description="Collections drive product Organization, homepage Shop-by-Category tiles, and /collections/[slug] pages."
         actions={<CreateCategoryDialog />}
       />
       <Card>

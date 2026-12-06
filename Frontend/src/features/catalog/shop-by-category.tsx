@@ -76,7 +76,11 @@ export function ShopByCategory({ categories }: { categories: StorefrontShopCateg
               <div key={category.id} className="vd-card-entrance">
                 <article className="shop-range-card">
                   <Link href={category.href} className="shop-range-card-hit" aria-label={category.title} />
-                  <div className="shop-range-card-media" aria-hidden="true">
+                  <div
+                    className="shop-range-card-media"
+                    aria-hidden="true"
+                    style={category.color ? { backgroundColor: category.color } : undefined}
+                  >
                     <span className="shop-range-card-glow" />
                     <span className="card-brand-chip">
                       <Logo size="product" linked={false} />

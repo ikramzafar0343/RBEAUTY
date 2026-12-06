@@ -3,13 +3,15 @@ import nextDynamic from "next/dynamic";
 
 import { HomeMotion } from "@/components/motion/home-motion";
 import { brandDescription } from "@/constants/brand";
+import { getCategoryPath } from "@/constants/catalog";
 import { HOME_TESTIMONIALS } from "@/constants/site";
-import { visibleShopCategories } from "@/constants/storefront-view";
+import { PRODUCT_CARD_COATS } from "@/constants/storefront";
 import { BestSellers } from "@/features/catalog/best-sellers";
 import { HeroHome } from "@/features/catalog/hero-home";
 import { LookFinder } from "@/features/catalog/look-finder";
 import { resolveBestSellers } from "@/features/catalog/resolve-best-sellers";
 import { ShopByCategory } from "@/features/catalog/shop-by-category";
+import { categoryService } from "@/lib/api/categories";
 import { productService } from "@/lib/api/products";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { getStorefront } from "@/lib/storefront";
@@ -43,7 +45,11 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default async function HomePage() {
-  const [storefront, wishlist] = await Promise.all([getStorefront(), readWishlist()]);
+  const [storefront, wishlist, homepageCategories] = await Promise.all([
+    getStorefront(),
+    readWishlist(),
+    categoryService.listHomepage(),
+  ]);
   // Homepage rail follows the product Best seller toggle (newest first, max 3).
   const flagged = await productService.list({
     bestSeller: true,
@@ -52,13 +58,24 @@ export default async function HomePage() {
     order: "desc",
   });
   const bestSellers = resolveBestSellers(flagged.products, wishlist.ids, storefront.content.bestSellerColors);
+  const shopCategories = homepageCategories.map((category, index) => ({
+    id: category.slug,
+    title: category.label,
+    description: category.description,
+    href: getCategoryPath(category.slug),
+    image: category.imageUrl,
+    alt: category.label,
+    icon: "stitch",
+    color: category.cardColor || PRODUCT_CARD_COATS[index % PRODUCT_CARD_COATS.length] || "#E8E8E8",
+    hidden: false,
+  }));
 
   return (
     <div className="home-flow">
       <HomeMotion />
       <HeroHome content={storefront.content} />
       <LookFinder />
-      <ShopByCategory categories={visibleShopCategories(storefront.content)} />
+      <ShopByCategory categories={shopCategories} />
       <BestSellers items={bestSellers} currency={storefront.commerce.currency} />
       <Features content={storefront.content} />
       <ProductHighlights content={storefront.content} />

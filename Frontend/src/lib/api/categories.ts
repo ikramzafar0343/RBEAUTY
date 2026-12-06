@@ -13,12 +13,27 @@ const categorySchema = z.object({
   label: z.string(),
   sortOrder: z.number(),
   isActive: z.boolean(),
+  description: z.string().default(""),
+  imageUrl: z.string().default(""),
+  cardColor: z.string().default(""),
+  showOnHomepage: z.boolean().default(true),
   productCount: z.number(),
   createdAt: z.string(),
   updatedAt: z.string(),
 });
 
 export type CategoryRow = z.infer<typeof categorySchema>;
+
+export type CategoryWriteInput = {
+  label?: string;
+  slug?: string;
+  sortOrder?: number;
+  isActive?: boolean;
+  description?: string;
+  imageUrl?: string;
+  cardColor?: string;
+  showOnHomepage?: boolean;
+};
 
 const categoryListSchema = z.array(categorySchema);
 const deletedSchema = z.object({ id: z.string(), deleted: z.boolean() });
@@ -33,14 +48,13 @@ const readPublicCategories = unstable_cache(
 
 export const categoryService = {
   listActive: async (): Promise<CategoryRow[]> => readPublicCategories(),
+  listHomepage: async (): Promise<CategoryRow[]> =>
+    (await readPublicCategories()).filter((row) => row.showOnHomepage && row.isActive),
   listAdmin: async (): Promise<CategoryRow[]> =>
     apiRequest("GET", "/admin/categories", { schema: categoryListSchema }),
-  create: async (input: { label: string; slug?: string }) =>
+  create: async (input: CategoryWriteInput & { label: string }) =>
     apiRequest("POST", "/admin/categories", { schema: categorySchema, body: input }),
-  update: async (
-    id: string,
-    input: { label?: string; slug?: string; sortOrder?: number; isActive?: boolean },
-  ) =>
+  update: async (id: string, input: CategoryWriteInput) =>
     apiRequest("PATCH", `/admin/categories/${pathSegment(id, z.uuid())}`, {
       schema: categorySchema,
       body: input,

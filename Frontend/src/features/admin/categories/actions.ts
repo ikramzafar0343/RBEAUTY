@@ -5,7 +5,7 @@ import { z } from "zod";
 
 import type { ActionResult } from "@/features/admin/model/actionResult";
 import { runAdminAction } from "@/features/admin/server/runAdminAction";
-import { categoryService } from "@/lib/api/categories";
+import { categoryService, type CategoryWriteInput } from "@/lib/api/categories";
 import { parseSchema } from "@/lib/parse-schema";
 import { revalidateStorefront } from "@/lib/revalidate-storefront";
 
@@ -18,9 +18,21 @@ const slugSchema = z
   .min(2)
   .max(60);
 
+const merchFields = {
+  description: z.string().trim().max(240).optional(),
+  imageUrl: z.string().trim().max(2_000).optional(),
+  cardColor: z
+    .string()
+    .trim()
+    .regex(/^$|^#[0-9A-Fa-f]{6}$/)
+    .optional(),
+  showOnHomepage: z.boolean().optional(),
+};
+
 const createSchema = z.object({
   label: z.string().trim().min(1).max(80),
   slug: slugSchema.optional(),
+  ...merchFields,
 });
 
 const updateSchema = z.object({
@@ -28,15 +40,30 @@ const updateSchema = z.object({
   slug: slugSchema.optional(),
   sortOrder: z.number().int().min(0).max(10_000).optional(),
   isActive: z.boolean().optional(),
+  ...merchFields,
 });
 
-export async function createCategoryAction(input: {
-  label: string;
-  slug?: string;
-}): Promise<ActionResult<{ id: string }>> {
+export async function createCategoryAction(
+  input: CategoryWriteInput & { label: string },
+): Promise<ActionResult<{ id: string }>> {
   return runAdminAction(["MANAGE_PRODUCTS"], "admin.category.create", async () => {
     const body = parseSchema(createSchema, input);
-    const payload = body.slug ? { label: body.label, slug: body.slug } : { label: body.label };
+    const payload: CategoryWriteInput & { label: string } = { label: body.label };
+    if (body.slug) {
+      payload.slug = body.slug;
+    }
+    if (body.description !== undefined) {
+      payload.description = body.description;
+    }
+    if (body.imageUrl !== undefined) {
+      payload.imageUrl = body.imageUrl;
+    }
+    if (body.cardColor !== undefined) {
+      payload.cardColor = body.cardColor;
+    }
+    if (body.showOnHomepage !== undefined) {
+      payload.showOnHomepage = body.showOnHomepage;
+    }
     const row = await categoryService.create(payload);
     revalidateStorefront();
     refresh();
@@ -46,12 +73,12 @@ export async function createCategoryAction(input: {
 
 export async function updateCategoryAction(
   id: string,
-  input: { label?: string; slug?: string; sortOrder?: number; isActive?: boolean },
+  input: CategoryWriteInput,
 ): Promise<ActionResult<{ id: string }>> {
   return runAdminAction(["MANAGE_PRODUCTS"], "admin.category.update", async () => {
     const categoryId = parseSchema(idSchema, id);
     const body = parseSchema(updateSchema, input);
-    const payload: { label?: string; slug?: string; sortOrder?: number; isActive?: boolean } = {};
+    const payload: CategoryWriteInput = {};
     if (body.label !== undefined) {
       payload.label = body.label;
     }
@@ -63,6 +90,18 @@ export async function updateCategoryAction(
     }
     if (body.isActive !== undefined) {
       payload.isActive = body.isActive;
+    }
+    if (body.description !== undefined) {
+      payload.description = body.description;
+    }
+    if (body.imageUrl !== undefined) {
+      payload.imageUrl = body.imageUrl;
+    }
+    if (body.cardColor !== undefined) {
+      payload.cardColor = body.cardColor;
+    }
+    if (body.showOnHomepage !== undefined) {
+      payload.showOnHomepage = body.showOnHomepage;
     }
     const row = await categoryService.update(categoryId, payload);
     revalidateStorefront();

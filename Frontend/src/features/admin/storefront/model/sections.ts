@@ -60,7 +60,7 @@ export const EDITOR_SECTIONS: readonly EditorSection[] = [
   {
     id: "categories",
     label: "Category cards",
-    description: "The shop-by-category tiles under the hero.",
+    description: "Homepage tiles are managed in Admin Collections.",
     icon: "grid",
     group: "homepage",
     selector: ".shop-range",

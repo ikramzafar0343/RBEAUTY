@@ -8,12 +8,37 @@ export type CategoryRow = {
   label: string;
   sort_order: number;
   is_active: boolean;
+  description: string;
+  image_url: string;
+  card_color: string;
+  show_on_homepage: boolean;
   created_at: Date;
   updated_at: Date;
   product_count?: number;
 };
 
-const COLUMNS = `id, slug, label, sort_order, is_active, created_at, updated_at`;
+const COLUMNS = `id, slug, label, sort_order, is_active, description, image_url, card_color, show_on_homepage, created_at, updated_at`;
+
+export type CategoryWrite = {
+  slug: string;
+  label: string;
+  sortOrder: number;
+  description?: string | undefined;
+  imageUrl?: string | undefined;
+  cardColor?: string | undefined;
+  showOnHomepage?: boolean | undefined;
+};
+
+export type CategoryPatch = {
+  label?: string | undefined;
+  slug?: string | undefined;
+  sortOrder?: number | undefined;
+  isActive?: boolean | undefined;
+  description?: string | undefined;
+  imageUrl?: string | undefined;
+  cardColor?: string | undefined;
+  showOnHomepage?: boolean | undefined;
+};
 
 export class CategoryRepository {
   async listActive(client?: PoolClient): Promise<CategoryRow[]> {
@@ -27,7 +52,8 @@ export class CategoryRepository {
 
   async listAdmin(client?: PoolClient): Promise<CategoryRow[]> {
     const result = await query<CategoryRow>(
-      `SELECT c.id, c.slug, c.label, c.sort_order, c.is_active, c.created_at, c.updated_at,
+      `SELECT c.id, c.slug, c.label, c.sort_order, c.is_active, c.description, c.image_url, c.card_color,
+              c.show_on_homepage, c.created_at, c.updated_at,
               (
                 SELECT count(*)::int FROM product p
                 WHERE p.category = c.slug OR p.categories @> ARRAY[c.slug]::text[]
@@ -71,15 +97,21 @@ export class CategoryRepository {
     return result.rows[0]?.next ?? 10;
   }
 
-  async insert(
-    input: { slug: string; label: string; sortOrder: number },
-    client: PoolClient,
-  ): Promise<CategoryRow> {
+  async insert(input: CategoryWrite, client: PoolClient): Promise<CategoryRow> {
     const result = await query<CategoryRow>(
-      `INSERT INTO product_category (slug, label, sort_order, is_active)
-       VALUES ($1, $2, $3, true)
+      `INSERT INTO product_category (
+         slug, label, sort_order, is_active, description, image_url, card_color, show_on_homepage
+       ) VALUES ($1, $2, $3, true, $4, $5, $6, $7)
        RETURNING ${COLUMNS}`,
-      [input.slug, input.label, input.sortOrder],
+      [
+        input.slug,
+        input.label,
+        input.sortOrder,
+        input.description ?? "",
+        input.imageUrl ?? "",
+        input.cardColor ?? "",
+        input.showOnHomepage ?? true,
+      ],
       client,
     );
     const row = result.rows[0];
@@ -89,21 +121,31 @@ export class CategoryRepository {
     return row;
   }
 
-  async update(
-    id: string,
-    input: { label?: string | undefined; slug?: string | undefined; sortOrder?: number | undefined; isActive?: boolean | undefined },
-    client: PoolClient,
-  ): Promise<CategoryRow | null> {
+  async update(id: string, input: CategoryPatch, client: PoolClient): Promise<CategoryRow | null> {
     const result = await query<CategoryRow>(
       `UPDATE product_category SET
          label = coalesce($2, label),
          slug = coalesce($3, slug),
          sort_order = coalesce($4, sort_order),
          is_active = coalesce($5, is_active),
+         description = coalesce($6, description),
+         image_url = coalesce($7, image_url),
+         card_color = coalesce($8, card_color),
+         show_on_homepage = coalesce($9, show_on_homepage),
          updated_at = now()
        WHERE id = $1
        RETURNING ${COLUMNS}`,
-      [id, input.label ?? null, input.slug ?? null, input.sortOrder ?? null, input.isActive ?? null],
+      [
+        id,
+        input.label ?? null,
+        input.slug ?? null,
+        input.sortOrder ?? null,
+        input.isActive ?? null,
+        input.description ?? null,
+        input.imageUrl ?? null,
+        input.cardColor ?? null,
+        input.showOnHomepage ?? null,
+      ],
       client,
     );
     return result.rows[0] ?? null;

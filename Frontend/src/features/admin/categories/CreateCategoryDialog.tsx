@@ -4,17 +4,40 @@ import { Plus } from "lucide-react";
 import { type FormEvent, useState, useTransition } from "react";
 import { toast } from "sonner";
 
+import { PRODUCT_CARD_COATS } from "@/constants/storefront";
+import { MediaField } from "@/features/admin/storefront/fields/MediaField";
+import { ColorField } from "@/features/admin/storefront/fields/TextFields";
 import { Button } from "@/features/admin/ui/Button";
 import { Dialog } from "@/features/admin/ui/Dialog";
-import { Field, Input } from "@/features/admin/ui/Field";
+import { Field, Input, Textarea } from "@/features/admin/ui/Field";
+import { Switch } from "@/features/admin/ui/Switch";
 
 import { createCategoryAction } from "./actions";
+
+const COLOR_PRESETS = [
+  { label: "Silver", color: PRODUCT_CARD_COATS[0] ?? "#E8E8E8" },
+  { label: "Taupe", color: PRODUCT_CARD_COATS[1] ?? "#D4D4D4" },
+  { label: "Cool grey", color: PRODUCT_CARD_COATS[2] ?? "#F5F5F5" },
+];
 
 export function CreateCategoryDialog() {
   const [open, setOpen] = useState(false);
   const [label, setLabel] = useState("");
   const [slug, setSlug] = useState("");
+  const [description, setDescription] = useState("");
+  const [imageUrl, setImageUrl] = useState("");
+  const [cardColor, setCardColor] = useState(PRODUCT_CARD_COATS[0] ?? "#E8E8E8");
+  const [showOnHomepage, setShowOnHomepage] = useState(true);
   const [pending, startTransition] = useTransition();
+
+  const reset = () => {
+    setLabel("");
+    setSlug("");
+    setDescription("");
+    setImageUrl("");
+    setCardColor(PRODUCT_CARD_COATS[0] ?? "#E8E8E8");
+    setShowOnHomepage(true);
+  };
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -22,14 +45,17 @@ export function CreateCategoryDialog() {
       const result = await createCategoryAction({
         label,
         ...(slug.trim() ? { slug: slug.trim().toLowerCase() } : {}),
+        description: description.trim(),
+        imageUrl: imageUrl.trim(),
+        cardColor: cardColor.trim(),
+        showOnHomepage,
       });
       if (!result.ok) {
         toast.error(result.error);
         return;
       }
       toast.success("Collection created");
-      setLabel("");
-      setSlug("");
+      reset();
       setOpen(false);
     });
   };
@@ -48,9 +74,9 @@ export function CreateCategoryDialog() {
           }
         }}
         title="Add collection"
-        description="New collections show up on product Organization checkboxes and can power /collections/[slug]."
+        description="Collections drive product Organization, homepage tiles, and /collections/[slug] pages."
       >
-        <form onSubmit={submit} className="flex flex-col gap-4">
+        <form onSubmit={submit} className="flex max-h-[min(70vh,36rem)] flex-col gap-4 overflow-y-auto pr-1">
           <Field label="Label" htmlFor="category-label">
             <Input
               id="category-label"
@@ -69,6 +95,32 @@ export function CreateCategoryDialog() {
               placeholder="hot-tools"
             />
           </Field>
+          <Field label="Description" htmlFor="category-description" optional>
+            <Textarea
+              id="category-description"
+              value={description}
+              onChange={(event) => setDescription(event.target.value)}
+              rows={2}
+              maxLength={240}
+              placeholder="Short line under the tile title."
+            />
+          </Field>
+          <MediaField
+            label="Tile image"
+            hint="Shown on the homepage Shop-by-Category grid."
+            value={imageUrl}
+            fit="contain"
+            defaultCutout
+            onChange={(src) => setImageUrl(src)}
+          />
+          <ColorField label="Card colour" value={cardColor} presets={COLOR_PRESETS} onChange={setCardColor} />
+          <Switch
+            id="category-show-home"
+            checked={showOnHomepage}
+            onCheckedChange={setShowOnHomepage}
+            label="Show on homepage"
+            description="Inactive collections never appear on the homepage."
+          />
           <div className="flex justify-end gap-2">
             <Button type="button" variant="secondary" disabled={pending} onClick={() => setOpen(false)}>
               Cancel
