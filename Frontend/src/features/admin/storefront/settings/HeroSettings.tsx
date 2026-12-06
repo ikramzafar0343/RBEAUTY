@@ -407,7 +407,7 @@ export function BestSellerSettings({ document, setContent, productOptions }: Sec
   const slots = Math.max(skus.length, 1);
 
   return (
-    <SettingsGroup description="Add, remove, reorder, or replace the products shown in Customer favorites.">
+    <SettingsGroup description="Homepage Customer favorites now uses products marked Best seller (up to 3 newest). Optional SKUs here still tint card colours by slot; they are not required for a product to appear on home.">
       <div className="flex flex-col gap-2.5">
         {Array.from({ length: slots }, (_, index) => {
           const sku = skus[index] ?? "";

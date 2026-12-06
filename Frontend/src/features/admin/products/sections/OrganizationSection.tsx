@@ -104,7 +104,7 @@ export function OrganizationSection({ draft, errors, update }: ProductSectionPro
           checked={draft.bestSeller}
           onCheckedChange={(checked) => update("bestSeller", checked)}
           label="Feature as a best seller"
-          description="Shows a Best seller badge and lists it on the Best sellers page. The homepage row is chosen in Online Store."
+          description="Shows a Best seller badge, lists it on the Best sellers page, and fills the homepage Customer favorites row (up to 3 newest)."
         />
       </CardBody>
     </Card>

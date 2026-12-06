@@ -68,7 +68,7 @@ export const EDITOR_SECTIONS: readonly EditorSection[] = [
   {
     id: "bestSellers",
     label: "Best sellers",
-    description: "The three products featured on the homepage.",
+    description: "Optional card colours for Customer favorites. Products appear from the Best seller toggle (up to 3 newest).",
     icon: "star",
     group: "homepage",
     selector: ".best-sellers",

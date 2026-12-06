@@ -8,7 +8,7 @@ import { visibleShopCategories } from "@/constants/storefront-view";
 import { BestSellers } from "@/features/catalog/best-sellers";
 import { HeroHome } from "@/features/catalog/hero-home";
 import { LookFinder } from "@/features/catalog/look-finder";
-import { mergeUniqueProducts, resolveBestSellers } from "@/features/catalog/resolve-best-sellers";
+import { resolveBestSellers } from "@/features/catalog/resolve-best-sellers";
 import { ShopByCategory } from "@/features/catalog/shop-by-category";
 import { productService } from "@/lib/api/products";
 import { pageMetadata } from "@/lib/seo/metadata";
@@ -44,12 +44,14 @@ export const metadata: Metadata = pageMetadata({
 
 export default async function HomePage() {
   const [storefront, wishlist] = await Promise.all([getStorefront(), readWishlist()]);
-  let products = await productService.getBySkus(storefront.content.bestSellerSkus);
-  if (products.length < storefront.content.bestSellerSkus.length) {
-    const flagged = await productService.list({ bestSeller: true, limit: 12 });
-    products = mergeUniqueProducts(products, flagged.products);
-  }
-  const bestSellers = resolveBestSellers(products, wishlist.ids, storefront.content.bestSellerColors);
+  // Homepage rail follows the product Best seller toggle (newest first, max 3).
+  const flagged = await productService.list({
+    bestSeller: true,
+    limit: 3,
+    sort: "createdAt",
+    order: "desc",
+  });
+  const bestSellers = resolveBestSellers(flagged.products, wishlist.ids, storefront.content.bestSellerColors);
 
   return (
     <div className="home-flow">
