@@ -26,7 +26,7 @@ export function CreateCategoryDialog() {
   const [slug, setSlug] = useState("");
   const [description, setDescription] = useState("");
   const [imageUrl, setImageUrl] = useState("");
-  const [cardColor, setCardColor] = useState(PRODUCT_CARD_COATS[0] ?? "#E8E8E8");
+  const [cardColor, setCardColor] = useState<string>(PRODUCT_CARD_COATS[0] ?? "#E8E8E8");
   const [showOnHomepage, setShowOnHomepage] = useState(true);
   const [pending, startTransition] = useTransition();
 

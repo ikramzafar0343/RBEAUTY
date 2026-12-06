@@ -27,7 +27,7 @@ export function EditCategoryButton({ category }: { category: CategoryRow }) {
   const [slug, setSlug] = useState(category.slug);
   const [description, setDescription] = useState(category.description);
   const [imageUrl, setImageUrl] = useState(category.imageUrl);
-  const [cardColor, setCardColor] = useState(category.cardColor || (PRODUCT_CARD_COATS[0] ?? "#E8E8E8"));
+  const [cardColor, setCardColor] = useState<string>(category.cardColor || (PRODUCT_CARD_COATS[0] ?? "#E8E8E8"));
   const [showOnHomepage, setShowOnHomepage] = useState(category.showOnHomepage);
   const [isActive, setIsActive] = useState(category.isActive);
   const [pending, startTransition] = useTransition();
