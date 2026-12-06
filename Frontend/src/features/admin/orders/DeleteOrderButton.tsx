@@ -10,7 +10,15 @@ import { ConfirmDialog } from "@/features/admin/ui/Dialog";
 
 import { deleteOrderAction } from "./actions";
 
-export function DeleteOrderButton({ orderId, orderNumber }: { orderId: string; orderNumber: string }) {
+export function DeleteOrderButton({
+  orderId,
+  orderNumber,
+  compact = false,
+}: {
+  orderId: string;
+  orderNumber: string;
+  compact?: boolean;
+}) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [pending, startTransition] = useTransition();
@@ -25,14 +33,20 @@ export function DeleteOrderButton({ orderId, orderNumber }: { orderId: string; o
       toast.success(`Order #${orderNumber} deleted`);
       setOpen(false);
       router.replace("/admin/orders");
+      router.refresh();
     });
   };
 
   return (
     <>
-      <Button variant="dangerGhost" size="sm" onClick={() => setOpen(true)}>
+      <Button
+        variant="dangerGhost"
+        size={compact ? "icon" : "sm"}
+        onClick={() => setOpen(true)}
+        aria-label={compact ? `Delete order #${orderNumber}` : undefined}
+      >
         <Trash2 aria-hidden="true" />
-        Delete order
+        {compact ? null : "Delete order"}
       </Button>
       <ConfirmDialog
         open={open}

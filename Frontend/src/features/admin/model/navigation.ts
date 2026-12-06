@@ -1,6 +1,6 @@
 import { hasAnyPermission, type Permission, type Role } from "@/constants/roles";
 
-export type AdminNavIcon = "home" | "orders" | "products" | "promos" | "messages" | "storefront";
+export type AdminNavIcon = "home" | "orders" | "products" | "categories" | "promos" | "messages" | "storefront";
 
 export type AdminNavItem = {
   readonly id: string;
@@ -46,6 +46,13 @@ export const ADMIN_NAV_GROUPS: readonly AdminNavGroup[] = [
         icon: "products",
         permissions: ["MANAGE_PRODUCTS", "MANAGE_INVENTORY"],
         matches: ["/admin/products"],
+      },
+      {
+        id: "categories",
+        label: "Collections",
+        href: "/admin/categories",
+        icon: "categories",
+        permissions: ["MANAGE_PRODUCTS"],
       },
       { id: "promos", label: "Discounts", href: "/admin/promos", icon: "promos", permissions: ["MANAGE_PRODUCTS"] },
     ],

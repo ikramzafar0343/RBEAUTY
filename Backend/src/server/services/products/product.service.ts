@@ -7,6 +7,7 @@ import { adminAuditRepository, type AuditActor } from "@/server/database/reposit
 import { serializeProduct } from "@/server/database/repositories/product/product.mapper";
 import { productQueries, type ProductSort } from "@/server/database/repositories/product/product.queries";
 import { productRepository } from "@/server/database/repositories/product/product.repository";
+import { categoryService } from "@/server/services/categories/category.service";
 import { generateSku, productAuditSummary, toProductWrite } from "@/server/services/products/product-write";
 import type { ProductRecord, SerializedProduct } from "@/types/product";
 
@@ -95,6 +96,8 @@ export class ProductService {
 
   /** Product row, images and colors commit in one transaction together with the audit entry. */
   async create(actor: AuditActor, payload: CreateProductInput): Promise<SerializedProduct> {
+    const categorySlugs = payload.categories?.length ? payload.categories : [payload.category];
+    await categoryService.assertActiveSlugs(categorySlugs);
     return withTransaction(async (client) => {
       let sku = payload.sku ? normalizeSku(payload.sku) : generateSku(payload.title);
       if (await productQueries.skuExists(sku, null, client)) {
@@ -116,6 +119,16 @@ export class ProductService {
   /** Contract #4: the client's `version` must match, otherwise 409 VERSION_CONFLICT. */
   async update(actor: AuditActor, id: string, payload: UpdateProductInput): Promise<SerializedProduct> {
     const { version, ...fields } = payload;
+    if (fields.categories?.length || fields.category) {
+      const categorySlugs = fields.categories?.length
+        ? fields.categories
+        : fields.category
+          ? [fields.category]
+          : [];
+      if (categorySlugs.length > 0) {
+        await categoryService.assertActiveSlugs(categorySlugs);
+      }
+    }
     return withTransaction(async (client) => {
       const existing = await productQueries.findById(id, client, { forUpdate: true });
       if (!existing) {

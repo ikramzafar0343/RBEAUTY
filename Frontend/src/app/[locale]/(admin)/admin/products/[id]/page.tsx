@@ -6,6 +6,7 @@ import { hasPermission } from "@/constants/roles";
 import { ProductEditor } from "@/features/admin/products/ProductEditor";
 import { requireAdminPage } from "@/features/admin/server/adminSession";
 import { AdminPage } from "@/features/admin/ui/Page";
+import { categoryService } from "@/lib/api/categories";
 import { orderService } from "@/lib/api/orders";
 import { productIdSchema } from "@/lib/api/path";
 import { productService } from "@/lib/api/products";
@@ -40,7 +41,11 @@ export async function generateMetadata({ params }: { params: ProductParams }): P
 export default async function AdminEditProductPage({ params }: { params: ProductParams }) {
   const user = await requireAdminPage(EDIT_PERMISSIONS);
   const { id } = await params;
-  const [product, commerce] = await Promise.all([loadProduct(id), orderService.getCommerceSettings()]);
+  const [product, commerce, categories] = await Promise.all([
+    loadProduct(id),
+    orderService.getCommerceSettings(),
+    categoryService.listActive(),
+  ]);
   return (
     <AdminPage>
       {/* Keyed by version: after a save or a conflict reload the form restarts from the server copy. */}
@@ -48,6 +53,7 @@ export default async function AdminEditProductPage({ params }: { params: Product
         key={`${product.id}:${product.version}`}
         product={product}
         currency={commerce.currency}
+        categoryOptions={categories.map((item) => ({ slug: item.slug, label: item.label }))}
         canDelete={hasPermission(user.role, "MANAGE_PRODUCTS")}
       />
     </AdminPage>

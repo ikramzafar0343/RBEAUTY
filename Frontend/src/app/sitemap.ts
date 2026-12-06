@@ -2,8 +2,10 @@ import type { MetadataRoute } from "next";
 import { connection } from "next/server";
 
 import { COLLECTION_HEROES } from "@/constants/site";
+import { categoryService } from "@/lib/api/categories";
 import { productService } from "@/lib/api/products";
 import { absoluteUrl } from "@/lib/site-url";
+import { toFrontendCategory } from "@/constants/catalog";
 
 const CONTENT_PATHS = [
   "/best-sellers",
@@ -49,7 +51,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Built per request from the (tag-cached) catalog: the API is not reachable during `next build`.
   await connection();
   const home: MetadataRoute.Sitemap = [{ url: absoluteUrl("/"), changeFrequency: "daily", priority: 1 }];
-  const collections = Object.keys(COLLECTION_HEROES).map((slug) => ({
+  const live = await categoryService.listActive();
+  const collectionSlugs = new Set<string>([
+    ...Object.keys(COLLECTION_HEROES),
+    ...live.map((item) => toFrontendCategory(item.slug)),
+  ]);
+  const collections = [...collectionSlugs].map((slug) => ({
     url: absoluteUrl(`/collections/${slug}`),
     changeFrequency: "daily" as const,
     priority: 0.9,

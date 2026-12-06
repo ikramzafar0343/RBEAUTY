@@ -59,10 +59,12 @@ export function ProductEditor({
   product,
   currency,
   canDelete,
+  categoryOptions = [],
 }: {
   product: SerializedProduct | null;
   currency: string;
   canDelete: boolean;
+  categoryOptions?: readonly { slug: string; label: string }[] | undefined;
 }) {
   const router = useRouter();
   const initial = useMemo(() => draftFromProduct(product), [product]);
@@ -126,7 +128,7 @@ export function ProductEditor({
     setErrors({});
   };
 
-  const sectionProps = { draft, errors, update };
+  const sectionProps = { draft, errors, update, categoryOptions };
   const storeHref = product && product.status === "published" ? `/product/${product.id}` : null;
 
   return (

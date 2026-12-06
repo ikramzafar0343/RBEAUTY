@@ -149,7 +149,12 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
           </div>
         ) : (
           <>
-            <ProductsTable products={data.products} currency={commerce.currency} canEditStock={canEditStock} />
+            <ProductsTable
+              products={data.products}
+              currency={commerce.currency}
+              canEditStock={canEditStock}
+              canDelete={canCreate}
+            />
             {data.pagination ? (
               <Pagination
                 page={data.pagination.page}

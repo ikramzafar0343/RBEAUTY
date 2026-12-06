@@ -24,9 +24,11 @@ const HOME_PATH = "/";
 export function OnlineStoreEditor({
   initial,
   productOptions,
+  collectionOptions,
 }: {
   initial: DraftSnapshot;
   productOptions: readonly ProductOption[];
+  collectionOptions: readonly { slug: string; label: string }[];
 }) {
   const draft = useStorefrontDraft(initial);
   const [selected, setSelected] = useState<EditorSectionId>("hero");
@@ -136,6 +138,7 @@ export function OnlineStoreEditor({
               setCommerce={draft.setCommerce}
               previewPath={setPreviewPath}
               productOptions={productOptions}
+              collectionOptions={collectionOptions}
             />
           </div>
         </aside>

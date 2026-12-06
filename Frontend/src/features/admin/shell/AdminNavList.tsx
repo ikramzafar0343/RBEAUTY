@@ -1,6 +1,6 @@
 "use client";
 
-import { House, Inbox, type LucideIcon, Package, ShoppingBag, Store, Tag } from "lucide-react";
+import { FolderKanban, House, Inbox, type LucideIcon, Package, ShoppingBag, Store, Tag } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -13,6 +13,7 @@ const ICONS: Record<AdminNavIcon, LucideIcon> = {
   orders: ShoppingBag,
   messages: Inbox,
   products: Package,
+  categories: FolderKanban,
   promos: Tag,
   storefront: Store,
 };

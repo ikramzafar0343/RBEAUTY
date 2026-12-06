@@ -3,11 +3,7 @@
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import { useId } from "react";
 
-import {
-  CATEGORY_LABELS,
-  PRODUCT_CATEGORIES,
-  getCategoryPath,
-} from "@/constants/catalog";
+import { CATEGORY_LABELS, getCategoryPath } from "@/constants/catalog";
 import {
   HERO_BACKDROP_MODES,
   PRODUCT_CARD_COATS,
@@ -34,14 +30,20 @@ const BACKDROP_MODE_LABELS: Record<HeroBackdropMode, string> = {
 
 const MAX_SHOP_CATEGORIES = 12;
 
-const CATEGORY_LINK_OPTIONS = [
-  { label: "Shop all", href: "/collections/all" },
-  { label: CATEGORY_LABELS.new ?? "New Arrivals", href: "/collections/new" },
-  ...PRODUCT_CATEGORIES.filter((category) => category !== "new-arrivals").map((category) => ({
-    label: CATEGORY_LABELS[category] ?? category,
-    href: getCategoryPath(category),
-  })),
-] as const;
+function categoryLinkOptions(collections: readonly { slug: string; label: string }[]) {
+  const fromDb = collections.map((item) => ({
+    label: item.label || CATEGORY_LABELS[item.slug] || item.slug,
+    href: getCategoryPath(item.slug),
+  }));
+  const hrefs = new Set(fromDb.map((item) => item.href));
+  return [
+    { label: "Shop all", href: "/collections/all" },
+    ...(!hrefs.has("/collections/new")
+      ? [{ label: CATEGORY_LABELS.new ?? "New Arrivals", href: "/collections/new" }]
+      : []),
+    ...fromDb,
+  ];
+}
 
 function createCategory(index: number): StorefrontShopCategory {
   const tone = PRODUCT_CARD_COATS[index % PRODUCT_CARD_COATS.length] ?? "#d0d5d2";
@@ -266,9 +268,10 @@ function IconSelect({ value, onChange }: { value: string; onChange: (value: stri
   );
 }
 
-export function CategorySettings({ document, setContent }: SectionEditorProps) {
+export function CategorySettings({ document, setContent, collectionOptions }: SectionEditorProps) {
   const categories = document.content.shopCategories;
-  const knownHrefs = new Set(CATEGORY_LINK_OPTIONS.map((option) => option.href));
+  const linkOptions = categoryLinkOptions(collectionOptions);
+  const knownHrefs = new Set(linkOptions.map((option) => option.href));
 
   return (
     <SettingsGroup description="Add, remove, reorder, or hide the shop-by-category tiles under the hero.">
@@ -345,7 +348,7 @@ export function CategorySettings({ document, setContent }: SectionEditorProps) {
                 {!knownHrefs.has(category.href) ? (
                   <option value={category.href}>{category.href}</option>
                 ) : null}
-                {CATEGORY_LINK_OPTIONS.map((option) => (
+                {linkOptions.map((option) => (
                   <option key={option.href} value={option.href}>
                     {option.label}
                   </option>

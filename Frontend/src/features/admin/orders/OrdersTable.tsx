@@ -1,8 +1,13 @@
+import { Pencil } from "lucide-react";
+
 import { formatMoney } from "@/constants/commerce";
 import { formatAdminDate } from "@/features/admin/model/dates";
 import { OrderStatusBadge } from "@/features/admin/ui/StatusBadge";
+import { ButtonLink } from "@/features/admin/ui/Button";
 import { RowLink, Table, Td, Th, Tr } from "@/features/admin/ui/Table";
 import type { OrderRecord } from "@/types/order";
+
+import { DeleteOrderButton } from "./DeleteOrderButton";
 
 export function orderHref(orderNumber: string): string {
   return `/admin/orders/${encodeURIComponent(orderNumber)}`;
@@ -12,7 +17,15 @@ function itemCount(order: OrderRecord): number {
   return order.items.reduce((sum, item) => sum + item.quantity, 0);
 }
 
-export function OrdersTable({ orders, currency }: { orders: readonly OrderRecord[]; currency: string }) {
+export function OrdersTable({
+  orders,
+  currency,
+  canDelete = false,
+}: {
+  orders: readonly OrderRecord[];
+  currency: string;
+  canDelete?: boolean;
+}) {
   return (
     <Table label="Orders">
       <thead>
@@ -24,15 +37,17 @@ export function OrdersTable({ orders, currency }: { orders: readonly OrderRecord
           <Th className="hidden xl:table-cell">Payment</Th>
           <Th className="hidden sm:table-cell">Status</Th>
           <Th className="text-right">Total</Th>
+          <Th className="text-right">Actions</Th>
         </tr>
       </thead>
       <tbody>
         {orders.map((order) => {
           const units = itemCount(order);
+          const href = orderHref(order.orderNumber);
           return (
             <Tr key={order.id}>
               <Td className="whitespace-nowrap">
-                <RowLink href={orderHref(order.orderNumber)}>#{order.orderNumber}</RowLink>
+                <RowLink href={href}>#{order.orderNumber}</RowLink>
                 <p className="max-w-[11rem] truncate text-[12px] text-(--a-fg-3) sm:hidden">{order.customer}</p>
                 <p className="text-[12px] text-(--a-fg-3) md:hidden">{formatAdminDate(order.createdAt)}</p>
               </Td>
@@ -56,6 +71,16 @@ export function OrdersTable({ orders, currency }: { orders: readonly OrderRecord
                 {formatMoney(order.total, order.currency || currency)}
                 <div className="mt-1 sm:hidden">
                   <OrderStatusBadge status={order.status} />
+                </div>
+              </Td>
+              <Td className="text-right">
+                <div className="inline-flex items-center justify-end gap-1">
+                  <ButtonLink href={href} variant="ghost" size="icon" aria-label={`Edit order #${order.orderNumber}`}>
+                    <Pencil aria-hidden="true" />
+                  </ButtonLink>
+                  {canDelete ? (
+                    <DeleteOrderButton orderId={order.id} orderNumber={order.orderNumber} compact />
+                  ) : null}
                 </div>
               </Td>
             </Tr>

@@ -95,7 +95,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
           </div>
         ) : (
           <>
-            <OrdersTable orders={list.orders} currency={commerce.currency} />
+            <OrdersTable orders={list.orders} currency={commerce.currency} canDelete />
             <Pagination
               page={list.pagination.page}
               totalPages={list.pagination.totalPages ?? list.pagination.page}

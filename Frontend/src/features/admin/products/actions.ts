@@ -3,7 +3,7 @@
 import { refresh } from "next/cache";
 import { z } from "zod";
 
-import { DISCOUNT_TYPES, PRODUCT_CATEGORIES, PRODUCT_STATUS } from "@/constants/catalog";
+import { DISCOUNT_TYPES, PRODUCT_STATUS } from "@/constants/catalog";
 import type { ActionResult } from "@/features/admin/model/actionResult";
 import { runAdminAction } from "@/features/admin/server/runAdminAction";
 import { productService } from "@/lib/api/products";
@@ -16,13 +16,20 @@ const productIdSchema = z.uuid();
 const money = z.number().min(0).max(9_999_999_999);
 const hex = z.string().regex(/^#[0-9A-Fa-f]{6}$/);
 const text = (max: number) => z.string().max(max);
+const categorySlug = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+  .min(2)
+  .max(60);
 
 /** Server-side mirror of the API's product contract, so a tampered client can't send arbitrary JSON upstream. */
 const productPayloadSchema: z.ZodType<ProductPayload> = z.object({
   title: z.string().trim().min(2).max(200),
   status: z.enum([PRODUCT_STATUS.DRAFT, PRODUCT_STATUS.PUBLISHED, PRODUCT_STATUS.ARCHIVED]),
-  category: z.enum(PRODUCT_CATEGORIES),
-  categories: z.array(z.enum(PRODUCT_CATEGORIES)).min(1).max(PRODUCT_CATEGORIES.length),
+  category: categorySlug,
+  categories: z.array(categorySlug).min(1).max(30),
   bestSeller: z.boolean(),
   price: money,
   originalPrice: money.nullable(),

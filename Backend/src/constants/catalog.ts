@@ -7,7 +7,8 @@ export const PRODUCT_CATEGORIES = [
   "barber-kits",
 ] as const;
 
-export type ProductCategory = (typeof PRODUCT_CATEGORIES)[number];
+/** Seed / default taxonomy slugs. Live collections live in `product_category`. */
+export type ProductCategory = string;
 
 export const PRODUCT_STATUS = {
   DRAFT: "draft",
@@ -30,7 +31,7 @@ export const DISCOUNT_TYPES = {
 
 export type DiscountType = (typeof DISCOUNT_TYPES)[keyof typeof DISCOUNT_TYPES];
 
-export const FRONTEND_TO_BACKEND_CATEGORY: Record<string, ProductCategory | null> = {
+export const FRONTEND_TO_BACKEND_CATEGORY: Record<string, string | null> = {
   new: "new-arrivals",
   "new-arrivals": "new-arrivals",
   "clippers-trimmers": "clippers-trimmers",
@@ -75,7 +76,9 @@ export const BACKEND_TO_FRONTEND_CATEGORY: Record<string, string> = {
   "barber-kits": "barber-kits",
 };
 
-export function normalizeCategoryFilter(category: string | undefined): ProductCategory | undefined {
+const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+export function normalizeCategoryFilter(category: string | undefined): string | undefined {
   if (!category || category === "all") {
     return undefined;
   }
@@ -83,8 +86,9 @@ export function normalizeCategoryFilter(category: string | undefined): ProductCa
     const mapped = FRONTEND_TO_BACKEND_CATEGORY[category];
     return mapped ?? undefined;
   }
-  if ((PRODUCT_CATEGORIES as readonly string[]).includes(category)) {
-    return category as ProductCategory;
+  const slug = category.trim().toLowerCase();
+  if (SLUG_PATTERN.test(slug)) {
+    return slug;
   }
   return undefined;
 }

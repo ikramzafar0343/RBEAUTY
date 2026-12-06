@@ -59,8 +59,10 @@ export type ProductPayload = {
 
 const HEX = /^#[0-9A-Fa-f]{6}$/;
 
+const CATEGORY_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
 function isCategory(value: string): value is ProductCategory {
-  return (PRODUCT_CATEGORIES as readonly string[]).includes(value);
+  return CATEGORY_SLUG.test(value.trim().toLowerCase());
 }
 
 function asStatus(value: string): ProductStatus {
@@ -233,9 +235,12 @@ export type UpdateDraft = <K extends ProductDraftField>(
   value: ProductDraft[K] | ((current: ProductDraft[K]) => ProductDraft[K]),
 ) => void;
 
+export type CategoryOption = { slug: string; label: string };
+
 /** Props every product editor section receives. */
 export type ProductSectionProps = {
   draft: ProductDraft;
   errors: ProductDraftErrors;
   update: UpdateDraft;
+  categoryOptions?: readonly CategoryOption[] | undefined;
 };

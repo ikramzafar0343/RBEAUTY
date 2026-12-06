@@ -30,10 +30,15 @@ import * as adminOrdersList from "@/server/api/admin/orders/list";
 import * as adminOrdersSummary from "@/server/api/admin/orders/summary";
 import * as adminOrdersTracking from "@/server/api/admin/orders/tracking";
 import * as adminOrdersUpdate from "@/server/api/admin/orders/update";
+import * as adminCategoriesCreate from "@/server/api/admin/categories/create";
+import * as adminCategoriesDelete from "@/server/api/admin/categories/delete";
+import * as adminCategoriesList from "@/server/api/admin/categories/list";
+import * as adminCategoriesUpdate from "@/server/api/admin/categories/update";
 import * as adminProductsGet from "@/server/api/admin/products-get";
 import * as adminPromosCreate from "@/server/api/admin/promos-create";
 import * as adminPromosList from "@/server/api/admin/promos-list";
 import * as adminPromosToggle from "@/server/api/admin/promos-toggle";
+import * as categoriesList from "@/server/api/categories/list";
 import * as adminStorefrontDiscard from "@/server/api/admin/storefront-discard";
 import * as adminStorefrontDraftGet from "@/server/api/admin/storefront-draft-get";
 import * as adminStorefrontDraftSave from "@/server/api/admin/storefront-draft-save";
@@ -99,6 +104,7 @@ export const ROUTES: readonly RegisteredRoute[] = [
   registerRoute(accountBagPut),
 
   // Catalog & storefront
+  registerRoute(categoriesList),
   registerRoute(productsList),
   registerRoute(productsSearch),
   registerRoute(productsSuggest),
@@ -132,6 +138,10 @@ export const ROUTES: readonly RegisteredRoute[] = [
   registerRoute(adminOrdersTracking),
   registerRoute(adminOrdersDelete),
   registerRoute(adminProductsGet),
+  registerRoute(adminCategoriesList),
+  registerRoute(adminCategoriesCreate, { successStatus: 201 }),
+  registerRoute(adminCategoriesUpdate),
+  registerRoute(adminCategoriesDelete),
   registerRoute(adminContactList),
   registerRoute(adminContactUpdate),
   registerRoute(adminContactDelete),

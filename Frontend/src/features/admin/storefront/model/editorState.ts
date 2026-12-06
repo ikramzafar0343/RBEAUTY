@@ -26,6 +26,9 @@ export type ContentUpdater = <K extends keyof StorefrontContent>(
 /** Published product the editor can feature (best sellers, matching looks). */
 export type ProductOption = { id: string; sku: string; title: string };
 
+/** Live product collection for shop-card href dropdowns. */
+export type CollectionOption = { slug: string; label: string };
+
 /** What each section's settings panel receives. */
 export type SectionEditorProps = {
   document: StorefrontDocument;
@@ -35,6 +38,7 @@ export type SectionEditorProps = {
   /** Ask the preview to show another page (e.g. a collection) while editing it. */
   previewPath: (path: string) => void;
   productOptions: readonly ProductOption[];
+  collectionOptions: readonly CollectionOption[];
 };
 
 /** Replace one item of an array immutably. */

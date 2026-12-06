@@ -1,19 +1,11 @@
 import { z } from "zod";
 
-import {
-  DISCOUNT_TYPES,
-  FRONTEND_TO_BACKEND_CATEGORY,
-  PRODUCT_CATEGORIES,
-  PRODUCT_STATUS,
-} from "@/constants/catalog";
+import { DISCOUNT_TYPES, PRODUCT_STATUS } from "@/constants/catalog";
+import { categorySlugSchema } from "@/schemas/category";
 import { paginationSchema, uuidSchema } from "@/schemas/common";
 
-const frontendCategories = [
-  ...new Set([...Object.keys(FRONTEND_TO_BACKEND_CATEGORY), ...PRODUCT_CATEGORIES]),
-] as [string, ...string[]];
-
 export const productListQuerySchema = paginationSchema.extend({
-  category: z.enum(frontendCategories).optional(),
+  category: z.string().trim().min(1).max(60).optional(),
   bestSeller: z
     .union([z.literal("true"), z.literal("false")])
     .optional()
@@ -37,10 +29,10 @@ const productMoney = z.coerce.number().min(0).max(9_999_999_999).multipleOf(0.01
 const productFields = z.object({
   title: z.string().trim().min(2).max(200),
   sku: z.string().trim().toUpperCase().min(2).max(40).optional(),
-  category: z.enum(PRODUCT_CATEGORIES),
+  category: categorySlugSchema,
   categories: z.preprocess(
     (value) => (Array.isArray(value) && value.length === 0 ? undefined : value),
-    z.array(z.enum(PRODUCT_CATEGORIES)).min(1).max(PRODUCT_CATEGORIES.length).optional(),
+    z.array(categorySlugSchema).min(1).max(30).optional(),
   ),
   price: productMoney,
   originalPrice: productMoney.nullable().optional(),

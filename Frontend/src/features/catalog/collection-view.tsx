@@ -10,6 +10,7 @@ import { toCatalogProduct } from "@/features/catalog/map-product";
 import type { CatalogProduct } from "@/features/catalog/product-card";
 import { ProductGrid } from "@/features/catalog/product-grid";
 import { RitualFeature } from "@/features/catalog/ritual-feature";
+import { categoryService } from "@/lib/api/categories";
 import { productService } from "@/lib/api/products";
 import { getStorefront } from "@/lib/storefront";
 import { readWishlist } from "@/lib/wishlist-cookie";
@@ -42,15 +43,39 @@ export async function CollectionView({
   bestSeller?: boolean | undefined;
   lookSlug?: string | undefined;
 }) {
-  if (!bestSeller && !(category in COLLECTION_HEROES)) {
+  const slug = bestSeller ? "best-sellers" : category;
+  const filterSlug = bestSeller ? undefined : normalizeCategoryFilter(category);
+  const activeCategories =
+    !bestSeller && category !== "all" ? await categoryService.listActive() : [];
+  const liveMatch = activeCategories.find(
+    (item) => item.slug === filterSlug || item.slug === category || (category === "new" && item.slug === "new-arrivals"),
+  );
+  if (!bestSeller && category !== "all" && !liveMatch && !(category in COLLECTION_HEROES)) {
     notFound();
   }
 
-  const slug = bestSeller ? "best-sellers" : category;
-  const hero = bestSeller ? BEST_SELLERS_HERO : COLLECTION_HEROES[slug];
-  if (!hero) {
+  const stockHero = bestSeller
+    ? BEST_SELLERS_HERO
+    : (COLLECTION_HEROES[slug] ?? COLLECTION_HEROES.all);
+  if (!stockHero && !liveMatch) {
     notFound();
   }
+  const fallbackImage = stockHero?.image ?? "/assets/images/rbeauty-story-primary.jpg";
+  const hero = liveMatch
+    ? {
+        first: liveMatch.label.split(/\s+/)[0] ?? liveMatch.label,
+        second: liveMatch.label.split(/\s+/).slice(1).join(" ") || "Collection",
+        image: fallbackImage,
+        alt: `${liveMatch.label} collection`,
+        tone: ("tone" in (stockHero ?? {}) ? (stockHero as { tone: "mint" | "blush" | "olive" }).tone : "mint") as
+          | "mint"
+          | "blush"
+          | "olive",
+        intro: `Shop ${liveMatch.label}.`,
+        metaTitle: liveMatch.label,
+        metaDescription: `Shop ${liveMatch.label} at ${brandName}.`,
+      }
+    : stockHero!;
 
   const selected = SORTS.find((item) => item.id === sort) ?? SORTS[0];
   const currentPage = Math.max(1, page);
