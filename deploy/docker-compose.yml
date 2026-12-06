@@ -57,6 +57,7 @@ services:
       CORS_ORIGIN: ${CORS_ORIGIN:-https://rbeautyusa.com}
       SUPPORT_EMAIL: ${SUPPORT_EMAIL:-sales@rbeautyusa.com}
       EMAIL_FROM: ${EMAIL_FROM:-RBEAUTY <sales@rbeautyusa.com>}
+      ADMIN_PASSCODE: ${ADMIN_PASSCODE:?set ADMIN_PASSCODE in deploy/.env}
       UPLOAD_MAX_FILE_SIZE: 41943040
       UPLOAD_DIR: /app/Frontend/public/uploads
       IMAGE_MAX_PIXELS: 40000000
