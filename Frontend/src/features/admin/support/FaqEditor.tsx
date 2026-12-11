@@ -122,7 +122,7 @@ export function FaqEditor({ entries, unmatched }: { entries: FaqEntry[]; unmatch
 
         {unmatched.length > 0 ? (
           <div>
-            <p className="mb-2 text-[13.5px] font-medium">Questions the assistant couldn't answer</p>
+            <p className="mb-2 text-[13.5px] font-medium">Questions the assistant couldn&rsquo;t answer</p>
             <ul className="flex flex-col gap-1 text-[13px]">
               {unmatched.slice(0, 30).map((item) => (
                 <li key={`${item.createdAt}-${item.question}`} className="flex items-center gap-2">

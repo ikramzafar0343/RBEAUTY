@@ -7,7 +7,7 @@ import { withTransaction } from "@/server/database/query";
 import { orderQueries } from "@/server/database/repositories/order/order.queries";
 import { orderRepository } from "@/server/database/repositories/order/order.repository";
 import { outboxRepository } from "@/server/database/repositories/outbox/outbox.repository";
-import { paymentRepository, type PaymentAttemptRow } from "@/server/database/repositories/payment/payment.repository";
+import { type PaymentAttemptRow,paymentRepository } from "@/server/database/repositories/payment/payment.repository";
 import { orderPlacedNotifications } from "@/server/notifications/order-notifications";
 import { stripeApi, type StripePaymentIntent, StripeUnknownOutcomeError } from "@/server/payments/stripe-client";
 import { releaseOrderStock } from "@/server/services/orders/order.service";

@@ -3,8 +3,8 @@ import { Pencil } from "lucide-react";
 import { formatMoney } from "@/constants/commerce";
 import { PAYMENT_STATUS_LABELS, type PaymentStatus } from "@/constants/order-status";
 import { formatAdminDate } from "@/features/admin/model/dates";
-import { OrderStatusBadge } from "@/features/admin/ui/StatusBadge";
 import { ButtonLink } from "@/features/admin/ui/Button";
+import { OrderStatusBadge } from "@/features/admin/ui/StatusBadge";
 import { RowLink, Table, Td, Th, Tr } from "@/features/admin/ui/Table";
 import type { OrderRecord } from "@/types/order";
 

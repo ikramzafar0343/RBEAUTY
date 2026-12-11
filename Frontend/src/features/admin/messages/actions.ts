@@ -5,7 +5,7 @@ import { z } from "zod";
 
 import type { ActionResult } from "@/features/admin/model/actionResult";
 import { runAdminAction } from "@/features/admin/server/runAdminAction";
-import { type ContactStatus, contactService } from "@/lib/api/contact";
+import { contactService,type ContactStatus } from "@/lib/api/contact";
 import { parseSchema } from "@/lib/parse-schema";
 
 export async function deleteContactAction(id: string): Promise<ActionResult> {

@@ -1,11 +1,11 @@
 import type { MetadataRoute } from "next";
 import { connection } from "next/server";
 
+import { toFrontendCategory } from "@/constants/catalog";
 import { COLLECTION_HEROES } from "@/constants/site";
 import { categoryService } from "@/lib/api/categories";
 import { productService } from "@/lib/api/products";
 import { absoluteUrl } from "@/lib/site-url";
-import { toFrontendCategory } from "@/constants/catalog";
 
 const CONTENT_PATHS = [
   "/best-sellers",

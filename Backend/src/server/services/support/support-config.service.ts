@@ -4,8 +4,8 @@ import { openSecret, sealSecret, secretHint } from "@/lib/secret-box";
 import { withTransaction } from "@/server/database/query";
 import { adminAuditRepository, type AuditActor } from "@/server/database/repositories/audit/admin-audit.repository";
 import {
-  supportConfigRepository,
   type ProviderRow,
+  supportConfigRepository,
   type SupportSettingsRow,
 } from "@/server/database/repositories/support/support-config.repository";
 import { AiProviderError, type AiProviderKind, assertPublicHttpsUrl, chatCompletion, DEFAULT_BASE_URLS } from "@/server/support/ai-client";

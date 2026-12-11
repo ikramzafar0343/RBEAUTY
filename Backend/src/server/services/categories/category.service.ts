@@ -99,7 +99,7 @@ export class CategoryService {
   async create(actor: AuditActor, input: CreateCategoryInput): Promise<CategoryDto> {
     return withTransaction(async (client) => {
       const label = input.label.trim();
-      let slug = (input.slug ?? slugifyLabel(label)).trim().toLowerCase();
+      const slug = (input.slug ?? slugifyLabel(label)).trim().toLowerCase();
       if (!slug) {
         throw AppError.validation([{ field: "label", message: "Could not build a slug from that label" }]);
       }
