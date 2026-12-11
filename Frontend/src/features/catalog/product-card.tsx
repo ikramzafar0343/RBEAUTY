@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { type CSSProperties, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
 import { IconHeart } from "@/components/icons/icons";
 import { CmsImage } from "@/components/media/cms-image";
 import { PillCta } from "@/components/motion/pill-cta";
 import { Logo } from "@/components/ui/logo";
-import { type GlowOverride, glowOverrideVars } from "@/constants/card-glow";
+import type { GlowOverride } from "@/constants/card-glow";
 import { formatMoney } from "@/constants/storefront";
 import { tileStyle } from "@/constants/storefront-view";
 import { toggleWishlistAction } from "@/features/wishlist/actions";
@@ -119,13 +119,7 @@ export function ProductCard({
         </button>
       </form>
       <div className="product-card-media" aria-hidden={photos[0] ? true : undefined}>
-        <span
-          className="product-card-glow"
-          aria-hidden="true"
-          style={glowOverrideVars(product.glow) as CSSProperties | undefined}
-        />
         <div className="product-card-product">
-          <span className="product-card-shadow" aria-hidden="true" />
           {photos.length > 0 ? (
             // Cap at primary + active hover layer — avoid N filtered siblings.
             (activeIndex === 0 ? [0] : [0, activeIndex]).map((index) => {

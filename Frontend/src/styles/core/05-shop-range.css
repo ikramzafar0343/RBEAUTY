@@ -15,7 +15,6 @@
 
   @media (prefers-reduced-motion: reduce) {
     .shop-range-card-image,
-    .shop-range-card-glow,
     .shop-range-card .shop-range-card-cta.vd-pill-cta {
       transition: none;
     }
@@ -23,13 +22,6 @@
     .shop-range-card:hover .shop-range-card-image,
     .shop-range-card:focus-within .shop-range-card-image {
       transform: none;
-    }
-
-    .shop-range-card-glow,
-    .shop-range-card:hover .shop-range-card-glow,
-    .shop-range-card:focus-within .shop-range-card-glow {
-      opacity: 0.82;
-      transform: translate(-50%, -50%) scale(0.96);
     }
 
     .shop-range-card .shop-range-card-cta.vd-pill-cta,

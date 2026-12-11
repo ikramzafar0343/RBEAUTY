@@ -57,12 +57,6 @@
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .shop-range-card:hover .shop-range-card-glow,
-    .shop-range-card:focus-within .shop-range-card-glow {
-      opacity: 1;
-      transform: translate(-50%, -50%) scale(1.06);
-    }
-
     .shop-range-card:hover .shop-range-card-image,
     .shop-range-card:focus-within .shop-range-card-image {
       transform: scale(1.05);
@@ -83,11 +77,6 @@
   }
 
   @media (pointer: coarse) {
-    .shop-range-card-glow {
-      opacity: 0.86;
-      transform: translate(-50%, -50%) scale(0.96);
-    }
-
     .shop-range-card .shop-range-card-cta.vd-pill-cta {
       opacity: 1;
       transform: none;
@@ -258,11 +247,6 @@
       pointer-events: auto;
       min-height: 3.1rem;
       margin-top: 0.85rem;
-    }
-
-    .shop-range-card-glow {
-      opacity: 0.84;
-      transform: translate(-50%, -50%) scale(0.94);
     }
   }
 }

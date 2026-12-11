@@ -72,12 +72,6 @@
     display: none;
   }
 
-  .product-card-glow {
-    opacity: 0.84;
-    transform: translate(-50%, -50%) scale(0.94);
-    width: min(82%, 10rem);
-  }
-
   .product-card .product-card-cta.vd-pill-cta {
     opacity: 1;
     transform: none;
