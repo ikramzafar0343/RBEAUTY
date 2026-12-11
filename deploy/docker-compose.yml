@@ -59,6 +59,8 @@ services:
       SUPPORT_EMAIL: ${SUPPORT_EMAIL:-sales@rbeautyusa.com}
       EMAIL_FROM: ${EMAIL_FROM:-RBEAUTY <sales@rbeautyusa.com>}
       ADMIN_PASSCODE: ${ADMIN_PASSCODE:?set ADMIN_PASSCODE in deploy/.env}
+      # Production env validation requires it in every process, migrations included.
+      SECRETS_ENCRYPTION_KEY: ${SECRETS_ENCRYPTION_KEY:?set SECRETS_ENCRYPTION_KEY (openssl rand -hex 32) in the compose --env-file}
       UPLOAD_MAX_FILE_SIZE: 41943040
       UPLOAD_DIR: /app/Frontend/public/uploads
       IMAGE_MAX_PIXELS: 40000000
