@@ -1,8 +1,7 @@
 import { AppError } from "@/lib/app-error";
 import { withTransaction } from "@/server/database/query";
-import { supportConfigRepository } from "@/server/database/repositories/support/support-config.repository";
 import { type ConversationRow, supportRepository } from "@/server/database/repositories/support/support.repository";
-import { DEFAULT_QUICK_REPLIES } from "@/server/support/assistant-engine";
+import { supportConfigRepository } from "@/server/database/repositories/support/support-config.repository";
 import { runAssistant } from "@/server/services/support/support-assistant.service";
 import { attachmentPayload, storeSupportFile } from "@/server/services/support/support-files";
 import { handOff } from "@/server/services/support/support-handoff";
@@ -13,8 +12,11 @@ import {
   loadMessages,
   newVisitorToken,
 } from "@/server/services/support/support-views";
+import { DEFAULT_QUICK_REPLIES, NAVIGATION_INTENTS } from "@/server/support/assistant-engine";
 
 const STAFF_STATUSES = new Set(["waiting", "assigned", "waiting_customer"]);
+/** A finished chat is history: the visitor's next message starts a new conversation with the assistant. */
+const FINISHED_STATUSES = new Set(["resolved", "closed"]);
 
 type Visitor = { token: string | undefined };
 
@@ -22,19 +24,26 @@ async function conversationFor(visitor: Visitor): Promise<ConversationRow | null
   return visitor.token ? supportRepository.findForVisitor(hashVisitorToken(visitor.token)) : null;
 }
 
-/** Existing conversation for this visitor, or a new one with a fresh token (returned once). */
+/**
+ * The visitor's open conversation, or a new one. After a resolved/closed chat the new one keeps
+ * the same visitor token and contact details; a first-time visitor gets a fresh token (returned once).
+ */
 async function ensureConversation(visitor: Visitor): Promise<{ conversation: ConversationRow; issuedToken: string | null }> {
   const existing = await conversationFor(visitor);
-  if (existing) {
+  if (existing && !FINISHED_STATUSES.has(existing.status)) {
     return { conversation: existing, issuedToken: null };
   }
-  const token = newVisitorToken();
-  const id = await supportRepository.create(hashVisitorToken(token), { name: "", email: "", phone: "" });
+  const reuse = existing && visitor.token ? visitor.token : null;
+  const token = reuse ?? newVisitorToken();
+  const contact = existing
+    ? { name: existing.customer_name, email: existing.customer_email, phone: existing.customer_phone }
+    : { name: "", email: "", phone: "" };
+  const id = await supportRepository.create(hashVisitorToken(token), contact);
   const created = await supportRepository.findById(id);
   if (!created) {
     throw new Error("Support conversation vanished after insert");
   }
-  return { conversation: created, issuedToken: token };
+  return { conversation: created, issuedToken: reuse ? null : token };
 }
 
 async function state(conversationId: string, after: string | undefined, issuedToken: string | null = null) {
@@ -113,7 +122,13 @@ export const supportService = {
         const { reply } = outcome;
         const payload =
           reply.kind === "answer"
-            ? { intent: reply.intent, products: reply.products ?? [], order: reply.order ?? null, quickReplies: reply.quickReplies ?? [] }
+            ? {
+                intent: reply.intent,
+                products: reply.products ?? [],
+                order: reply.order ?? null,
+                quickReplies: reply.quickReplies ?? [],
+                link: reply.link ?? null,
+              }
             : reply.kind === "unmatched"
               ? { intent: "unmatched", quickReplies: reply.quickReplies }
               : { intent: "handoff" };
@@ -121,7 +136,9 @@ export const supportService = {
           { conversationId: locked.id, clientMessageId: null, author: "assistant", body: reply.body, payload: { ...payload, ai: outcome.aiUsed } },
           client,
         );
-        const count = locked.bot_message_count + 1;
+        // Finder steps ("which category?") guide the customer and don't use up the hand-off limit.
+        const guided = reply.kind === "answer" && NAVIGATION_INTENTS.has(reply.intent);
+        const count = locked.bot_message_count + (guided ? 0 : 1);
         await supportRepository.patch(
           locked.id,
           {
@@ -132,7 +149,7 @@ export const supportService = {
           client,
         );
         if (reply.kind === "unmatched") {
-          await supportRepository.logUnmatched(locked.id, input.body);
+          await supportRepository.logUnmatched(locked.id, input.body, client);
         }
         if (reply.kind === "handoff") {
           await handOff({ ...locked, bot_message_count: count }, reply.reason, client);
@@ -166,6 +183,23 @@ export const supportService = {
       } else {
         await handOff(locked, "unsolved", client);
       }
+    });
+    return state(conversation.id, after);
+  },
+
+  /** Customer leaves the chat (any open status): it is resolved, and their next message goes to the assistant. */
+  async end(visitor: Visitor, after: string | undefined) {
+    const conversation = requireConversation(await conversationFor(visitor));
+    await withTransaction(async (client) => {
+      const locked = requireConversation(await supportRepository.findById(conversation.id, client, { forUpdate: true }));
+      if (FINISHED_STATUSES.has(locked.status)) {
+        return;
+      }
+      await supportRepository.patch(locked.id, { status: "resolved", resolved_by: "customer", last_message_at: new Date() }, client);
+      await supportRepository.insertMessage(
+        { conversationId: locked.id, clientMessageId: null, author: "system", body: "Chat ended by the customer." },
+        client,
+      );
     });
     return state(conversation.id, after);
   },

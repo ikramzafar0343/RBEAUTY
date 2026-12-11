@@ -10,6 +10,8 @@ export type ChatPayload = {
   products?: ChatProduct[];
   order?: ChatOrder | null;
   quickReplies?: QuickReply[];
+  /** In-shop link under the products, e.g. "See all Clippers & Trimmers". */
+  link?: { href: string; label: string } | null;
 };
 
 export type ChatMessage = {

@@ -24,6 +24,7 @@ export async function GET(request: Request): Promise<Response> {
 const actionSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("send"), clientMessageId: z.uuid(), body: z.string().max(4000), attachmentIds: z.array(z.uuid()).max(5), after: cursor }),
   z.object({ action: z.literal("handoff"), after: cursor }),
+  z.object({ action: z.literal("end"), after: cursor }),
   z.object({ action: z.literal("solved"), solved: z.boolean(), after: cursor }),
   z.object({ action: z.literal("contact"), name: z.string().max(120), email: z.string().max(254), phone: z.string().max(32) }),
   z.object({ action: z.literal("rating"), rating: z.enum(["good", "bad"]), comment: z.string().max(1000) }),
@@ -52,6 +53,10 @@ export async function POST(request: Request): Promise<Response> {
       case "handoff": {
         const state = await supportApi.handoff(token, input.after);
         await writeSupportToken(state.visitorToken);
+        return jsonResponse({ conversation: state.conversation, messages: state.messages });
+      }
+      case "end": {
+        const state = await supportApi.end(token, input.after);
         return jsonResponse({ conversation: state.conversation, messages: state.messages });
       }
       case "solved": {

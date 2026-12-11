@@ -1,12 +1,24 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { type AssistantDeps, answerCustomer, redactPersonalData } from "@/server/support/assistant-engine";
+import {
+  answerCustomer,
+  type AssistantDeps,
+  DEFAULT_QUICK_REPLIES,
+  NAVIGATION_INTENTS,
+  redactPersonalData,
+} from "@/server/support/assistant-engine";
 
 const deps: AssistantDeps = {
   faq: [{ question: "Can I return an item?", phrasings: ["send it back", "exchange"], answer: "Returns are accepted within 14 days." }],
   searchProducts: async (query) =>
     query.includes("clipper") ? [{ id: "p1", title: "Pro Clipper", price: 89, currency: "USD", image: null, inStock: true }] : [],
+  listCategories: async () => [
+    { slug: "clippers-trimmers", label: "Clippers & Trimmers" },
+    { slug: "barber-kits", label: "Barber Kits" },
+  ],
+  productsInCategory: async (slug) =>
+    slug === "clippers-trimmers" ? [{ id: "p1", title: "Pro Clipper", price: 89, currency: "USD", image: null, inStock: true }] : [],
   lookupOrder: async (orderNumber, email) =>
     orderNumber === "MSF-261211-ABC123" && email === "a@example.com"
       ? { orderNumber, status: "shipped", paymentStatus: "paid", trackingNumber: "TRK1", trackingUrl: null }
@@ -46,6 +58,40 @@ describe("support assistant (Layer 1)", () => {
     const product = await answerCustomer("I need a clipper", deps);
     assert.ok(product.kind === "answer" && product.products?.[0]?.title === "Pro Clipper");
     assert.equal((await answerCustomer("zzqx qqwy", deps)).kind, "unmatched");
+  });
+
+  it("asks for a category before showing products", async () => {
+    const findButton = DEFAULT_QUICK_REPLIES.find((reply) => reply.label === "Find a product");
+    assert.ok(findButton);
+    for (const text of [findButton.text, "show me your products", "browse the shop"]) {
+      const ask = await answerCustomer(text, deps);
+      assert.ok(ask.kind === "answer" && ask.intent === "product_browse" && !ask.products, text);
+      assert.deepEqual(
+        ask.quickReplies?.map((reply) => reply.label),
+        ["Clippers & Trimmers", "Barber Kits", "Something else"],
+      );
+    }
+  });
+
+  it("shows a picked category's products with a link to the full range", async () => {
+    const ask = await answerCustomer("I'd like to find a product", deps);
+    const pick = ask.kind === "answer" ? ask.quickReplies?.[0] : undefined;
+    assert.ok(pick);
+    const shown = await answerCustomer(pick.text, deps);
+    assert.ok(shown.kind === "answer" && shown.intent === "product_category");
+    assert.equal(shown.products?.[0]?.title, "Pro Clipper");
+    assert.deepEqual(shown.link, { href: "/collections/clippers-trimmers", label: "See all Clippers & Trimmers" });
+    const typed = await answerCustomer("clippers and trimmers", deps);
+    assert.ok(typed.kind === "answer" && typed.intent === "product_category");
+  });
+
+  it("offers other categories when a picked one is empty, and asks for details on 'something else'", async () => {
+    const empty = await answerCustomer("Show me Barber Kits", deps);
+    assert.ok(empty.kind === "answer" && empty.intent === "product_browse");
+    assert.ok(!empty.quickReplies?.some((reply) => reply.label === "Barber Kits"));
+    const other = await answerCustomer("I'm looking for something else", deps);
+    assert.ok(other.kind === "answer" && other.intent === "product_describe");
+    assert.ok(NAVIGATION_INTENTS.has("product_browse") && NAVIGATION_INTENTS.has("product_describe"));
   });
 
   it("redacts personal data before any AI call", () => {

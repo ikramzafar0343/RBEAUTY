@@ -87,6 +87,8 @@ export const supportApi = {
     apiRequest("POST", "/support/messages", { schema: supportStateSchema, headers: tokenHeader(token), body, timeoutMs: 20_000 }),
   handoff: (token: string | undefined, after?: string) =>
     apiRequest("POST", "/support/handoff", { schema: supportStateSchema, headers: tokenHeader(token), body: after ? { after } : {} }),
+  end: (token: string | undefined, after?: string) =>
+    apiRequest("POST", "/support/end", { schema: supportStateSchema, headers: tokenHeader(token), body: after ? { after } : {} }),
   solved: (token: string | undefined, solved: boolean, after?: string) =>
     apiRequest("POST", `/support/solved${afterQuery(after)}`, { schema: supportStateSchema, headers: tokenHeader(token), body: { solved } }),
   contact: (token: string | undefined, body: unknown) =>

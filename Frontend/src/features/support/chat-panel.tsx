@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { IconPerson } from "@/components/icons/chat-icons";
 import { IconClose } from "@/components/icons/ui-icons";
 import { ChatComposer } from "@/components/support/chat-composer";
-import { ContactCard, RatingCard } from "@/features/support/chat-forms";
 import { ChatBubble } from "@/components/support/chat-message";
 import { type ChatMessage, payloadOf, type QuickReply } from "@/components/support/chat-types";
+import { ContactCard, RatingCard } from "@/features/support/chat-forms";
 import type { useSupportChat } from "@/features/support/use-support-chat";
 
 type Chat = ReturnType<typeof useSupportChat>;
@@ -29,7 +29,7 @@ function statusLine(chat: Chat): string {
 function askSolved(messages: readonly ChatMessage[], status: string | undefined): boolean {
   const last = messages.at(-1);
   const intent = last ? payloadOf(last).intent : undefined;
-  return (status ?? "bot") === "bot" && last?.author === "assistant" && intent !== undefined && !["unmatched", "handoff", "greeting"].includes(intent);
+  return (status ?? "bot") === "bot" && last?.author === "assistant" && intent !== undefined && !["unmatched", "handoff", "greeting"].includes(intent) && !intent.startsWith("product");
 }
 
 /** The open chat window: header, message log, contextual cards and the composer. */
@@ -38,6 +38,12 @@ export function ChatPanel({ chat, onClose }: { chat: Chat; onClose: () => void }
   const status = chat.conversation?.status;
   const withPerson = status === "waiting" || status === "assigned" || status === "waiting_customer";
   const lastAssistant = [...chat.messages].reverse().find((message) => message.author !== "customer");
+  const [confirmEnd, setConfirmEnd] = useState(false);
+  const endChat = async () => {
+    if (await chat.endChat()) {
+      setConfirmEnd(false);
+    }
+  };
 
   useEffect(() => {
     log.current?.scrollTo({ top: log.current.scrollHeight });
@@ -64,10 +70,26 @@ export function ChatPanel({ chat, onClose }: { chat: Chat; onClose: () => void }
             <span>Talk to a person</span>
           </button>
         ) : null}
+        {withPerson ? (
+          <button type="button" className="support-chat-person" aria-expanded={confirmEnd} onClick={() => setConfirmEnd((value) => !value)}>
+            <span>End chat</span>
+          </button>
+        ) : null}
         <button type="button" className="support-chat-icon" aria-label="Close chat" onClick={onClose}>
           <IconClose />
         </button>
       </header>
+      {withPerson && confirmEnd ? (
+        <div className="support-chat-solved" role="group" aria-label="End this chat">
+          <span>End this chat and go back to the assistant?</span>
+          <button type="button" onClick={() => void endChat()}>
+            Yes, end chat
+          </button>
+          <button type="button" onClick={() => setConfirmEnd(false)}>
+            Keep chatting
+          </button>
+        </div>
+      ) : null}
 
       <div ref={log} className="support-chat-log" role="log" aria-live="polite" aria-relevant="additions">
         {chat.messages.length === 0 && chat.config ? (

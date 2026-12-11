@@ -15,6 +15,11 @@ import {
 const OPEN_POLL_MS = 3_000;
 const CLOSED_POLL_MS = 30_000;
 
+/** Resolved or closed: shown once (rating), then the next open or message starts over with the assistant. */
+function isFinished(conversation: ChatConversation | null): boolean {
+  return conversation?.status === "resolved" || conversation?.status === "closed";
+}
+
 type ChatResponse = { conversation: ChatConversation | null; messages: ChatMessage[]; config?: ChatConfig; error?: string };
 
 async function call(method: "GET" | "POST", url: string, body?: unknown): Promise<ChatResponse> {
@@ -44,10 +49,19 @@ export function useSupportChat(open: boolean) {
   useEffect(() => {
     messagesRef.current = messages;
   }, [messages]);
+  const conversationRef = useRef(conversation);
+  useEffect(() => {
+    conversationRef.current = conversation;
+  }, [conversation]);
+  /** Finished conversation the customer has moved on from; polls keep returning it until a new one exists. */
+  const dismissed = useRef<string | null>(null);
 
   const apply = useCallback((data: ChatResponse) => {
     if (data.config) {
       setConfig(data.config);
+    }
+    if (data.conversation && data.conversation.id === dismissed.current) {
+      return;
     }
     if (data.conversation) {
       setConversation(data.conversation);
@@ -69,6 +83,24 @@ export function useSupportChat(open: boolean) {
   useEffect(() => {
     void poll();
   }, [poll]);
+
+  /** Back to the assistant greeting: the finished chat stays on the server, out of this window. */
+  const startFresh = useCallback(() => {
+    dismissed.current = conversationRef.current?.id ?? dismissed.current;
+    conversationRef.current = null;
+    messagesRef.current = [];
+    setConversation(null);
+    setMessages([]);
+    setError(null);
+    setAwaitingReply(false);
+  }, []);
+
+  // Opening the widget on a resolved/closed chat starts with the assistant, not the old thread.
+  useEffect(() => {
+    if (open && isFinished(conversationRef.current)) {
+      startFresh();
+    }
+  }, [open, startFresh]);
 
   useEffect(() => {
     if (!open && !conversation) {
@@ -95,7 +127,7 @@ export function useSupportChat(open: boolean) {
   const markSeen = useCallback(() => setLastSeenAt(messagesRef.current.at(-1)?.createdAt ?? new Date().toISOString()), []);
 
   const unread = useMemo(() => {
-    if (open) {
+    if (open || isFinished(conversation)) {
       return 0;
     }
     const since = lastSeenAt ?? conversation?.customerReadAt ?? "";
@@ -108,6 +140,10 @@ export function useSupportChat(open: boolean) {
       const ready = staged.filter((file) => file.attachment).map((file) => file.attachment as ChatAttachment);
       if (!body && ready.length === 0) {
         return;
+      }
+      const finished = isFinished(conversation);
+      if (finished) {
+        startFresh();
       }
       const clientMessageId = crypto.randomUUID();
       const optimistic: ChatMessage = {
@@ -124,7 +160,7 @@ export function useSupportChat(open: boolean) {
       setMessages((current) => [...current, optimistic]);
       setStaged([]);
       setError(null);
-      setAwaitingReply(conversation === null || conversation.status === "bot");
+      setAwaitingReply(finished || conversation === null || conversation.status === "bot");
       try {
         apply(
           await call("POST", "/bff/support", {
@@ -142,7 +178,7 @@ export function useSupportChat(open: boolean) {
         setAwaitingReply(false);
       }
     },
-    [apply, conversation, staged],
+    [apply, conversation, staged, startFresh],
   );
 
   const action = useCallback(
@@ -158,6 +194,22 @@ export function useSupportChat(open: boolean) {
     },
     [apply],
   );
+
+  /** Customer leaves a live chat (or the queue): it is resolved and the window returns to the assistant. */
+  const endChat = useCallback(async () => {
+    setError(null);
+    try {
+      const data = await call("POST", "/bff/support", { action: "end" });
+      if (data.conversation) {
+        conversationRef.current = data.conversation;
+      }
+      startFresh();
+      return true;
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Could not end the chat.");
+      return false;
+    }
+  }, [startFresh]);
 
   const addFiles = useCallback((files: readonly File[]) => {
     for (const file of files.slice(0, 5)) {
@@ -191,5 +243,5 @@ export function useSupportChat(open: boolean) {
     });
   }, []);
 
-  return { config, conversation, messages, awaitingReply, error, staged, unread, send, action, addFiles, removeFile, setError, markSeen };
+  return { config, conversation, messages, awaitingReply, error, staged, unread, send, action, endChat, addFiles, removeFile, setError, markSeen };
 }
