@@ -19,7 +19,8 @@ import {
 import { ERROR_CODES } from "@/types/api";
 
 const run = promisify(execFile);
-const TSX = path.join(process.cwd(), "node_modules", ".bin", "tsx");
+// tsx's CLI run with this Node (the .bin shim cannot be spawned directly on Windows).
+const TSX_CLI = path.join(process.cwd(), "node_modules", "tsx", "dist", "cli.mjs");
 const BURST_SCRIPT = path.join(process.cwd(), "src", "tests", "integration", "support", "checkout-burst.ts");
 
 /** Outcomes a losing duplicate may see: the stored receipt, a still-running owner, or lock-timeout backpressure. */
@@ -33,7 +34,7 @@ describe("checkout (real PostgreSQL)", () => {
     const productId = await insertProduct({ stock: 50 });
     const key = randomUUID();
     const bursts = await Promise.all(
-      Array.from({ length: 4 }, () => run(TSX, [BURST_SCRIPT, key, productId, "2", "25"], { env: process.env, timeout: 60_000 })),
+      Array.from({ length: 4 }, () => run(process.execPath, [TSX_CLI, BURST_SCRIPT, key, productId, "2", "25"], { env: process.env, timeout: 60_000 })),
     );
     const outcomes = bursts.flatMap((burst) => JSON.parse(burst.stdout) as string[]);
     assert.equal(outcomes.length, 100);

@@ -1,9 +1,9 @@
 /**
- * Real-PostgreSQL integration tests (rules §25). Recreates the `musafir_test` database, applies
+ * Real-PostgreSQL integration tests (rules §25). Recreates the `rbeauty_test` database, applies
  * every migration with the production runner, then runs src/tests/integration/*.test.ts.
  *
  * Database: TEST_DATABASE_URL, or DATABASE_URL (env or Backend/.env) with the database name
- * replaced by `musafir_test`. The role needs CREATEDB. Any failure — including an unreachable
+ * replaced by `rbeauty_test`. The role needs CREATEDB. Any failure — including an unreachable
  * database — exits non-zero; nothing is skipped.
  */
 import { spawnSync } from "node:child_process";
@@ -14,7 +14,7 @@ import { fileURLToPath } from "node:url";
 import pg from "pg";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const TEST_DATABASE = "musafir_test";
+const TEST_DATABASE = "rbeauty_test";
 
 function readDotEnv() {
   try {
@@ -93,9 +93,14 @@ const env = {
   ADMIN_PASSCODE: "7391",
 };
 
-const tsx = path.join(root, "node_modules", ".bin", "tsx");
+// Run tsx's CLI with this Node: node_modules/.bin/tsx is a shell shim that spawnSync cannot
+// start on Windows (it failed silently there).
+const tsxCli = path.join(root, "node_modules", "tsx", "dist", "cli.mjs");
 function run(args) {
-  const result = spawnSync(tsx, args, { cwd: root, env, stdio: "inherit" });
+  const result = spawnSync(process.execPath, [tsxCli, ...args], { cwd: root, env, stdio: "inherit" });
+  if (result.error) {
+    console.error(`Could not start tsx: ${result.error.message}`);
+  }
   if (result.status !== 0) {
     process.exit(result.status ?? 1);
   }
