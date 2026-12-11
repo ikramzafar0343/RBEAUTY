@@ -2,6 +2,8 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 
+import { toMediaUrl } from "@/lib/media-src";
+
 type Slot = {
   id: string;
   ratio: number;
@@ -71,8 +73,9 @@ export function GalleryVideo({
     };
 
     const attachSource = () => {
-      if (video.getAttribute("src") === src) return;
-      video.src = src;
+      const url = toMediaUrl(src);
+      if (video.getAttribute("src") === url) return;
+      video.src = url;
       video.load();
       setArmed(true);
     };

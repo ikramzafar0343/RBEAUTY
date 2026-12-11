@@ -9,6 +9,7 @@ import { type RefObject, useEffect, useState } from "react";
  * which has no video format with an alpha channel.
  */
 import { createResources } from "@/components/media/stacked-alpha-gl";
+import { toMediaUrl } from "@/lib/media-src";
 
 const GESTURES = ["pointerdown", "touchstart", "keydown"] as const;
 
@@ -246,7 +247,7 @@ export function useStackedAlphaPlayer(
       video,
       canvas,
       viewport,
-      src: chooseSource({ src, mobileSrc }),
+      src: toMediaUrl(chooseSource({ src, mobileSrc })),
       onFirstFrame: () => setLive(true),
       onUnavailable: () => setLive(false),
     });

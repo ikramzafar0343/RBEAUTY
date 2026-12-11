@@ -8,6 +8,7 @@ import { CmsImage } from "@/components/media/cms-image";
 import { Button } from "@/features/admin/ui/Button";
 import { cn } from "@/lib/cn";
 import { asHexColorOrNull, readableTextOn } from "@/lib/hex-color";
+import { toMediaUrl } from "@/lib/media-src";
 import { uploadAdminMedia } from "@/lib/upload-client";
 
 import { isVideoSrc } from "../model/finalize";
@@ -103,7 +104,7 @@ export function MediaField({
           </span>
         ) : video ? (
           <video
-            src={value}
+            src={toMediaUrl(value)}
             poster={poster || undefined}
             muted
             playsInline

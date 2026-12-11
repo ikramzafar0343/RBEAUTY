@@ -44,6 +44,7 @@ export function HeroHome({ content }: { content: StorefrontContent }) {
                   posterSrc={content.heroBackdropPosterSrc}
                   mobilePosterSrc={content.heroBackdropMobilePosterSrc}
                   className="home-hero-backdrop-media"
+                  priority
                 />
                 <span className="home-hero-backdrop-scrim" />
               </div>

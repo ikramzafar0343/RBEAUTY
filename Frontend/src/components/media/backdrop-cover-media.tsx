@@ -2,13 +2,13 @@
 
 import { useEffect, useState } from "react";
 
-import { CmsImage } from "@/components/media/cms-image";
+import { CmsImage, isPlaceholderAsset } from "@/components/media/cms-image";
 import {
   BACKDROP_MOBILE_MQ,
   resolveBackdropPoster,
   resolveBackdropSrc,
 } from "@/lib/backdrop-media";
-import { isVideoSrc } from "@/lib/media-src";
+import { isVideoSrc, toMediaUrl } from "@/lib/media-src";
 import { resolvePublicAssetSrc } from "@/lib/public-assets";
 
 export type BackdropCoverMediaProps = {
@@ -17,6 +17,8 @@ export type BackdropCoverMediaProps = {
   posterSrc?: string;
   mobilePosterSrc?: string;
   className: string;
+  /** Above-the-fold (hero) media: preload the image/poster as the LCP candidate. */
+  priority?: boolean;
 };
 
 /**
@@ -29,6 +31,7 @@ export function BackdropCoverMedia({
   posterSrc = "",
   mobilePosterSrc = "",
   className,
+  priority = false,
 }: BackdropCoverMediaProps) {
   const desktop = src.trim();
   const mobile = mobileSrc.trim();
@@ -44,61 +47,86 @@ export function BackdropCoverMedia({
         posterSrc={posterSrc}
         mobilePosterSrc={mobilePosterSrc}
         className={className}
+        priority={priority}
       />
     );
   }
 
-  const mobileImage = mobile && !isVideoSrc(mobile) ? resolvePublicAssetSrc(mobile) : "";
+  const mobileResolved = mobile && !isVideoSrc(mobile) ? resolvePublicAssetSrc(mobile) : "";
+  const mobileImage = mobileResolved && !isPlaceholderAsset(mobileResolved) ? toMediaUrl(mobileResolved) : "";
   if (!mobileImage) {
-    return <CmsImage src={desktop} alt="" fill sizes="100vw" className={className} />;
+    return <CmsImage src={desktop} alt="" fill sizes="100vw" preload={priority} className={className} />;
   }
 
   return (
     <picture style={{ display: "contents" }}>
       <source media={BACKDROP_MOBILE_MQ} srcSet={mobileImage} />
-      <CmsImage src={desktop} alt="" fill sizes="100vw" className={className} />
+      <CmsImage src={desktop} alt="" fill sizes="100vw" preload={priority} className={className} />
     </picture>
   );
 }
 
+const REDUCED_MOTION_MQ = "(prefers-reduced-motion: reduce)";
+
+/**
+ * Cover video. The server renders only the poster; the browser then picks the desktop or phone
+ * file once (no double download on phones) and the video fades in over the poster. With reduced
+ * motion the poster stays and no video is loaded.
+ */
 function BackdropCoverVideo({
   src,
   mobileSrc,
   posterSrc,
   mobilePosterSrc,
   className,
+  priority,
 }: {
   src: string;
   mobileSrc: string;
   posterSrc: string;
   mobilePosterSrc: string;
   className: string;
+  priority: boolean;
 }) {
-  const [activeSrc, setActiveSrc] = useState(src);
+  const [activeSrc, setActiveSrc] = useState<string | null>(null);
+  const [usingMobile, setUsingMobile] = useState(false);
 
   useEffect(() => {
-    const sync = () => setActiveSrc(resolveBackdropSrc(src, mobileSrc));
+    const viewport = window.matchMedia(BACKDROP_MOBILE_MQ);
+    const motion = window.matchMedia(REDUCED_MOTION_MQ);
+    const sync = () => {
+      const next = resolveBackdropSrc(src, mobileSrc);
+      setUsingMobile(Boolean(mobileSrc.trim()) && next === mobileSrc.trim());
+      setActiveSrc(motion.matches ? null : next);
+    };
     sync();
-    const mq = window.matchMedia(BACKDROP_MOBILE_MQ);
-    mq.addEventListener("change", sync);
-    return () => mq.removeEventListener("change", sync);
+    viewport.addEventListener("change", sync);
+    motion.addEventListener("change", sync);
+    return () => {
+      viewport.removeEventListener("change", sync);
+      motion.removeEventListener("change", sync);
+    };
   }, [src, mobileSrc]);
 
-  const usingMobile = Boolean(mobileSrc.trim()) && activeSrc === mobileSrc.trim();
   const poster = resolveBackdropPoster(posterSrc, mobilePosterSrc, usingMobile);
 
   return (
-    <video
-      key={activeSrc}
-      className={className}
-      src={activeSrc}
-      poster={poster || undefined}
-      muted
-      playsInline
-      loop
-      autoPlay
-      preload="metadata"
-      aria-hidden="true"
-    />
+    <>
+      {poster ? <CmsImage src={poster} alt="" fill sizes="100vw" preload={priority} className={className} /> : null}
+      {activeSrc ? (
+        <video
+          key={activeSrc}
+          className={className}
+          src={toMediaUrl(activeSrc)}
+          poster={poster || undefined}
+          muted
+          playsInline
+          loop
+          autoPlay
+          preload="metadata"
+          aria-hidden="true"
+        />
+      ) : null}
+    </>
   );
 }

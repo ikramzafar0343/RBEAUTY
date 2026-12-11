@@ -36,6 +36,15 @@ function rewriteUploadsToMedia(src: string): string {
   return `/media/${file}`;
 }
 
+/**
+ * Bundled `*.blk1.*` files are solid-black stand-ins for brand photos that were never supplied.
+ * Rendering them shows black boxes on the storefront, so they are treated as "no image" until
+ * admin uploads a real photo.
+ */
+export function isPlaceholderAsset(src: string): boolean {
+  return /^\/assets\/images\/[^/?#]+\.blk1\.(?:png|jpe?g|webp)(?:[?#].*)?$/i.test(pathOnly(src));
+}
+
 function shouldSkipOptimization(src: string): boolean {
   if (src.startsWith("blob:") || src.startsWith("data:")) {
     return true;
@@ -84,7 +93,7 @@ export function CmsImage({
   preload?: boolean;
 }) {
   const resolved = resolvePublicAssetSrc(String(src ?? "").trim());
-  if (!resolved) {
+  if (!resolved || isPlaceholderAsset(resolved)) {
     return null;
   }
 
