@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -102,6 +102,12 @@ export function writeLocalEnvIfMissing() {
         "",
       ].join("\n"),
     );
+    wrote = true;
+  }
+  // Older local .env files predate encrypted admin secrets (Stripe / AI keys): add the key once.
+  if (!readEnvValue(backendEnv, "SECRETS_ENCRYPTION_KEY")) {
+    const text = readFileSync(backendEnv, "utf8");
+    appendFileSync(backendEnv, `${text.endsWith("\n") ? "" : "\n"}SECRETS_ENCRYPTION_KEY=${randomBytes(32).toString("hex")}\n`);
     wrote = true;
   }
   if (!existsSync(frontendEnv)) {
