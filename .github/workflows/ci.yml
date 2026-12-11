@@ -82,20 +82,20 @@ jobs:
       postgres:
         image: postgres:16-alpine
         env:
-          POSTGRES_DB: musafir_test
-          POSTGRES_USER: musafir
-          POSTGRES_PASSWORD: musafir_test
+          POSTGRES_DB: rbeauty_test
+          POSTGRES_USER: rbeauty
+          POSTGRES_PASSWORD: rbeauty_test
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U musafir -d musafir_test"
+          --health-cmd "pg_isready -U rbeauty -d rbeauty_test"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
     env:
       NODE_ENV: test
-      DATABASE_URL: postgresql://musafir:musafir_test@127.0.0.1:5432/musafir_test
-      DATABASE_MIGRATE_URL: postgresql://musafir:musafir_test@127.0.0.1:5432/musafir_test
+      DATABASE_URL: postgresql://rbeauty:rbeauty_test@127.0.0.1:5432/rbeauty_test
+      DATABASE_MIGRATE_URL: postgresql://rbeauty:rbeauty_test@127.0.0.1:5432/rbeauty_test
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
