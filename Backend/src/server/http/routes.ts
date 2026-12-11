@@ -15,6 +15,7 @@
  *   4. `npm test` runs routes.test.ts, which also fails if a handler file is unregistered.
  */
 import { STOREFRONT_BODY_BYTES } from "@/schemas/storefront";
+import { SUPPORT_UPLOAD_BODY_BYTES } from "@/schemas/support";
 import * as accountAddressesDelete from "@/server/api/account/addresses-delete";
 import * as accountAddressesList from "@/server/api/account/addresses-list";
 import * as accountAddressesSave from "@/server/api/account/addresses-save";
@@ -72,6 +73,38 @@ import * as ordersList from "@/server/api/orders/list";
 import * as ordersLookup from "@/server/api/orders/lookup";
 import * as paymentsCardSession from "@/server/api/payments/card-session";
 import * as paymentsConfig from "@/server/api/payments/config";
+import * as supportConfig from "@/server/api/support/config";
+import * as supportConversation from "@/server/api/support/conversation";
+import * as supportMessages from "@/server/api/support/messages";
+import * as supportHandoff from "@/server/api/support/handoff";
+import * as supportSolved from "@/server/api/support/solved";
+import * as supportContact from "@/server/api/support/contact";
+import * as supportRating from "@/server/api/support/rating";
+import * as supportRead from "@/server/api/support/read";
+import * as supportAttachmentsUpload from "@/server/api/support/attachments-upload";
+import * as supportAttachmentsGet from "@/server/api/support/attachments-get";
+import * as adminSupportInbox from "@/server/api/admin/support/inbox";
+import * as adminSupportUnread from "@/server/api/admin/support/unread";
+import * as adminSupportConversationGet from "@/server/api/admin/support/conversation-get";
+import * as adminSupportConversationRead from "@/server/api/admin/support/conversation-read";
+import * as adminSupportConversationClaim from "@/server/api/admin/support/conversation-claim";
+import * as adminSupportConversationReply from "@/server/api/admin/support/conversation-reply";
+import * as adminSupportConversationStatus from "@/server/api/admin/support/conversation-status";
+import * as adminSupportConversationUpload from "@/server/api/admin/support/conversation-upload";
+import * as adminSupportAttachmentGet from "@/server/api/admin/support/attachment-get";
+import * as adminSupportSettingsGet from "@/server/api/admin/support/settings-get";
+import * as adminSupportSettingsSave from "@/server/api/admin/support/settings-save";
+import * as adminSupportFaqList from "@/server/api/admin/support/faq-list";
+import * as adminSupportFaqSave from "@/server/api/admin/support/faq-save";
+import * as adminSupportFaqDelete from "@/server/api/admin/support/faq-delete";
+import * as adminSupportUnmatched from "@/server/api/admin/support/unmatched";
+import * as adminSupportProvidersList from "@/server/api/admin/support/providers-list";
+import * as adminSupportProvidersSave from "@/server/api/admin/support/providers-save";
+import * as adminSupportProvidersDelete from "@/server/api/admin/support/providers-delete";
+import * as adminSupportProvidersTest from "@/server/api/admin/support/providers-test";
+import * as adminSupportSavedRepliesList from "@/server/api/admin/support/saved-replies-list";
+import * as adminSupportSavedRepliesAdd from "@/server/api/admin/support/saved-replies-add";
+import * as adminSupportSavedRepliesDelete from "@/server/api/admin/support/saved-replies-delete";
 import * as productsBestSellers from "@/server/api/products/best-sellers";
 import * as productsByIds from "@/server/api/products/by-ids";
 import * as productsBySkus from "@/server/api/products/by-skus";
@@ -137,6 +170,18 @@ export const ROUTES: readonly RegisteredRoute[] = [
   registerRoute(paymentsConfig),
   registerRoute(paymentsCardSession, { rateLimit: "orderLookup" }),
 
+  // Support chat (visitor token travels in X-Support-Token, set by the BFF)
+  registerRoute(supportConfig),
+  registerRoute(supportConversation, { rateLimit: "supportPoll" }),
+  registerRoute(supportMessages, { rateLimit: "supportMessage" }),
+  registerRoute(supportHandoff, { rateLimit: "supportMessage" }),
+  registerRoute(supportSolved, { rateLimit: "supportMessage" }),
+  registerRoute(supportContact, { rateLimit: "supportMessage" }),
+  registerRoute(supportRating, { rateLimit: "supportMessage" }),
+  registerRoute(supportRead, { rateLimit: "supportPoll" }),
+  registerRoute(supportAttachmentsUpload, { rateLimit: "supportUpload", successStatus: 201, maxBodyBytes: SUPPORT_UPLOAD_BODY_BYTES }),
+  registerRoute(supportAttachmentsGet, { rateLimit: "supportPoll" }),
+
   // Contact & newsletter
   registerRoute(contactCreate, { rateLimit: "contact", successStatus: 201 }),
   registerRoute(newsletterCreate, { rateLimit: "newsletter" }),
@@ -173,5 +218,27 @@ export const ROUTES: readonly RegisteredRoute[] = [
   registerRoute(adminStorefrontPublish),
   registerRoute(adminStorefrontDiscard),
   registerRoute(adminUploads, { rateLimit: "adminMedia", successStatus: 201, maxBodyBytes: ADMIN_UPLOAD_BODY_BYTES }),
+  registerRoute(adminSupportInbox),
+  registerRoute(adminSupportUnread),
+  registerRoute(adminSupportConversationGet),
+  registerRoute(adminSupportConversationRead),
+  registerRoute(adminSupportConversationClaim),
+  registerRoute(adminSupportConversationReply),
+  registerRoute(adminSupportConversationStatus),
+  registerRoute(adminSupportConversationUpload, { rateLimit: "adminMedia", maxBodyBytes: SUPPORT_UPLOAD_BODY_BYTES }),
+  registerRoute(adminSupportAttachmentGet),
+  registerRoute(adminSupportSettingsGet),
+  registerRoute(adminSupportSettingsSave),
+  registerRoute(adminSupportFaqList),
+  registerRoute(adminSupportFaqSave),
+  registerRoute(adminSupportFaqDelete),
+  registerRoute(adminSupportUnmatched),
+  registerRoute(adminSupportProvidersList),
+  registerRoute(adminSupportProvidersSave),
+  registerRoute(adminSupportProvidersDelete),
+  registerRoute(adminSupportProvidersTest),
+  registerRoute(adminSupportSavedRepliesList),
+  registerRoute(adminSupportSavedRepliesAdd),
+  registerRoute(adminSupportSavedRepliesDelete),
   registerRoute(adminUploadsHeroVideo, { rateLimit: "adminMedia", successStatus: 201, maxBodyBytes: ADMIN_UPLOAD_BODY_BYTES }),
 ];

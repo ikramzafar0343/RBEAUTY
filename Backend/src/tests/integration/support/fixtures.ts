@@ -14,6 +14,10 @@ export function assertTestDatabase(): void {
 }
 
 const TRANSACTIONAL_TABLES = [
+  "support_attachment",
+  "support_message",
+  "support_unmatched_question",
+  "support_conversation",
   "stripe_webhook_event",
   "payment_refund",
   "payment_attempt",

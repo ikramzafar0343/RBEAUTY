@@ -49,6 +49,13 @@ export const ADMIN_NAV_GROUPS: readonly AdminNavGroup[] = [
         permissions: ["MANAGE_ORDERS"],
       },
       {
+        id: "support",
+        label: "Live chat",
+        href: "/admin/support",
+        icon: "support",
+        permissions: ["MANAGE_SUPPORT"],
+      },
+      {
         id: "products",
         label: "Products",
         href: "/admin/inventory",
@@ -89,6 +96,13 @@ export const ADMIN_NAV_GROUPS: readonly AdminNavGroup[] = [
         href: "/admin/settings/payments",
         icon: "payments",
         permissions: ["MANAGE_INTEGRATIONS"],
+      },
+      {
+        id: "support-settings",
+        label: "Chat assistant",
+        href: "/admin/settings/support",
+        icon: "support",
+        permissions: ["MANAGE_SUPPORT"],
       },
     ],
   },

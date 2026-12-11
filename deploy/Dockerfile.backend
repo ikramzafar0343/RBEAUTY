@@ -16,7 +16,7 @@ WORKDIR /app/Backend
 RUN npm ci \
   && npm run build \
   && npm prune --omit=dev \
-  && mkdir -p /app/Frontend/public/uploads \
+  && mkdir -p /app/Frontend/public/uploads /app/Backend/support-files \
   && chown -R rbeauty:rbeauty /app
 
 USER rbeauty

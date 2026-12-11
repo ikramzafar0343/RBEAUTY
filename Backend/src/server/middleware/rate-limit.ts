@@ -49,6 +49,12 @@ const FIXED_POLICIES = {
   customLogo: perWindow(3, 300),
   /** Authenticated admin media processing (uploads, hero video, background removal). */
   adminMedia: perWindow(30, 600),
+  /** Chat polling (every 3 s while open, 30 s for the badge). */
+  supportPoll: perWindow(60, 60),
+  /** Chat messages and actions: a fast typist, not a script. */
+  supportMessage: perWindow(20, 60),
+  /** Chat files: CPU (re-encode) and disk. */
+  supportUpload: perWindow(10, 600),
 } satisfies Record<string, RateLimitRule>;
 
 export type RateLimitPolicy = keyof typeof FIXED_POLICIES | "signed";

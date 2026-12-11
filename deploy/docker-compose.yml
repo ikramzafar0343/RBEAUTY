@@ -107,6 +107,7 @@ services:
       SEED_ADMIN_NAME: ${SEED_ADMIN_NAME:-RBEAUTY Admin}
       UPLOAD_MAX_FILE_SIZE: 41943040
       UPLOAD_DIR: /app/Frontend/public/uploads
+      SUPPORT_FILES_DIR: /app/Backend/support-files
       IMAGE_MAX_PIXELS: 40000000
       IMAGE_MAX_DIMENSION: 8192
       METRICS_TOKEN: ${METRICS_TOKEN:-}
@@ -125,6 +126,7 @@ services:
       SHUTDOWN_TIMEOUT_MS: 15000
     volumes:
       - uploads_data:/app/Frontend/public/uploads
+      - support_files:/app/Backend/support-files
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -222,3 +224,4 @@ services:
 volumes:
   postgres_data:
   uploads_data:
+  support_files:

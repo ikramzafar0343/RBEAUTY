@@ -6,6 +6,7 @@ import { BagDrawer } from "@/features/cart/bag-drawer";
 import { SiteFooter } from "@/features/navigation/site-footer";
 import { SiteHeader } from "@/features/navigation/site-header";
 import { NewsletterForm } from "@/features/newsletter/newsletter-form";
+import { ChatWidgetLoader } from "@/features/support/chat-widget-loader";
 import { resolveAndPruneCart } from "@/lib/resolve-cart";
 import { getStorefront } from "@/lib/storefront";
 import { readWishlist } from "@/lib/wishlist-cookie";
@@ -34,6 +35,7 @@ export default async function PublicLayout({ children }: { children: ReactNode }
         {children}
       </main>
       <SiteFooter content={storefront.content} newsletter={<NewsletterForm />} />
+      <ChatWidgetLoader />
     </div>
   );
 }

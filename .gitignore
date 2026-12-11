@@ -33,3 +33,6 @@ _tmp_*/
 .codex/
 agent-transcripts/
 .git-broken*/
+
+# Private support-chat attachments (F1)
+Backend/support-files/

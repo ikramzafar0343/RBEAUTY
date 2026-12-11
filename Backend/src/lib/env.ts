@@ -69,6 +69,8 @@ const envSchema = z
     /** Per-file admin upload cap; at most 40 MiB (the route body ceiling, see upload-limits.ts). */
     UPLOAD_MAX_FILE_SIZE: positiveInt.max(40 * 1024 * 1024),
     UPLOAD_DIR: z.string().min(1),
+    /** Private chat attachments (never under a public directory). */
+    SUPPORT_FILES_DIR: z.string().min(1).default("./support-files"),
     /** Decoded-image ceiling for every sharp pipeline (decompression-bomb guard). */
     IMAGE_MAX_PIXELS: positiveInt.max(100_000_000).default(40_000_000),
     IMAGE_MAX_DIMENSION: positiveInt.max(20_000).default(8_192),
