@@ -151,18 +151,10 @@
   .luxury-button-solid:hover,
   .luxury-button-outline:hover,
   .product-card-still,
-  .product-card-glow,
   .product-card .product-card-cta.vd-pill-cta,
   .product-card:hover .product-card-still {
     transition: none;
     transform: none;
-  }
-
-  .product-card-glow,
-  .product-card:hover .product-card-glow,
-  .product-card:focus-within .product-card-glow {
-    opacity: 0.82;
-    transform: translate(-50%, -50%) scale(0.96);
   }
 
   .product-card .product-card-cta.vd-pill-cta {

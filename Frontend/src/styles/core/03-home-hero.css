@@ -186,51 +186,12 @@
     filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.22));
   }
 
-  .shop-range-card-glow {
-    position: absolute;
-    left: 50%;
-    top: 48%;
-    z-index: 0;
-    display: var(--card-glow-display, block);
-    width: calc(min(78%, 16.5rem) * var(--card-glow-scale, 1));
-    aspect-ratio: 1;
-    border-radius: 50%;
-    /* Store default from Admin → Online store; per-collection override set inline. */
-    background: radial-gradient(
-      circle,
-      color-mix(in srgb, var(--card-glow-color, #111111) var(--card-glow-core, 52%), white) 0%,
-      color-mix(in srgb, var(--card-glow-color, #111111) var(--card-glow-mid, 34%), transparent) 48%,
-      transparent 74%
-    );
-    transform: translate(-50%, -50%) scale(0.96);
-    opacity: 0.88;
-    pointer-events: none;
-    transition:
-      opacity 400ms var(--shop-card-ease),
-      transform 400ms var(--shop-card-ease);
-  }
-
   .shop-range-card-product {
     position: relative;
     z-index: 1;
     width: 100%;
     height: min(18rem, 46vw);
     max-height: 20rem;
-  }
-
-  .shop-range-card-product::after {
-    content: "";
-    position: absolute;
-    left: 50%;
-    top: 58%;
-    z-index: 0;
-    width: min(68%, 12rem);
-    height: 28%;
-    border-radius: 50%;
-    display: var(--card-shadow-display, block);
-    background: radial-gradient(ellipse, rgba(17, 17, 17, 0.18) 0%, transparent 72%);
-    transform: translate(-50%, -50%);
-    pointer-events: none;
   }
 
   .shop-range-card-image {
