@@ -174,3 +174,10 @@
     opacity: 1;
   }
 }
+
+.support-chat-see-all {
+  display: inline-block;
+  margin-top: 0.15rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}

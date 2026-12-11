@@ -2270,6 +2270,40 @@
         }
       }
     },
+    "/support/end": {
+      "post": {
+        "operationId": "supportEnd",
+        "tags": [
+          "Support"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataEnvelope"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-max-body-bytes": "262144",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
     "/support/handoff": {
       "post": {
         "operationId": "supportHandoff",

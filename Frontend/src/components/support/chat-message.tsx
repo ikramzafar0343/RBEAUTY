@@ -3,8 +3,8 @@
 import Link from "next/link";
 
 import { IconFile } from "@/components/icons/ui-icons";
-import { formatMoney } from "@/constants/commerce";
 import { type ChatAttachment, type ChatMessage, payloadOf, type QuickReply } from "@/components/support/chat-types";
+import { formatMoney } from "@/constants/commerce";
 import { cn } from "@/lib/cn";
 
 const TIME = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" });
@@ -74,6 +74,11 @@ function Extras({ message, onQuickReply }: { message: ChatMessage; onQuickReply:
             </li>
           ))}
         </ul>
+      ) : null}
+      {payload.link && /^\/(?!\/)/.test(payload.link.href) ? (
+        <Link href={payload.link.href} className="support-chat-link support-chat-see-all">
+          {payload.link.label} →
+        </Link>
       ) : null}
       {onQuickReply && payload.quickReplies && payload.quickReplies.length > 0 ? (
         <div className="support-chat-quick">

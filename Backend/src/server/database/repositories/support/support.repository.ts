@@ -245,8 +245,9 @@ export class SupportRepository {
     return result.rows[0] ?? null;
   }
 
-  async logUnmatched(conversationId: string, question: string): Promise<void> {
-    await query(`INSERT INTO support_unmatched_question (conversation_id, question) VALUES ($1, $2)`, [conversationId, question.slice(0, 500)]);
+  /** Runs on the caller's transaction: it holds the conversation row lock this insert's foreign key waits on. */
+  async logUnmatched(conversationId: string, question: string, client: PoolClient): Promise<void> {
+    await query(`INSERT INTO support_unmatched_question (conversation_id, question) VALUES ($1, $2)`, [conversationId, question.slice(0, 500)], client);
   }
 }
 

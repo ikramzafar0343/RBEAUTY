@@ -5,10 +5,15 @@
 export type AssistantProduct = { id: string; title: string; price: number; currency: string; image: string | null; inStock: boolean };
 export type AssistantOrder = { orderNumber: string; status: string; paymentStatus: string; trackingNumber: string | null; trackingUrl: string | null };
 export type AssistantFaq = { question: string; phrasings: readonly string[]; answer: string };
+export type AssistantCategory = { slug: string; label: string };
+export type AssistantLink = { href: string; label: string };
 
 export type AssistantDeps = {
   readonly faq: readonly AssistantFaq[];
   readonly searchProducts: (query: string) => Promise<readonly AssistantProduct[]>;
+  /** Active shop categories that have published products, in shop order. */
+  readonly listCategories: () => Promise<readonly AssistantCategory[]>;
+  readonly productsInCategory: (slug: string) => Promise<readonly AssistantProduct[]>;
   readonly lookupOrder: (orderNumber: string, email: string) => Promise<AssistantOrder | null>;
   readonly deliveryText: () => Promise<string>;
   readonly paymentText: () => Promise<string>;
@@ -16,16 +21,31 @@ export type AssistantDeps = {
 
 export type QuickReply = { label: string; text: string };
 
+/** Guided product finder: "Find a product" → pick a category → products from it. */
+const FIND_PRODUCT_TEXT = "I'd like to find a product";
+const SOMETHING_ELSE_TEXT = "I'm looking for something else";
+const CATEGORY_PREFIX = "Show me ";
+/** Steps of the finder; they guide rather than answer, so they don't count toward the hand-off limit. */
+export const NAVIGATION_INTENTS: ReadonlySet<string> = new Set(["product_browse", "product_describe"]);
+
 export type AssistantReply =
   | { kind: "handoff"; reason: "requested" | "complaint"; body: string }
-  | { kind: "answer"; intent: string; body: string; products?: readonly AssistantProduct[]; order?: AssistantOrder; quickReplies?: readonly QuickReply[] }
+  | {
+      kind: "answer";
+      intent: string;
+      body: string;
+      products?: readonly AssistantProduct[];
+      order?: AssistantOrder;
+      quickReplies?: readonly QuickReply[];
+      link?: AssistantLink;
+    }
   | { kind: "unmatched"; body: string; quickReplies: readonly QuickReply[] };
 
 export const DEFAULT_QUICK_REPLIES: readonly QuickReply[] = [
   { label: "Track my order", text: "Where is my order?" },
   { label: "Delivery", text: "How does delivery work?" },
   { label: "Payment", text: "How can I pay?" },
-  { label: "Find a product", text: "I am looking for a clipper" },
+  { label: "Find a product", text: FIND_PRODUCT_TEXT },
   { label: "Talk to a person", text: "I want to talk to a person" },
 ];
 
@@ -104,6 +124,90 @@ function scoreFaq(words: readonly string[], text: string, faq: AssistantFaq): nu
   return hits / meaningful.length;
 }
 
+const BROWSE_NOUNS = new Set(["product", "products", "browse", "catalog", "catalogue", "shop", "shopping", "items", "range", "gear"]);
+const BROWSE_FILLER = new Set([...BROWSE_NOUNS, "like", "buy", "see", "view", "recommend", "suggest", "would", "all", "your"]);
+const BROWSE_MORE: QuickReply = { label: "Browse categories", text: FIND_PRODUCT_TEXT };
+const SOMETHING_ELSE: QuickReply = { label: "Something else", text: SOMETHING_ELSE_TEXT };
+const PERSON: QuickReply = { label: "Talk to a person", text: "I want to talk to a person" };
+
+function meaningful(words: readonly string[]): string[] {
+  return words.filter((word) => !STOPWORDS.has(word));
+}
+
+/** "Find a product", "show me your products", "browse the shop" — a request to browse, naming nothing specific. */
+function isBrowseRequest(words: readonly string[]): boolean {
+  const rest = meaningful(words);
+  return rest.some((word) => BROWSE_NOUNS.has(word)) && rest.every((word) => BROWSE_FILLER.has(word));
+}
+
+function isSomethingElse(words: readonly string[]): boolean {
+  const rest = meaningful(words);
+  return rest.length === 2 && rest.includes("something") && rest.includes("else");
+}
+
+/** A category picked from the finder ("Show me Clippers & Trimmers") or named in full. */
+function matchCategory(text: string, categories: readonly AssistantCategory[]): AssistantCategory | null {
+  const words = meaningful(tokens(text.startsWith(CATEGORY_PREFIX) ? text.slice(CATEGORY_PREFIX.length) : text));
+  let best: { category: AssistantCategory; size: number } | null = null;
+  for (const category of categories) {
+    const label = meaningful(tokens(category.label));
+    const named = label.length > 0 && label.every((part) => words.some((word) => nearlyEqual(word, part)));
+    if ((named || words.join("-") === category.slug) && (!best || label.length > best.size)) {
+      best = { category, size: label.length };
+    }
+  }
+  return best?.category ?? null;
+}
+
+function describeReply(): AssistantReply {
+  return {
+    kind: "answer",
+    intent: "product_describe",
+    body: "No problem. Type the product name, brand or what you need it for (for example \"cordless fade clipper\") and I'll search the shop.",
+    quickReplies: [BROWSE_MORE],
+  };
+}
+
+async function browseReply(deps: AssistantDeps, body: string, skip?: string): Promise<AssistantReply> {
+  const categories = (await deps.listCategories()).filter((category) => category.slug !== skip).slice(0, 8);
+  if (categories.length === 0) {
+    return describeReply();
+  }
+  return {
+    kind: "answer",
+    intent: "product_browse",
+    body,
+    quickReplies: [...categories.map((category) => ({ label: category.label, text: `${CATEGORY_PREFIX}${category.label}` })), SOMETHING_ELSE],
+  };
+}
+
+async function categoryReply(category: AssistantCategory, deps: AssistantDeps): Promise<AssistantReply> {
+  const products = (await deps.productsInCategory(category.slug)).slice(0, 4);
+  if (products.length === 0) {
+    return browseReply(deps, `There's nothing in ${category.label} right now. Would you like to look at another category?`, category.slug);
+  }
+  return {
+    kind: "answer",
+    intent: "product_category",
+    body: `Here's a selection from ${category.label}. Tap a product for details, or see the full range.`,
+    products,
+    link: { href: `/collections/${category.slug}`, label: `See all ${category.label}` },
+    quickReplies: [{ label: "Another category", text: FIND_PRODUCT_TEXT }, { label: "Something specific", text: SOMETHING_ELSE_TEXT }, PERSON],
+  };
+}
+
+/** The guided product finder, or null when the message is not part of it. */
+async function productFinder(text: string, words: readonly string[], deps: AssistantDeps): Promise<AssistantReply | null> {
+  if (isSomethingElse(words)) {
+    return describeReply();
+  }
+  if (isBrowseRequest(words)) {
+    return browseReply(deps, "Happy to help you find the right gear. What are you shopping for?");
+  }
+  const category = matchCategory(text.trim(), await deps.listCategories());
+  return category ? categoryReply(category, deps) : null;
+}
+
 /** Answers one customer message. Never invents store facts: everything comes from `deps`. */
 export async function answerCustomer(text: string, deps: AssistantDeps): Promise<AssistantReply> {
   const words = tokens(text);
@@ -128,6 +232,10 @@ export async function answerCustomer(text: string, deps: AssistantDeps): Promise
       body: "I can check that. Please send your order number (for example MSF-261211-ABC123) and the email you used at checkout, in one message.",
     };
   }
+  const finder = await productFinder(text, words, deps);
+  if (finder) {
+    return finder;
+  }
   const bestFaq = deps.faq
     .map((faq) => ({ faq, score: scoreFaq(words, text, faq) }))
     .sort((a, b) => b.score - a.score)[0];
@@ -147,7 +255,13 @@ export async function answerCustomer(text: string, deps: AssistantDeps): Promise
   if (query.length >= 2) {
     const products = await deps.searchProducts(query);
     if (products.length > 0) {
-      return { kind: "answer", intent: "product", body: "Here is what I found in the shop:", products: products.slice(0, 4) };
+      return {
+        kind: "answer",
+        intent: "product",
+        body: "Here's what I found in the shop:",
+        products: products.slice(0, 4),
+        quickReplies: [BROWSE_MORE, PERSON],
+      };
     }
   }
   if (bestFaq && bestFaq.score >= 0.4) {

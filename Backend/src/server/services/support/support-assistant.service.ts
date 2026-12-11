@@ -4,11 +4,52 @@ import { logger } from "@/lib/logger";
 import { openSecret } from "@/lib/secret-box";
 import { orderQueries } from "@/server/database/repositories/order/order.queries";
 import { supportConfigRepository, type SupportSettingsRow } from "@/server/database/repositories/support/support-config.repository";
-import { AiProviderError, chatCompletion } from "@/server/support/ai-client";
-import { type AssistantDeps, type AssistantProduct, type AssistantReply, answerCustomer, redactPersonalData } from "@/server/support/assistant-engine";
+import { categoryService } from "@/server/services/categories/category.service";
 import { paymentSettingsService } from "@/server/services/payments/payment-settings.service";
 import { productService } from "@/server/services/products/product.service";
 import { storefrontService } from "@/server/services/storefront/storefront.service";
+import { AiProviderError, chatCompletion } from "@/server/support/ai-client";
+import {
+  answerCustomer,
+  type AssistantCategory,
+  type AssistantDeps,
+  type AssistantProduct,
+  type AssistantReply,
+  NAVIGATION_INTENTS,
+  redactPersonalData,
+} from "@/server/support/assistant-engine";
+
+type ShopProduct = Awaited<ReturnType<typeof productService.searchStorefront>>[number];
+
+function toAssistantProduct(product: ShopProduct, currency: string): AssistantProduct {
+  return {
+    id: product.id,
+    title: product.title,
+    price: product.effectivePrice,
+    currency,
+    image: product.images[0]?.url ?? null,
+    inStock: product.stock > 0,
+  };
+}
+
+/** Active categories with at least one published product (listActive does not carry product counts). */
+async function listCategories(): Promise<AssistantCategory[]> {
+  const categories = await categoryService.listActive();
+  const stocked = await Promise.all(
+    categories.map(async (category) => (await productService.list({ category: category.slug, limit: 1 })).products.length > 0),
+  );
+  return categories.filter((_, index) => stocked[index]).map((category) => ({ slug: category.slug, label: category.label }));
+}
+
+/** Newest published products in a category, in-stock ones first. */
+async function productsInCategory(slug: string): Promise<AssistantProduct[]> {
+  const currency = (await storefrontService.getPublished()).currency;
+  const { products } = await productService.list({ category: slug, limit: 12 });
+  return products
+    .map((product) => toAssistantProduct(product, currency))
+    .sort((a, b) => Number(b.inStock) - Number(a.inStock))
+    .slice(0, 4);
+}
 
 async function searchProducts(query: string): Promise<AssistantProduct[]> {
   const currency = (await storefrontService.getPublished()).currency;
@@ -16,14 +57,7 @@ async function searchProducts(query: string): Promise<AssistantProduct[]> {
   const seen = new Map<string, AssistantProduct>();
   for (const term of [query, ...words]) {
     for (const product of await productService.searchStorefront(term, 4)) {
-      seen.set(product.id, {
-        id: product.id,
-        title: product.title,
-        price: product.effectivePrice,
-        currency,
-        image: product.images[0]?.url ?? null,
-        inStock: product.stock > 0,
-      });
+      seen.set(product.id, toAssistantProduct(product, currency));
     }
     if (seen.size >= 4) {
       break;
@@ -68,7 +102,8 @@ export type AssistantOutcome = { reply: AssistantReply; aiUsed: boolean; aiFaile
  * first. On quota/timeout/errors the customer gets Layer 1's own answer; the failure is counted.
  */
 async function withAi(text: string, reply: AssistantReply, settings: SupportSettingsRow): Promise<AssistantOutcome> {
-  if (!settings.ai_enabled || !settings.active_provider_id || reply.kind === "handoff" || ("order" in reply && reply.order)) {
+  const guided = reply.kind === "answer" && NAVIGATION_INTENTS.has(reply.intent);
+  if (!settings.ai_enabled || !settings.active_provider_id || reply.kind === "handoff" || guided || ("order" in reply && reply.order)) {
     return { reply, aiUsed: false, aiFailed: false };
   }
   const provider = await supportConfigRepository.findProvider(settings.active_provider_id);
@@ -113,7 +148,7 @@ async function withAi(text: string, reply: AssistantReply, settings: SupportSett
 
 export async function runAssistant(text: string, settings: SupportSettingsRow): Promise<AssistantOutcome> {
   const faq = (await supportConfigRepository.listFaq(true)).map((row) => ({ question: row.question, phrasings: row.phrasings, answer: row.answer }));
-  const deps: AssistantDeps = { faq, searchProducts, lookupOrder, deliveryText, paymentText };
+  const deps: AssistantDeps = { faq, searchProducts, listCategories, productsInCategory, lookupOrder, deliveryText, paymentText };
   const reply = await answerCustomer(text, deps);
   return withAi(text, reply, settings);
 }

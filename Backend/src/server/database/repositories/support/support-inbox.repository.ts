@@ -17,13 +17,17 @@ export type InboxRow = {
 
 const TAB_FILTER: Record<InboxTab, string> = {
   waiting: "c.status = 'waiting'",
-  mine: "c.assigned_to = $2 AND c.status IN ('assigned', 'waiting_customer', 'waiting')",
+  mine: "c.assigned_to = $3 AND c.status IN ('assigned', 'waiting_customer', 'waiting')",
   open: "c.status IN ('waiting', 'assigned', 'waiting_customer')",
   assistant: "c.status = 'bot'",
   resolved: "c.status IN ('resolved', 'closed')",
 };
 
-/** Staff inbox queries: tab filters are fixed SQL fragments; the search term is a parameter. */
+/**
+ * Staff inbox queries: tab filters are fixed SQL fragments; the search term is a parameter.
+ * $1 = limit, $2 = search pattern, $3 = staff id (sent only for the "mine" tab, since Postgres
+ * rejects a parameter the statement never references: "could not determine data type").
+ */
 export class SupportInboxRepository {
   async list(input: { tab: InboxTab; staffId: string; search: string; limit: number }): Promise<InboxRow[]> {
     const pattern = input.search ? `%${input.search.replace(/[\\%_]/g, (char) => `\\${char}`)}%` : null;
@@ -36,10 +40,10 @@ export class SupportInboxRepository {
                  AND c.status <> 'bot') AS unread
        FROM support_conversation c LEFT JOIN account a ON a.id = c.assigned_to
        WHERE ${TAB_FILTER[input.tab]}
-         AND ($3::text IS NULL OR c.customer_name ILIKE $3 OR c.customer_email ILIKE $3 OR c.customer_phone ILIKE $3
-              OR c.verified_order_number ILIKE $3)
+         AND ($2::text IS NULL OR c.customer_name ILIKE $2 OR c.customer_email ILIKE $2 OR c.customer_phone ILIKE $2
+              OR c.verified_order_number ILIKE $2)
        ORDER BY c.last_message_at DESC LIMIT $1`,
-      [input.limit, input.staffId, pattern],
+      input.tab === "mine" ? [input.limit, pattern, input.staffId] : [input.limit, pattern],
     );
     return result.rows;
   }
