@@ -6,21 +6,24 @@ import { PRODUCT_CARD_COATS } from "@/constants/storefront";
 import { Button, ButtonLink } from "@/features/admin/ui/Button";
 import { Field, Select } from "@/features/admin/ui/Field";
 
-import { BackdropFields, type BackdropCopy } from "../fields/BackdropFields";
+import { type BackdropCopy,BackdropFields } from "../fields/BackdropFields";
 import { HeroVideoField } from "../fields/HeroVideoField";
 import { MediaField } from "../fields/MediaField";
 import { ColorField, ItemPanel, SettingsGroup, TextAreaField, TextField } from "../fields/TextFields";
 import { moveItem, type SectionEditorProps } from "../model/editorState";
 
+/** Store card colours offered as swatches (hero stage and best-seller cards). */
+const BACKDROP_PRESETS = [
+  { label: "Silver", color: PRODUCT_CARD_COATS[0] ?? "#d0d5d2" },
+  { label: "Taupe", color: PRODUCT_CARD_COATS[1] ?? "#8e8a86" },
+  { label: "Cool grey", color: PRODUCT_CARD_COATS[2] ?? "#c5c9cc" },
+];
+
 const HERO_BACKDROP_COPY: BackdropCopy = {
   colorLabel: "Stage colour",
   colorHint: "Solid fill for the whole hero stage.",
   imageHint: "Full-bleed cover photo. Use a wide landscape shot for best results.",
-  presets: [
-    { label: "Silver", color: PRODUCT_CARD_COATS[0] ?? "#d0d5d2" },
-    { label: "Taupe", color: PRODUCT_CARD_COATS[1] ?? "#8e8a86" },
-    { label: "Cool grey", color: PRODUCT_CARD_COATS[2] ?? "#c5c9cc" },
-  ],
+  presets: BACKDROP_PRESETS,
 };
 
 export function HeroSettings({ document, setContent }: SectionEditorProps) {

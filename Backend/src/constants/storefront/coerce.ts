@@ -1,6 +1,6 @@
 import { brandName } from "@/constants/brand";
 import { DEFAULT_STOREFRONT_THEME, resolveHorseCoatColor } from "@/constants/storefront/palette";
-import { HERO_BACKDROP_MODES, SHOP_CATEGORY_ICONS, type HeroBackdropMode } from "@/constants/storefront/types";
+import { HERO_BACKDROP_MODES, type HeroBackdropMode,SHOP_CATEGORY_ICONS } from "@/constants/storefront/types";
 import { resolvePublicAssetSrc } from "@/lib/public-assets";
 
 /** Primitive coercions for untrusted stored storefront JSON. */

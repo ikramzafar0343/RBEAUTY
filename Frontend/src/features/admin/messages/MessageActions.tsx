@@ -5,8 +5,8 @@ import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { toast } from "sonner";
 
-import type { ContactMessage, ContactStatus } from "@/lib/api/contact";
 import { Button, ButtonLink } from "@/features/admin/ui/Button";
+import type { ContactMessage, ContactStatus } from "@/lib/api/contact";
 
 import { setContactStatusAction } from "./actions";
 import { DeleteMessageButton } from "./DeleteMessageButton";

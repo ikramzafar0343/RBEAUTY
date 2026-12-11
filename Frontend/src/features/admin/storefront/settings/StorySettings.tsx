@@ -5,7 +5,7 @@ import { useId } from "react";
 import { PRODUCT_CARD_COATS, PRODUCT_HIGHLIGHT_ICONS } from "@/constants/storefront";
 import { Field, Select } from "@/features/admin/ui/Field";
 
-import { BackdropFields, type BackdropCopy } from "../fields/BackdropFields";
+import { type BackdropCopy,BackdropFields } from "../fields/BackdropFields";
 import { MediaField } from "../fields/MediaField";
 import { ItemPanel, SettingsGroup, TextAreaField, TextField } from "../fields/TextFields";
 import { replaceAt, type SectionEditorProps } from "../model/editorState";

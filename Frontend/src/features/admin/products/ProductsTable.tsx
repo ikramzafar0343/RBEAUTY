@@ -3,8 +3,8 @@ import { ImageOff, Pencil } from "lucide-react";
 import { CmsImage } from "@/components/media/cms-image";
 import { CATEGORY_LABELS } from "@/constants/catalog";
 import { formatMoney } from "@/constants/commerce";
-import { ProductStatusBadge, StockBadge } from "@/features/admin/ui/StatusBadge";
 import { ButtonLink } from "@/features/admin/ui/Button";
+import { ProductStatusBadge, StockBadge } from "@/features/admin/ui/StatusBadge";
 import { RowLink, Table, Td, Th, Tr } from "@/features/admin/ui/Table";
 import type { SerializedProduct } from "@/types/product";
 

@@ -13,8 +13,8 @@ import { cn } from "@/lib/cn";
 
 import { setContactStatusAction } from "./actions";
 import { DeleteMessageButton } from "./DeleteMessageButton";
-import { MessageActions } from "./MessageActions";
 import { contactMailtoHref } from "./mailto";
+import { MessageActions } from "./MessageActions";
 
 const STATUS_TONE = {
   new: "info",

@@ -8,8 +8,8 @@ import { formatSupportContactsLine, SUPPORT_CONTACTS, SUPPORT_EMAIL } from "@/co
 import { OrderSummary } from "@/features/orders/order-summary";
 import { PaymentStatusPoller } from "@/features/orders/payment-status-poller";
 import { orderService } from "@/lib/api/orders";
-import { paymentService } from "@/lib/api/payments";
 import { orderNumberSchema } from "@/lib/api/path";
+import { paymentService } from "@/lib/api/payments";
 import { AppError } from "@/lib/app-error";
 import { readOrderReceipt } from "@/lib/order-receipt-cookie";
 import { pageMetadata } from "@/lib/seo/metadata";

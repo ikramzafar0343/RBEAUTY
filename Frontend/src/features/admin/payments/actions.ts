@@ -5,7 +5,7 @@ import { z } from "zod";
 
 import type { ActionResult } from "@/features/admin/model/actionResult";
 import { runAdminAction } from "@/features/admin/server/runAdminAction";
-import { type PaymentSettings, paymentService, type RefundRecord } from "@/lib/api/payments";
+import { paymentService, type PaymentSettings, type RefundRecord } from "@/lib/api/payments";
 import { parseSchema } from "@/lib/parse-schema";
 
 const version = z.number().int().min(1);
