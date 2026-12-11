@@ -134,9 +134,13 @@ nginx -t && systemctl reload nginx
 
 ```bash
 cd /opt/rbeauty
+C="docker compose -f deploy/docker-compose.yml --env-file deploy/.env"
 git fetch origin && git checkout main && git pull --ff-only
-docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d --build
-docker compose -f deploy/docker-compose.yml --env-file deploy/.env run --rm migrate
+$C config -q                     # fails early if deploy/.env is missing a required value
+mkdir -p /var/backups/rbeauty
+$C exec -T postgres pg_dump -U musafir -Fc musafir > /var/backups/rbeauty/pre-deploy-$(date -u +%Y%m%dT%H%M%SZ).dump
+$C build                         # build first, so migrate runs the NEW migrations
+$C run --rm migrate && $C up -d  # restart only if migrations succeeded
 curl -sS http://127.0.0.1:5040/api/v1/health/ready
 ```
 
