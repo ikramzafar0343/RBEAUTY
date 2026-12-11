@@ -59,6 +59,16 @@ EMAIL_FROM=RBEAUTY <sales@rbeautyusa.com>
 SEED_ADMIN_EMAIL=admin@rbeautyusa.com
 SEED_ADMIN_PASSWORD=CHANGE_ME_STRONG_11plus
 ADMIN_PASSCODE=4827
+SECRETS_ENCRYPTION_KEY=replace-with-openssl-rand-hex-32
+# Order/support notifications (without one of these, every notification is skipped)
+SMTP_HOST=
+SMTP_PORT=465
+SMTP_SECURE=true
+SMTP_USER=
+SMTP_PASS=
+WHATSAPP_PROVIDER=auto
+ULTRAMSG_INSTANCE_ID=
+ULTRAMSG_TOKEN=
 EOF
 nano deploy/.env
 ```
@@ -70,9 +80,10 @@ openssl rand -hex 32   # HMAC_SIGNING_SECRET
 openssl rand -hex 32   # SESSION_SECRET
 openssl rand -hex 24   # POSTGRES_PASSWORD
 openssl rand -hex 24   # POSTGRES_APP_PASSWORD
+openssl rand -hex 32   # SECRETS_ENCRYPTION_KEY (encrypts Stripe / AI keys saved in admin)
 ```
 
-Update `deploy/postgres/init-roles.sql` password for `musafir_app` to match `POSTGRES_APP_PASSWORD` **before first** `postgres` volume create (or `ALTER ROLE` after).
+`deploy/postgres/init-roles.sh` creates `musafir_app` with `POSTGRES_APP_PASSWORD` on the **first** `postgres` volume boot. For an existing volume, run `ALTER ROLE musafir_app PASSWORD ...` yourself.
 
 Also sync Backend/.env if you seed/admin tools expect it:
 

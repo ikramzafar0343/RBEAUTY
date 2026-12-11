@@ -48,12 +48,6 @@ export function HeroHome({ content }: { content: StorefrontContent }) {
                 <span className="home-hero-backdrop-scrim" />
               </div>
 
-              <div className="home-hero-entrance" aria-hidden="true">
-                <span className="home-hero-decor home-hero-decor--ring" />
-                <span className="home-hero-decor home-hero-decor--stroke" />
-                <span className="home-hero-accent-dot" />
-              </div>
-
               <div className="home-hero-intro-anchor" aria-hidden="true">
                 <div className="home-hero-intro-motion">
                   <div className="home-hero-intro-mask">

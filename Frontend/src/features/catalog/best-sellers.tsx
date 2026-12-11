@@ -137,6 +137,7 @@ export function BestSellers({ items, currency = "USD" }: { items: ResolvedBestSe
                           images: item.images,
                           tileColor: item.color,
                           bestSeller: true,
+                          glow: item.glow,
                         }}
                       />
                     </div>

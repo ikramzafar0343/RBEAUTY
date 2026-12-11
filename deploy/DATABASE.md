@@ -24,7 +24,7 @@ docker compose -f deploy/docker-compose.yml up -d postgres
 docker compose -f deploy/docker-compose.yml run --rm migrate
 ```
 
-First volume boot runs `deploy/postgres/init-roles.sql` (creates `musafir_app`). Default password is `CHANGE_ME` — set `POSTGRES_PASSWORD` / `POSTGRES_APP_PASSWORD` and update the role password before going live.
+First volume boot runs `deploy/postgres/init-roles.sh`, which creates `musafir_app` with `POSTGRES_APP_PASSWORD` (it refuses an empty or `CHANGE_ME` value). Existing volumes: `ALTER ROLE musafir_app PASSWORD ...`. Note: migration 0021 mentions an older script path; migrations are checksummed, so that comment is left unchanged.
 
 ## Migrate
 

@@ -3,6 +3,8 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { loadDotEnv } from "@/lib/load-dot-env";
 import { logger } from "@/lib/logger";
 import { closePool } from "@/server/database/pool";
+import { isMailConfigured } from "@/server/mail/mailer";
+import { configuredWhatsAppProvider } from "@/server/messaging/whatsapp";
 import { runRetention } from "@/server/jobs/retention";
 import { DEFAULT_OUTBOX_OPTIONS, processOutboxBatch } from "@/server/notifications/outbox-processor";
 
@@ -64,8 +66,19 @@ function shutdown(signal: string): void {
 process.on("SIGTERM", () => shutdown("SIGTERM"));
 process.on("SIGINT", () => shutdown("SIGINT"));
 
+/** Without any channel every notification is marked "skipped": make that loud at startup. */
+function reportNotificationChannels(): void {
+  const channels = { email: isMailConfigured(), whatsapp: configuredWhatsAppProvider() !== null };
+  if (!channels.email && !channels.whatsapp) {
+    logger.error(channels, "No notification channel configured: set SMTP_* or WhatsApp variables; order notifications will be skipped");
+    return;
+  }
+  logger.info(channels, "Notification channels");
+}
+
 async function main(): Promise<void> {
   logger.info("Worker started (outbox + retention)");
+  reportNotificationChannels();
   await Promise.all([outboxLoop(), retentionLoop()]);
   await closePool();
   logger.info("Worker stopped");

@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { GLOW_MODES } from "@/constants/card-glow";
 import type { CommerceSettings } from "@/constants/commerce";
 import { customizationSchema } from "@/schemas/order";
 import type { Pagination } from "@/types/api";
@@ -45,6 +46,8 @@ export const productSchema: z.ZodType<SerializedProduct> = z.object({
   returnPolicy: z.string(),
   sizes: z.array(z.string()),
   tileColor: z.string().nullable(),
+  glowMode: z.enum(GLOW_MODES).default("default"),
+  glowColor: z.string().nullable().default(null),
   colors: z.array(z.object({ name: z.string(), hex: z.string() })),
   images: z.array(productImageSchema),
   variants: z.array(z.unknown()),

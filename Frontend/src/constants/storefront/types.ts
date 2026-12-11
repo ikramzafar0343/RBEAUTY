@@ -1,3 +1,5 @@
+import type { GlowOverride, StoreCardGlow } from "@/constants/card-glow";
+
 /** Storefront CMS document types and fixed slot ids. */
 export type StorefrontTheme = {
   bg: string;
@@ -142,6 +144,8 @@ export type StorefrontShopCategory = {
   icon: string;
   color: string;
   hidden: boolean;
+  /** Card glow override from Admin → Collections (F6); omitted = store default. */
+  glow?: GlowOverride;
 };
 
 export const SHOP_CATEGORY_ICONS = ["leather", "stitch", "balance", "shield"] as const;
@@ -234,6 +238,8 @@ export type StorefrontContent = {
   /** Poster when mobile hero backdrop is a video. */
   heroBackdropMobilePosterSrc: string;
   productCardColors: string[];
+  /** Store-wide glow behind card photos; products and categories can override it (F6). */
+  cardGlow: StoreCardGlow;
   navLinks: StorefrontNavLink[];
   shopCategories: StorefrontShopCategory[];
   megaMenus: Record<MegaMenuId, StorefrontMegaMenu>;

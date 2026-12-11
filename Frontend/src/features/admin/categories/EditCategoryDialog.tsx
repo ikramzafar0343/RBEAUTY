@@ -4,12 +4,14 @@ import { Pencil } from "lucide-react";
 import { type FormEvent, useState, useTransition } from "react";
 import { toast } from "sonner";
 
+import type { GlowMode } from "@/constants/card-glow";
 import { PRODUCT_CARD_COATS } from "@/constants/storefront";
 import { MediaField } from "@/features/admin/storefront/fields/MediaField";
 import { ColorField } from "@/features/admin/storefront/fields/TextFields";
 import { Button } from "@/features/admin/ui/Button";
 import { Dialog } from "@/features/admin/ui/Dialog";
 import { Field, Input, Textarea } from "@/features/admin/ui/Field";
+import { GlowOverrideField } from "@/features/admin/ui/GlowOverrideField";
 import { Switch } from "@/features/admin/ui/Switch";
 import type { CategoryRow } from "@/lib/api/categories";
 
@@ -29,6 +31,8 @@ export function EditCategoryButton({ category }: { category: CategoryRow }) {
   const [imageUrl, setImageUrl] = useState(category.imageUrl);
   const [cardColor, setCardColor] = useState<string>(category.cardColor || (PRODUCT_CARD_COATS[0] ?? "#E8E8E8"));
   const [showOnHomepage, setShowOnHomepage] = useState(category.showOnHomepage);
+  const [glowMode, setGlowMode] = useState<GlowMode>(category.glowMode);
+  const [glowColor, setGlowColor] = useState(category.glowColor ?? "");
   const [isActive, setIsActive] = useState(category.isActive);
   const [pending, startTransition] = useTransition();
 
@@ -39,6 +43,8 @@ export function EditCategoryButton({ category }: { category: CategoryRow }) {
     setImageUrl(category.imageUrl ?? "");
     setCardColor(category.cardColor || (PRODUCT_CARD_COATS[0] ?? "#E8E8E8"));
     setShowOnHomepage(category.showOnHomepage);
+    setGlowMode(category.glowMode);
+    setGlowColor(category.glowColor ?? "");
     setIsActive(category.isActive);
     setOpen(true);
   };
@@ -53,6 +59,8 @@ export function EditCategoryButton({ category }: { category: CategoryRow }) {
         imageUrl: imageUrl.trim(),
         cardColor: cardColor.trim(),
         showOnHomepage,
+        glowMode,
+        glowColor: glowMode === "custom" ? glowColor : "",
         isActive,
       });
       if (!result.ok) {
@@ -111,9 +119,20 @@ export function EditCategoryButton({ category }: { category: CategoryRow }) {
             value={imageUrl}
             fit="contain"
             defaultCutout
+            frameColor={cardColor}
             onChange={(src) => setImageUrl(src)}
           />
           <ColorField label="Card colour" value={cardColor} presets={COLOR_PRESETS} onChange={setCardColor} />
+          <GlowOverrideField
+            id={`edit-glow-${category.id}`}
+            mode={glowMode}
+            color={glowColor}
+            hint="Overrides the store glow on this collection's homepage tile."
+            onChange={(mode, color) => {
+              setGlowMode(mode);
+              setGlowColor(color);
+            }}
+          />
           <Switch
             id={`edit-show-home-${category.id}`}
             checked={showOnHomepage}

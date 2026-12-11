@@ -6,6 +6,7 @@ import { brandName } from "@/constants/brand";
 import { normalizeCategoryFilter } from "@/constants/catalog";
 import { COLLECTION_HEROES } from "@/constants/site";
 import { CatalogEmptyState } from "@/features/catalog/catalog-empty-state";
+import { COLLECTION_SORTS, CollectionSortNav } from "@/features/catalog/collection-sort";
 import { toCatalogProduct } from "@/features/catalog/map-product";
 import type { CatalogProduct } from "@/features/catalog/product-card";
 import { ProductGrid } from "@/features/catalog/product-grid";
@@ -14,13 +15,6 @@ import { categoryService } from "@/lib/api/categories";
 import { productService } from "@/lib/api/products";
 import { getStorefront } from "@/lib/storefront";
 import { readWishlist } from "@/lib/wishlist-cookie";
-
-const SORTS = [
-  { id: "newest", label: "Newest", shortLabel: "Newest", sort: "createdAt", order: "desc" as const },
-  { id: "price-asc", label: "Price low to high", shortLabel: "Price ↑", sort: "price", order: "asc" as const },
-  { id: "price-desc", label: "Price high to low", shortLabel: "Price ↓", sort: "price", order: "desc" as const },
-  { id: "title", label: "Name", shortLabel: "Name", sort: "title", order: "asc" as const },
-];
 
 const BEST_SELLERS_HERO = {
   first: "Best",
@@ -77,7 +71,7 @@ export async function CollectionView({
       }
     : stockHero!;
 
-  const selected = SORTS.find((item) => item.id === sort) ?? SORTS[0];
+  const selected = COLLECTION_SORTS.find((item) => item.id === sort) ?? COLLECTION_SORTS[0];
   const currentPage = Math.max(1, page);
   const basePath = bestSeller ? "/best-sellers" : `/collections/${slug}`;
 
@@ -230,29 +224,7 @@ export async function CollectionView({
               ) : null}
             </div>
             {products.length > 0 ? (
-              <nav className="collection-sort" aria-label="Sort products">
-                <span className="collection-sort-label" id="collection-sort-label">
-                  Sort by
-                </span>
-                <div className="collection-sort-track" role="list" aria-labelledby="collection-sort-label">
-                  {SORTS.map((item) => {
-                    const active = item.id === selected?.id;
-                    return (
-                      <Link
-                        key={item.id}
-                        href={`${basePath}?sort=${item.id}`}
-                        role="listitem"
-                        className={active ? "collection-sort-active" : "collection-sort-link"}
-                        aria-current={active ? "true" : undefined}
-                        title={item.label}
-                      >
-                        <span className="collection-sort-text collection-sort-text--full">{item.label}</span>
-                        <span className="collection-sort-text collection-sort-text--short">{item.shortLabel}</span>
-                      </Link>
-                    );
-                  })}
-                </div>
-              </nav>
+              <CollectionSortNav basePath={basePath} selectedId={selected?.id} />
             ) : null}
           </div>
         ) : null}

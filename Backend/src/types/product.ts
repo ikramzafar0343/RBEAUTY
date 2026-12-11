@@ -1,3 +1,5 @@
+import type { GlowMode } from "@/constants/card-glow";
+
 export type ProductImage = {
   readonly url: string;
   readonly alt: string;
@@ -33,6 +35,9 @@ export type ProductRecord = {
   readonly returnPolicy: string;
   readonly sizes: string[];
   readonly tileColor: string | null;
+  /** Card glow override (F6): default → category/store, custom → glowColor, off → none. */
+  readonly glowMode: GlowMode;
+  readonly glowColor: string | null;
   readonly colors: readonly ProductColor[];
   readonly images: readonly ProductImage[];
   readonly variants: readonly unknown[];

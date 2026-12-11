@@ -40,6 +40,13 @@ jobs:
       - name: Shared constants drift
         run: npm run check:shared
 
+      - name: 300-line limit
+        run: npm run check:max-lines
+
+      - name: Frontend import boundaries
+        run: npm run check:boundaries
+        working-directory: Frontend
+
       - name: Lint
         run: npm run lint
 
@@ -48,6 +55,19 @@ jobs:
 
       - name: Unit tests
         run: npm run test:unit
+
+      - name: Frontend production build
+        run: npm run build
+        working-directory: Frontend
+        env:
+          NODE_ENV: production
+          NEXT_TELEMETRY_DISABLED: "1"
+          APP_URL: https://rbeautyusa.com
+          API_URL: http://127.0.0.1:5000
+          API_PREFIX: /api/v1
+          HMAC_SIGNING_SECRET: ci-build-only-hmac-secret-0123456789abcdef0123456789
+          SESSION_SECRET: ci-build-only-session-secret-0123456789abcdef012345678
+          SESSION_TTL_SECONDS: "604800"
 
       - name: npm audit (high+)
         run: npm run audit

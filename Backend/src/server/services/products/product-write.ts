@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
 
+import { asGlowOverride } from "@/constants/card-glow";
 import { DEFAULT_RETURN_POLICY, DISCOUNT_TYPES, PRODUCT_STATUS } from "@/constants/catalog";
 import type { CreateProductInput } from "@/schemas/product";
 import type { ProductWrite } from "@/server/database/repositories/product/product.repository";
@@ -57,6 +58,10 @@ export function toProductWrite(payload: ProductFields, slug: string, sku: string
     returnPolicy: (payload.returnPolicy ?? existing?.returnPolicy ?? DEFAULT_RETURN_POLICY).trim() || DEFAULT_RETURN_POLICY,
     sizes: resolveSizes(payload, existing, includes),
     tileColor: payload.tileColor === undefined ? (existing?.tileColor ?? null) : payload.tileColor,
+    ...asGlowOverride(
+      payload.glowMode ?? existing?.glowMode ?? "default",
+      payload.glowColor === undefined ? (existing?.glowColor ?? null) : payload.glowColor,
+    ),
     bestSeller: payload.bestSeller ?? existing?.bestSeller ?? false,
     stock: payload.stock ?? existing?.stock ?? 0,
     status: payload.status ?? existing?.status ?? PRODUCT_STATUS.DRAFT,

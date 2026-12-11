@@ -5,6 +5,7 @@ import { Eye, EyeOff, Plus, Trash2 } from "lucide-react";
 import { DEFAULT_STOREFRONT_THEME, PRODUCT_CARD_COATS, type StorefrontTheme } from "@/constants/storefront";
 import { Button } from "@/features/admin/ui/Button";
 
+import { CardGlowFields } from "../fields/CardGlowFields";
 import { MediaField } from "../fields/MediaField";
 import { ColorField, ItemPanel, SettingsGroup, TextField } from "../fields/TextFields";
 import { replaceAt, type SectionEditorProps } from "../model/editorState";
@@ -53,6 +54,12 @@ export function ThemeSettings({ document, setTheme, setContent }: SectionEditorP
             }
           />
         ))}
+      </SettingsGroup>
+      <SettingsGroup
+        title="Card glow"
+        description="The soft glow behind photos on collection tiles and product cards. Each collection and product can override it."
+      >
+        <CardGlowFields value={document.content.cardGlow} onChange={(next) => setContent("cardGlow", next)} />
       </SettingsGroup>
     </>
   );

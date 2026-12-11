@@ -10,6 +10,7 @@ import { PRODUCT_CARD_COATS } from "@/constants/storefront";
 import { Card, CardBody, CardHeader } from "@/features/admin/ui/Card";
 import { ColorInput } from "@/features/admin/ui/ColorInput";
 import { Field } from "@/features/admin/ui/Field";
+import { GlowOverrideField } from "@/features/admin/ui/GlowOverrideField";
 import { Switch } from "@/features/admin/ui/Switch";
 import { uploadAdminMedia } from "@/lib/upload-client";
 
@@ -194,6 +195,17 @@ export function MediaSection({ draft, errors, update }: ProductSectionProps) {
             invalid={Boolean(errors.tileColor)}
           />
         </Field>
+        <GlowOverrideField
+          id="product-glow-mode"
+          mode={draft.glowMode}
+          color={draft.glowColor}
+          hint="Overrides the collection and store glow on this product's cards."
+          error={errors.glowColor}
+          onChange={(mode, color) => {
+            update("glowMode", mode);
+            update("glowColor", color);
+          }}
+        />
       </CardBody>
     </Card>
   );

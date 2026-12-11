@@ -88,7 +88,7 @@ export function HomeFaq({ content }: { content: StorefrontContent }) {
             </span>
           </h2>
           <p className="home-faq-lead">
-            Everything you need to know about {brandName} menswear, orders and getting started. We&apos;re here to make
+            Everything you need to know about {brandName} gear, orders and delivery. We&apos;re here to make
             shopping simple.
           </p>
           <Link href="/faq" className="home-faq-cta">

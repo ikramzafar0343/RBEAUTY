@@ -15,10 +15,11 @@ services:
     environment:
       POSTGRES_DB: musafir
       POSTGRES_USER: musafir
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-CHANGE_ME}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in the compose --env-file}
+      POSTGRES_APP_PASSWORD: ${POSTGRES_APP_PASSWORD:?set POSTGRES_APP_PASSWORD in the compose --env-file}
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./postgres/init-roles.sql:/docker-entrypoint-initdb.d/01-roles.sql:ro
+      - ./postgres/init-roles.sh:/docker-entrypoint-initdb.d/01-roles.sh:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U musafir -d musafir"]
       interval: 5s
@@ -109,6 +110,18 @@ services:
       IMAGE_MAX_PIXELS: 40000000
       IMAGE_MAX_DIMENSION: 8192
       METRICS_TOKEN: ${METRICS_TOKEN:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-465}
+      SMTP_SECURE: ${SMTP_SECURE:-true}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      WHATSAPP_PROVIDER: ${WHATSAPP_PROVIDER:-auto}
+      ULTRAMSG_INSTANCE_ID: ${ULTRAMSG_INSTANCE_ID:-}
+      ULTRAMSG_TOKEN: ${ULTRAMSG_TOKEN:-}
+      WHATSAPP_ACCESS_TOKEN: ${WHATSAPP_ACCESS_TOKEN:-}
+      WHATSAPP_PHONE_NUMBER_ID: ${WHATSAPP_PHONE_NUMBER_ID:-}
+      WHATSAPP_API_VERSION: ${WHATSAPP_API_VERSION:-v21.0}
+      SECRETS_ENCRYPTION_KEY: ${SECRETS_ENCRYPTION_KEY:?set SECRETS_ENCRYPTION_KEY (openssl rand -hex 32) in the compose --env-file}
       SHUTDOWN_TIMEOUT_MS: 15000
     volumes:
       - uploads_data:/app/Frontend/public/uploads
@@ -161,6 +174,18 @@ services:
       UPLOAD_DIR: /app/Frontend/public/uploads
       IMAGE_MAX_PIXELS: 40000000
       IMAGE_MAX_DIMENSION: 8192
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-465}
+      SMTP_SECURE: ${SMTP_SECURE:-true}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      WHATSAPP_PROVIDER: ${WHATSAPP_PROVIDER:-auto}
+      ULTRAMSG_INSTANCE_ID: ${ULTRAMSG_INSTANCE_ID:-}
+      ULTRAMSG_TOKEN: ${ULTRAMSG_TOKEN:-}
+      WHATSAPP_ACCESS_TOKEN: ${WHATSAPP_ACCESS_TOKEN:-}
+      WHATSAPP_PHONE_NUMBER_ID: ${WHATSAPP_PHONE_NUMBER_ID:-}
+      WHATSAPP_API_VERSION: ${WHATSAPP_API_VERSION:-v21.0}
+      SECRETS_ENCRYPTION_KEY: ${SECRETS_ENCRYPTION_KEY:?set SECRETS_ENCRYPTION_KEY (openssl rand -hex 32) in the compose --env-file}
       SHUTDOWN_TIMEOUT_MS: 15000
     volumes:
       - uploads_data:/app/Frontend/public/uploads

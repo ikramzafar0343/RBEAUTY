@@ -1,3 +1,4 @@
+import { asGlowOverride } from "@/constants/card-glow";
 import { toFrontendCategory } from "@/constants/catalog";
 import { decimalToMinor, MINOR_SCALE, minorToMajor } from "@/constants/money";
 import { effectivePriceMinor } from "@/constants/pricing";
@@ -24,6 +25,8 @@ export type ProductSqlRow = {
   return_policy: string;
   sizes: string[];
   tile_color: string | null;
+  glow_mode: string;
+  glow_color: string | null;
   best_seller: boolean;
   stock: number;
   low_stock_threshold: number;
@@ -51,7 +54,7 @@ export type ProductColorRow = {
 
 export const PRODUCT_COLUMNS = `id, title, slug, sku, category, categories, price, original_price, discount, discount_type,
   description_intro, description_detail, description_highlights, spec_composition, spec_care, spec_includes,
-  return_policy, sizes, tile_color, best_seller, stock, low_stock_threshold, rating, review_count, status, version,
+  return_policy, sizes, tile_color, glow_mode, glow_color, best_seller, stock, low_stock_threshold, rating, review_count, status, version,
   created_at, created_at::text AS created_at_key, updated_at`;
 
 function money(value: string): number {
@@ -91,6 +94,7 @@ export function toProductRecord(
     returnPolicy: row.return_policy,
     sizes: row.sizes ?? [],
     tileColor: row.tile_color,
+    ...asGlowOverride(row.glow_mode, row.glow_color),
     colors,
     images,
     variants: [],

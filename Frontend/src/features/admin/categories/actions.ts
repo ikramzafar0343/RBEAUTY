@@ -3,6 +3,7 @@
 import { refresh } from "next/cache";
 import { z } from "zod";
 
+import { GLOW_MODES } from "@/constants/card-glow";
 import type { ActionResult } from "@/features/admin/model/actionResult";
 import { runAdminAction } from "@/features/admin/server/runAdminAction";
 import { categoryService, type CategoryWriteInput } from "@/lib/api/categories";
@@ -27,6 +28,12 @@ const merchFields = {
     .regex(/^$|^#[0-9A-Fa-f]{6}$/)
     .optional(),
   showOnHomepage: z.boolean().optional(),
+  glowMode: z.enum(GLOW_MODES).optional(),
+  glowColor: z
+    .string()
+    .trim()
+    .regex(/^$|^#[0-9A-Fa-f]{6}$/)
+    .optional(),
 };
 
 const createSchema = z.object({
@@ -63,6 +70,10 @@ export async function createCategoryAction(
     }
     if (body.showOnHomepage !== undefined) {
       payload.showOnHomepage = body.showOnHomepage;
+    }
+    if (body.glowMode !== undefined) {
+      payload.glowMode = body.glowMode;
+      payload.glowColor = body.glowColor ?? "";
     }
     const row = await categoryService.create(payload);
     revalidateStorefront();
@@ -102,6 +113,10 @@ export async function updateCategoryAction(
     }
     if (body.showOnHomepage !== undefined) {
       payload.showOnHomepage = body.showOnHomepage;
+    }
+    if (body.glowMode !== undefined) {
+      payload.glowMode = body.glowMode;
+      payload.glowColor = body.glowColor ?? "";
     }
     const row = await categoryService.update(categoryId, payload);
     revalidateStorefront();

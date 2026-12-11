@@ -73,6 +73,7 @@ export function writeLocalEnvIfMissing() {
         "PG_STATEMENT_TIMEOUT_MS=2000",
         `HMAC_SIGNING_SECRET=${hmac}`,
         `SESSION_SECRET=${session}`,
+        `SECRETS_ENCRYPTION_KEY=${randomBytes(32).toString("hex")}`,
         "SESSION_TTL_SECONDS=604800",
         "NONCE_TTL_SECONDS=600",
         "HMAC_TIMESTAMP_WINDOW_SECONDS=300",

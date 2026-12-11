@@ -1,5 +1,6 @@
 import type { PoolClient } from "pg";
 
+import type { GlowMode } from "@/constants/card-glow";
 import { majorToMinor, minorToDecimal } from "@/constants/money";
 import { query } from "@/server/database/query";
 import { PRODUCT_COLUMNS, type ProductSqlRow } from "@/server/database/repositories/product/product.mapper";
@@ -26,6 +27,8 @@ export type ProductWrite = {
   returnPolicy: string;
   sizes: string[];
   tileColor: string | null;
+  glowMode: GlowMode;
+  glowColor: string | null;
   bestSeller: boolean;
   stock: number;
   status: string;
@@ -70,6 +73,8 @@ function writeParams(input: ProductWrite): unknown[] {
     input.bestSeller,
     input.stock,
     input.status,
+    input.glowMode,
+    input.glowMode === "custom" ? input.glowColor : null,
   ];
 }
 
@@ -89,8 +94,8 @@ export class ProductRepository {
          title, slug, sku, category, categories, price, original_price, discount, discount_type,
          description_intro, description_detail, description_highlights,
          spec_composition, spec_care, spec_includes, return_policy, sizes, tile_color,
-         best_seller, stock, status
-       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21)
+         best_seller, stock, status, glow_mode, glow_color
+       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23)
        RETURNING ${PRODUCT_COLUMNS}`,
       writeParams(input),
       client,
@@ -111,8 +116,8 @@ export class ProductRepository {
          discount = $8, discount_type = $9, description_intro = $10, description_detail = $11,
          description_highlights = $12, spec_composition = $13, spec_care = $14, spec_includes = $15,
          return_policy = $16, sizes = $17, tile_color = $18, best_seller = $19, stock = $20, status = $21,
-         version = version + 1
-       WHERE id = $22 AND deleted_at IS NULL AND version = $23
+         glow_mode = $22, glow_color = $23, version = version + 1
+       WHERE id = $24 AND deleted_at IS NULL AND version = $25
        RETURNING id`,
       [...writeParams(input), id, version],
       client,

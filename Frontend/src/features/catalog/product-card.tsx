@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { type CSSProperties, useEffect, useState } from "react";
 
 import { IconHeart } from "@/components/icons/icons";
 import { CmsImage } from "@/components/media/cms-image";
 import { PillCta } from "@/components/motion/pill-cta";
 import { Logo } from "@/components/ui/logo";
+import { type GlowOverride, glowOverrideVars } from "@/constants/card-glow";
 import { formatMoney } from "@/constants/storefront";
 import { tileStyle } from "@/constants/storefront-view";
 import { toggleWishlistAction } from "@/features/wishlist/actions";
@@ -23,6 +24,8 @@ export type CatalogProduct = {
   images: string[];
   tileColor?: string | null;
   bestSeller?: boolean | undefined;
+  /** Per-product glow override (F6); omitted = category/store default. */
+  glow?: GlowOverride | undefined;
 };
 
 function usePrefersReducedMotion(): boolean {
@@ -116,7 +119,11 @@ export function ProductCard({
         </button>
       </form>
       <div className="product-card-media" aria-hidden={photos[0] ? true : undefined}>
-        <span className="product-card-glow" aria-hidden="true" />
+        <span
+          className="product-card-glow"
+          aria-hidden="true"
+          style={glowOverrideVars(product.glow) as CSSProperties | undefined}
+        />
         <div className="product-card-product">
           <span className="product-card-shadow" aria-hidden="true" />
           {photos.length > 0 ? (

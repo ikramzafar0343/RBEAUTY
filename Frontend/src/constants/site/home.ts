@@ -98,7 +98,7 @@ export type BestSellerSlot = {
   keywords: string[];
 };
 
-/** Empty — do not invent SKUs; homepage loads products with bestSeller=true (max 3). */
+/** Empty — do not invent SKUs; homepage uses live best-seller flags / admin SKUs. */
 export const BEST_SELLERS: readonly BestSellerSlot[] = [];
 
 export const PRODUCT_HIGHLIGHTS_TITLE = `${brandName} Product`;

@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { GLOW_MODES } from "@/constants/card-glow";
 import { DISCOUNT_TYPES, PRODUCT_STATUS } from "@/constants/catalog";
 import { categorySlugSchema } from "@/schemas/category";
 import { paginationSchema, uuidSchema } from "@/schemas/common";
@@ -77,6 +78,16 @@ const productFields = z.object({
     .optional(),
   returnPolicy: z.string().trim().max(5_000).optional(),
   tileColor: z.preprocess(
+    (value) => (value === "" || value === undefined ? null : value),
+    z
+      .string()
+      .trim()
+      .regex(/^#[0-9A-Fa-f]{6}$/)
+      .nullable()
+      .optional(),
+  ),
+  glowMode: z.enum(GLOW_MODES).optional(),
+  glowColor: z.preprocess(
     (value) => (value === "" || value === undefined ? null : value),
     z
       .string()

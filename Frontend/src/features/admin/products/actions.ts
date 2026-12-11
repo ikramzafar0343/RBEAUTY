@@ -3,6 +3,7 @@
 import { refresh } from "next/cache";
 import { z } from "zod";
 
+import { GLOW_MODES } from "@/constants/card-glow";
 import { DISCOUNT_TYPES, PRODUCT_STATUS } from "@/constants/catalog";
 import type { ActionResult } from "@/features/admin/model/actionResult";
 import { runAdminAction } from "@/features/admin/server/runAdminAction";
@@ -38,6 +39,8 @@ const productPayloadSchema: z.ZodType<ProductPayload> = z.object({
   stock: z.number().int().min(0).max(1_000_000),
   sizes: z.array(z.string().trim().min(1).max(40)).min(1).max(30),
   tileColor: hex.nullable(),
+  glowMode: z.enum(GLOW_MODES),
+  glowColor: hex.nullable(),
   colors: z.array(z.object({ name: z.string().trim().min(1).max(40), hex })).max(30),
   images: z.array(z.object({ url: text(2_000).min(1), alt: text(300), order: z.number().int().min(0) })).max(30),
   description: z.object({ intro: text(5_000), detail: text(20_000), highlights: z.array(text(300)).max(20) }),

@@ -39,7 +39,7 @@ const HomeFaq = nextDynamic(() => import("@/features/catalog/home-faq").then((m)
 const BrandStatement = nextDynamic(() => import("@/features/catalog/brand-statement").then((m) => m.BrandStatement));
 
 export const metadata: Metadata = pageMetadata({
-  title: "Contemporary Pakistani Menswear",
+  title: "Barber Clippers, Shears & Styling Products",
   description: brandDescription,
   path: "/",
 });
@@ -68,6 +68,7 @@ export default async function HomePage() {
     icon: "stitch",
     color: category.cardColor || PRODUCT_CARD_COATS[index % PRODUCT_CARD_COATS.length] || "#E8E8E8",
     hidden: false,
+    glow: { glowMode: category.glowMode, glowColor: category.glowColor },
   }));
 
   return (

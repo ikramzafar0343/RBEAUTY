@@ -14,6 +14,8 @@ const frontend = join(root, "Frontend", "src");
 
 const SHARED = [
   "constants/brand.ts",
+  "constants/card-glow.ts",
+  "constants/card-glow.test.ts",
   "constants/catalog.ts",
   "constants/commerce.ts",
   "constants/commerce.test.ts",

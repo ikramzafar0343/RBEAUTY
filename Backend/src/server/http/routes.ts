@@ -106,8 +106,8 @@ export const ROUTES: readonly RegisteredRoute[] = [
   // Catalog & storefront
   registerRoute(categoriesList),
   registerRoute(productsList),
-  registerRoute(productsSearch),
-  registerRoute(productsSuggest),
+  registerRoute(productsSearch, { rateLimit: "search" }),
+  registerRoute(productsSuggest, { rateLimit: "search" }),
   registerRoute(productsBestSellers),
   registerRoute(productsByIds),
   registerRoute(productsBySkus),

@@ -2,32 +2,26 @@
 
 import { ArrowDown, ArrowUp, FolderKanban, Plus, Trash2 } from "lucide-react";
 
-import {
-  HERO_BACKDROP_MODES,
-  PRODUCT_CARD_COATS,
-  type HeroBackdropMode,
-} from "@/constants/storefront";
+import { PRODUCT_CARD_COATS } from "@/constants/storefront";
 import { Button, ButtonLink } from "@/features/admin/ui/Button";
 import { Field, Select } from "@/features/admin/ui/Field";
-import { cn } from "@/lib/cn";
 
+import { BackdropFields, type BackdropCopy } from "../fields/BackdropFields";
 import { HeroVideoField } from "../fields/HeroVideoField";
 import { MediaField } from "../fields/MediaField";
 import { ColorField, ItemPanel, SettingsGroup, TextAreaField, TextField } from "../fields/TextFields";
 import { moveItem, type SectionEditorProps } from "../model/editorState";
-import { isVideoSrc } from "../model/finalize";
 
-const BACKDROP_MODE_LABELS: Record<HeroBackdropMode, string> = {
-  color: "Solid colour",
-  image: "Image",
-  video: "Video",
+const HERO_BACKDROP_COPY: BackdropCopy = {
+  colorLabel: "Stage colour",
+  colorHint: "Solid fill for the whole hero stage.",
+  imageHint: "Full-bleed cover photo. Use a wide landscape shot for best results.",
+  presets: [
+    { label: "Silver", color: PRODUCT_CARD_COATS[0] ?? "#d0d5d2" },
+    { label: "Taupe", color: PRODUCT_CARD_COATS[1] ?? "#8e8a86" },
+    { label: "Cool grey", color: PRODUCT_CARD_COATS[2] ?? "#c5c9cc" },
+  ],
 };
-
-const BACKDROP_PRESETS = [
-  { label: "Silver", color: PRODUCT_CARD_COATS[0] ?? "#d0d5d2" },
-  { label: "Taupe", color: PRODUCT_CARD_COATS[1] ?? "#8e8a86" },
-  { label: "Cool grey", color: PRODUCT_CARD_COATS[2] ?? "#c5c9cc" },
-];
 
 export function HeroSettings({ document, setContent }: SectionEditorProps) {
   const content = document.content;
@@ -53,135 +47,7 @@ export function HeroSettings({ document, setContent }: SectionEditorProps) {
         title="Stage backdrop"
         description="Full-bleed layer behind the wordmark and cut-out. Pick a solid colour, a cover image, or a looping video."
       >
-        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Backdrop type">
-          {HERO_BACKDROP_MODES.map((mode) => (
-            <button
-              key={mode}
-              type="button"
-              className={cn(
-                "h-8 rounded-[8px] border px-3 text-[13px] font-medium transition-colors",
-                content.heroBackdropMode === mode
-                  ? "border-(--a-primary) bg-(--a-primary) text-white"
-                  : "border-(--a-border-strong) bg-(--a-surface) text-(--a-fg) hover:bg-(--a-hover)",
-              )}
-              aria-pressed={content.heroBackdropMode === mode}
-              onClick={() => {
-                setContent("heroBackdropMode", mode);
-                if (mode === "color") {
-                  setContent("heroBackdropSrc", "");
-                  setContent("heroBackdropPosterSrc", "");
-                  setContent("heroBackdropMobileSrc", "");
-                  setContent("heroBackdropMobilePosterSrc", "");
-                } else if (mode === "image" && content.heroBackdropSrc && isVideoSrc(content.heroBackdropSrc)) {
-                  setContent("heroBackdropSrc", "");
-                  setContent("heroBackdropPosterSrc", "");
-                  setContent("heroBackdropMobileSrc", "");
-                  setContent("heroBackdropMobilePosterSrc", "");
-                } else if (mode === "video" && content.heroBackdropSrc && !isVideoSrc(content.heroBackdropSrc)) {
-                  setContent("heroBackdropSrc", "");
-                  setContent("heroBackdropPosterSrc", "");
-                  setContent("heroBackdropMobileSrc", "");
-                  setContent("heroBackdropMobilePosterSrc", "");
-                } else if (mode === "image") {
-                  if (content.heroBackdropMobileSrc && isVideoSrc(content.heroBackdropMobileSrc)) {
-                    setContent("heroBackdropMobileSrc", "");
-                    setContent("heroBackdropMobilePosterSrc", "");
-                  } else {
-                    setContent("heroBackdropMobilePosterSrc", "");
-                  }
-                } else if (mode === "video") {
-                  if (content.heroBackdropMobileSrc && !isVideoSrc(content.heroBackdropMobileSrc)) {
-                    setContent("heroBackdropMobileSrc", "");
-                    setContent("heroBackdropMobilePosterSrc", "");
-                  }
-                }
-              }}
-            >
-              {BACKDROP_MODE_LABELS[mode]}
-            </button>
-          ))}
-        </div>
-        <ColorField
-          label={content.heroBackdropMode === "color" ? "Stage colour" : "Fallback colour"}
-          value={content.heroStageColor}
-          presets={BACKDROP_PRESETS}
-          onChange={(value) => setContent("heroStageColor", value)}
-          hint={
-            content.heroBackdropMode === "color"
-              ? "Solid fill for the whole hero stage."
-              : "Shows while the image or video loads, and if media fails."
-          }
-        />
-        {content.heroBackdropMode === "image" ? (
-          <>
-            <MediaField
-              label="Backdrop image"
-              hint="Full-bleed cover photo. Use a wide landscape shot for best results."
-              value={content.heroBackdropSrc}
-              onChange={(src) => {
-                setContent("heroBackdropSrc", src);
-                setContent("heroBackdropPosterSrc", "");
-                if (src) {
-                  setContent("heroBackdropMode", "image");
-                } else {
-                  setContent("heroBackdropMobileSrc", "");
-                  setContent("heroBackdropMobilePosterSrc", "");
-                }
-              }}
-              fit="cover"
-              showCutoutToggle={false}
-            />
-            <MediaField
-              label="Mobile backdrop image"
-              hint="Optional. Phones (≤767px). Left empty, desktop media is used."
-              value={content.heroBackdropMobileSrc}
-              onChange={(src) => {
-                setContent("heroBackdropMobileSrc", src);
-                setContent("heroBackdropMobilePosterSrc", "");
-              }}
-              fit="cover"
-              showCutoutToggle={false}
-            />
-          </>
-        ) : null}
-        {content.heroBackdropMode === "video" ? (
-          <>
-            <MediaField
-              label="Backdrop video"
-              hint="Muted looping cover video (MP4, MOV or WEBM). Kept as-is — no cut-out."
-              value={content.heroBackdropSrc}
-              poster={content.heroBackdropPosterSrc}
-              allowVideo
-              videoOnly
-              showCutoutToggle={false}
-              onChange={(src, poster) => {
-                setContent("heroBackdropSrc", src);
-                setContent("heroBackdropPosterSrc", poster);
-                if (src) {
-                  setContent("heroBackdropMode", "video");
-                } else {
-                  setContent("heroBackdropMobileSrc", "");
-                  setContent("heroBackdropMobilePosterSrc", "");
-                }
-              }}
-              fit="cover"
-            />
-            <MediaField
-              label="Mobile backdrop video"
-              hint="Optional. Phones (≤767px). Left empty, desktop media is used."
-              value={content.heroBackdropMobileSrc}
-              poster={content.heroBackdropMobilePosterSrc}
-              allowVideo
-              videoOnly
-              showCutoutToggle={false}
-              onChange={(src, poster) => {
-                setContent("heroBackdropMobileSrc", src);
-                setContent("heroBackdropMobilePosterSrc", poster);
-              }}
-              fit="cover"
-            />
-          </>
-        ) : null}
+        <BackdropFields prefix="hero" document={document} setContent={setContent} copy={HERO_BACKDROP_COPY} />
       </SettingsGroup>
       <SettingsGroup title="Subject">
         <HeroVideoField

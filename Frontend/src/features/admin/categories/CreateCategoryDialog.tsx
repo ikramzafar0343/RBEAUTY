@@ -4,12 +4,14 @@ import { Plus } from "lucide-react";
 import { type FormEvent, useState, useTransition } from "react";
 import { toast } from "sonner";
 
+import type { GlowMode } from "@/constants/card-glow";
 import { PRODUCT_CARD_COATS } from "@/constants/storefront";
 import { MediaField } from "@/features/admin/storefront/fields/MediaField";
 import { ColorField } from "@/features/admin/storefront/fields/TextFields";
 import { Button } from "@/features/admin/ui/Button";
 import { Dialog } from "@/features/admin/ui/Dialog";
 import { Field, Input, Textarea } from "@/features/admin/ui/Field";
+import { GlowOverrideField } from "@/features/admin/ui/GlowOverrideField";
 import { Switch } from "@/features/admin/ui/Switch";
 
 import { createCategoryAction } from "./actions";
@@ -28,6 +30,8 @@ export function CreateCategoryDialog() {
   const [imageUrl, setImageUrl] = useState("");
   const [cardColor, setCardColor] = useState<string>(PRODUCT_CARD_COATS[0] ?? "#E8E8E8");
   const [showOnHomepage, setShowOnHomepage] = useState(true);
+  const [glowMode, setGlowMode] = useState<GlowMode>("default");
+  const [glowColor, setGlowColor] = useState("");
   const [pending, startTransition] = useTransition();
 
   const reset = () => {
@@ -37,6 +41,8 @@ export function CreateCategoryDialog() {
     setImageUrl("");
     setCardColor(PRODUCT_CARD_COATS[0] ?? "#E8E8E8");
     setShowOnHomepage(true);
+    setGlowMode("default");
+    setGlowColor("");
   };
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
@@ -49,6 +55,8 @@ export function CreateCategoryDialog() {
         imageUrl: imageUrl.trim(),
         cardColor: cardColor.trim(),
         showOnHomepage,
+        glowMode,
+        glowColor: glowMode === "custom" ? glowColor : "",
       });
       if (!result.ok) {
         toast.error(result.error);
@@ -111,9 +119,20 @@ export function CreateCategoryDialog() {
             value={imageUrl}
             fit="contain"
             defaultCutout
+            frameColor={cardColor}
             onChange={(src) => setImageUrl(src)}
           />
           <ColorField label="Card colour" value={cardColor} presets={COLOR_PRESETS} onChange={setCardColor} />
+          <GlowOverrideField
+            id={"create-category-glow"}
+            mode={glowMode}
+            color={glowColor}
+            hint="Overrides the store glow on this collection's homepage tile."
+            onChange={(mode, color) => {
+              setGlowMode(mode);
+              setGlowColor(color);
+            }}
+          />
           <Switch
             id="category-show-home"
             checked={showOnHomepage}

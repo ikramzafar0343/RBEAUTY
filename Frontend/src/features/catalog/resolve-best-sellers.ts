@@ -1,3 +1,4 @@
+import type { GlowOverride } from "@/constants/card-glow";
 import { BEST_SELLERS } from "@/constants/site";
 import { PRODUCT_CARD_COATS, resolveHorseCoatColor } from "@/constants/storefront";
 import type { SerializedProduct } from "@/types/product";
@@ -14,6 +15,7 @@ export type ResolvedBestSeller = {
   alt: string;
   color: string;
   wished: boolean;
+  glow: GlowOverride;
 };
 
 export function mergeUniqueProducts(...groups: readonly (readonly SerializedProduct[])[]): SerializedProduct[] {
@@ -56,6 +58,7 @@ export function resolveBestSellers(
         alt: photo?.alt || matched.title,
         color: resolveHorseCoatColor(colors[index] || matched.tileColor || fallback, fallback),
         wished: wishlistIds.includes(matched.id),
+        glow: { glowMode: matched.glowMode, glowColor: matched.glowColor },
       };
     })
     .filter((item) => item.productId.length > 0 && item.images.length > 0)

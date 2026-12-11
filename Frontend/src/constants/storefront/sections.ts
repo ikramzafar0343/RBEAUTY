@@ -127,7 +127,7 @@ export function asCustomTack(_value: unknown): StorefrontCustomTack {
   };
 }
 
-/** Menswear storefront: equestrian disciplines section stays permanently disabled. */
+/** Barber storefront: the legacy disciplines section stays permanently disabled. */
 export function asDisciplinesSection(_value: unknown): StorefrontDisciplinesSection {
   return {
     ...DEFAULT_DISCIPLINES_SECTION,

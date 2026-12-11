@@ -43,6 +43,8 @@ const FIXED_POLICIES = {
   newsletter: perWindow(5, 600),
   checkout: perWindow(10, 600),
   orderLookup: perWindow(10, 600),
+  /** Storefront product search / suggestions (typed queries): 60/min sustained, burst 30. */
+  search: perWindow(30, 30),
   /** Anonymous image upload on the shop: strict, it costs CPU and disk. */
   customLogo: perWindow(3, 300),
   /** Authenticated admin media processing (uploads, hero video, background removal). */

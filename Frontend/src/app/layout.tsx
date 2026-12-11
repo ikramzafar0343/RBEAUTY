@@ -86,7 +86,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   return (
     <html lang={DEFAULT_LOCALE} data-scroll-behavior="smooth" className={nourd.variable}>
       <body className={`${nourd.className} min-h-screen bg-brand-bg antialiased`}>
-        <ThemeStyle theme={storefront.theme} />
+        <ThemeStyle theme={storefront.theme} cardGlow={storefront.content.cardGlow} />
         <JsonLd data={organizationJsonLd(siteIdentity())} />
         <JsonLd data={websiteJsonLd(siteIdentity())} />
         {children}

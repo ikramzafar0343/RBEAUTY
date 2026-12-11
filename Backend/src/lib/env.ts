@@ -80,6 +80,11 @@ const envSchema = z
     SEED_ADMIN_PASSWORD: optionalString,
     SEED_ADMIN_NAME: optionalString,
     ADMIN_PASSCODE: z.string().regex(/^\d{4}$/, "ADMIN_PASSCODE must be a 4-digit code"),
+    /** 32-byte hex key (AES-256-GCM) for provider secrets saved in admin (Stripe, AI). */
+    SECRETS_ENCRYPTION_KEY: z.preprocess(
+      (value) => (value === "" ? undefined : value),
+      z.string().regex(/^[0-9a-fA-F]{64}$/, "SECRETS_ENCRYPTION_KEY must be 64 hex characters (openssl rand -hex 32)").optional(),
+    ),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV !== "production") {
@@ -91,6 +96,9 @@ const envSchema = z
         path: ["ADMIN_PASSCODE"],
         message: "is a known default/weak passcode; rotate it before running in production",
       });
+    }
+    if (!env.SECRETS_ENCRYPTION_KEY) {
+      ctx.addIssue({ code: "custom", path: ["SECRETS_ENCRYPTION_KEY"], message: "is required in production" });
     }
     for (const key of ["HMAC_SIGNING_SECRET", "SESSION_SECRET"] as const) {
       if (isWeakSecretValue(env[key])) {

@@ -1,5 +1,6 @@
+import { asGlowOverride, type GlowMode } from "@/constants/card-glow";
 import { AppError } from "@/lib/app-error";
-import type { CreateCategoryInput, UpdateCategoryInput } from "@/schemas/category";
+import { assertGlowColor, type CreateCategoryInput, type UpdateCategoryInput } from "@/schemas/category";
 import { withTransaction } from "@/server/database/query";
 import { adminAuditRepository, type AuditActor } from "@/server/database/repositories/audit/admin-audit.repository";
 import {
@@ -19,6 +20,8 @@ export type CategoryDto = {
   imageUrl: string;
   cardColor: string;
   showOnHomepage: boolean;
+  glowMode: GlowMode;
+  glowColor: string | null;
   productCount: number;
   createdAt: string;
   updatedAt: string;
@@ -45,10 +48,22 @@ function toDto(row: CategoryRow): CategoryDto {
     imageUrl: row.image_url ?? "",
     cardColor: row.card_color ?? "",
     showOnHomepage: row.show_on_homepage ?? true,
+    ...asGlowOverride(row.glow_mode, row.glow_color),
     productCount: row.product_count ?? 0,
     createdAt: row.created_at.toISOString(),
     updatedAt: row.updated_at.toISOString(),
   };
+}
+
+/** Validated glow fields for a write; a custom glow without a colour is rejected. */
+function glowPatch(input: { glowMode?: GlowMode | undefined; glowColor?: string | undefined }) {
+  if (input.glowMode === undefined) {
+    return {};
+  }
+  if (!assertGlowColor(input)) {
+    throw AppError.validation([{ field: "glowColor", message: "Pick a glow colour for a custom glow" }]);
+  }
+  return { glowMode: input.glowMode, glowColor: input.glowColor?.trim() || null };
 }
 
 function assertNotReserved(slug: string): void {
@@ -103,6 +118,7 @@ export class CategoryService {
           imageUrl: input.imageUrl?.trim(),
           cardColor: input.cardColor?.trim(),
           showOnHomepage: input.showOnHomepage,
+          ...glowPatch(input),
         },
         client,
       );
@@ -152,6 +168,7 @@ export class CategoryService {
           imageUrl: input.imageUrl !== undefined ? input.imageUrl.trim() : undefined,
           cardColor: input.cardColor !== undefined ? input.cardColor.trim() : undefined,
           showOnHomepage: input.showOnHomepage,
+          ...glowPatch(input),
         },
         client,
       );

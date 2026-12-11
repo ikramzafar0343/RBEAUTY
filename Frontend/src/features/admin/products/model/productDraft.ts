@@ -1,3 +1,4 @@
+import type { GlowMode } from "@/constants/card-glow";
 import {
   DEFAULT_RETURN_POLICY,
   DISCOUNT_TYPES,
@@ -20,6 +21,8 @@ export type ProductDraft = {
   highlights: string[];
   images: Array<{ url: string; alt: string }>;
   tileColor: string;
+  glowMode: GlowMode;
+  glowColor: string;
   price: string;
   compareAtPrice: string;
   discountType: DiscountType;
@@ -50,6 +53,8 @@ export type ProductPayload = {
   stock: number;
   sizes: string[];
   tileColor: string | null;
+  glowMode: GlowMode;
+  glowColor: string | null;
   colors: Array<{ name: string; hex: string }>;
   images: Array<{ url: string; alt: string; order: number }>;
   description: { intro: string; detail: string; highlights: string[] };
@@ -85,6 +90,8 @@ export function draftFromProduct(product: SerializedProduct | null): ProductDraf
       highlights: [],
       images: [],
       tileColor: "",
+      glowMode: "default",
+      glowColor: "",
       price: "",
       compareAtPrice: "",
       discountType: DISCOUNT_TYPES.PERCENTAGE,
@@ -109,6 +116,8 @@ export function draftFromProduct(product: SerializedProduct | null): ProductDraf
     highlights: [...product.description.highlights],
     images: [...product.images].sort((a, b) => a.order - b.order).map((image) => ({ url: image.url, alt: image.alt })),
     tileColor: product.tileColor ?? "",
+    glowMode: product.glowMode,
+    glowColor: product.glowColor ?? "",
     price: moneyText(product.price),
     // With a discount the API's originalPrice mirrors the regular price; only a separate compare-at is editable.
     compareAtPrice: discount > 0 || product.originalPrice === product.price ? "" : moneyText(product.originalPrice),
@@ -184,6 +193,9 @@ export function validateDraft(draft: ProductDraft): ProductDraftErrors {
   if (draft.tileColor && !HEX.test(draft.tileColor)) {
     errors.tileColor = "Use a hex colour like #e9e4dc.";
   }
+  if (draft.glowMode === "custom" && !HEX.test(draft.glowColor)) {
+    errors.glowColor = "Pick a glow colour like #111111.";
+  }
   if (draft.colors.some((color) => !color.name.trim() || !HEX.test(color.hex))) {
     errors.colors = "Every colour needs a name and a hex value like #1f2a44.";
   }
@@ -213,6 +225,8 @@ export function draftToPayload(draft: ProductDraft): ProductPayload {
     stock: toNumber(draft.stock),
     sizes: draft.sizes,
     tileColor: draft.tileColor || null,
+    glowMode: draft.glowMode,
+    glowColor: draft.glowMode === "custom" ? draft.glowColor : null,
     colors: draft.colors.map((color) => ({ name: color.name.trim(), hex: color.hex })),
     images: draft.images.map((image, order) => ({ url: image.url, alt: image.alt.trim(), order })),
     description: {

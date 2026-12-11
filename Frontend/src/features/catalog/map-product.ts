@@ -21,6 +21,7 @@ export function toCatalogProduct(
     originalPrice: product.originalPrice,
     images: productImageUrls(product),
     tileColor: product.tileColor,
+    glow: { glowMode: product.glowMode, glowColor: product.glowColor },
     bestSeller: product.bestSeller || pinned,
   };
 }

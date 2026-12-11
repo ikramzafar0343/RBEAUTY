@@ -191,14 +191,15 @@
     left: 50%;
     top: 48%;
     z-index: 0;
-    width: min(78%, 16.5rem);
+    display: var(--card-glow-display, block);
+    width: calc(min(78%, 16.5rem) * var(--card-glow-scale, 1));
     aspect-ratio: 1;
     border-radius: 50%;
-    /* Always-on maroon flare behind the category product. */
+    /* Store default from Admin → Online store; per-collection override set inline. */
     background: radial-gradient(
       circle,
-      color-mix(in srgb, var(--vd-footer, #111111) 52%, white) 0%,
-      color-mix(in srgb, var(--vd-footer, #111111) 34%, transparent) 48%,
+      color-mix(in srgb, var(--card-glow-color, #111111) var(--card-glow-core, 52%), white) 0%,
+      color-mix(in srgb, var(--card-glow-color, #111111) var(--card-glow-mid, 34%), transparent) 48%,
       transparent 74%
     );
     transform: translate(-50%, -50%) scale(0.96);
@@ -226,7 +227,8 @@
     width: min(68%, 12rem);
     height: 28%;
     border-radius: 50%;
-    background: radial-gradient(ellipse, rgba(105, 38, 43, 0.18) 0%, transparent 72%);
+    display: var(--card-shadow-display, block);
+    background: radial-gradient(ellipse, rgba(17, 17, 17, 0.18) 0%, transparent 72%);
     transform: translate(-50%, -50%);
     pointer-events: none;
   }

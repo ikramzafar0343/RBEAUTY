@@ -42,6 +42,7 @@ const FIELD_ANCHORS: Partial<Record<ProductDraftField, string>> = {
   colors: "product-variants-heading",
   images: "product-media-heading",
   tileColor: "product-tile-color",
+  glowColor: "product-glow-mode",
 };
 
 const DRAFT_FIELDS = new Set<string>(Object.keys(draftFromProduct(null)));

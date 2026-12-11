@@ -1,11 +1,12 @@
 import Link from "next/link";
-import type { ComponentType } from "react";
+import type { ComponentType, CSSProperties } from "react";
 
 import { IconLeather, IconShield, IconStitch, IconTailorButton } from "@/components/icons/icons";
 import { CmsImage } from "@/components/media/cms-image";
 import { PillCta } from "@/components/motion/pill-cta";
 import { ProgressCurve } from "@/components/motion/progress-curve";
 import { Logo } from "@/components/ui/logo";
+import { glowOverrideVars } from "@/constants/card-glow";
 import {
   SHOP_RANGE_SIGNATURE,
   SHOP_RANGE_SUPPORT,
@@ -81,7 +82,10 @@ export function ShopByCategory({ categories }: { categories: StorefrontShopCateg
                     aria-hidden="true"
                     style={category.color ? { backgroundColor: category.color } : undefined}
                   >
-                    <span className="shop-range-card-glow" />
+                    <span
+                      className="shop-range-card-glow"
+                      style={glowOverrideVars(category.glow) as CSSProperties | undefined}
+                    />
                     <span className="card-brand-chip">
                       <Logo size="product" linked={false} />
                     </span>

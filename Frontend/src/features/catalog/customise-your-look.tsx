@@ -38,7 +38,7 @@ export function CustomiseYourLook({ content = DEFAULT_CUSTOM_TACK, image }: Cust
               {saddleSrc ? (
                 <CmsImage
                   src={saddleSrc}
-                  alt={`${brandName} menswear look`}
+                  alt={`${brandName} barber gear`}
                   width={640}
                   height={640}
                   sizes="(max-width: 640px) 42vw, 28rem"

@@ -25,6 +25,12 @@ function constraintHint(constraint: string | undefined): string {
       return "Primary category is not allowed";
     case "product_tile_color_check":
       return "Card backdrop must be a #RRGGBB color";
+    case "product_glow_color_check":
+    case "product_category_glow_color_check":
+      return "Glow colour must be a #RRGGBB color";
+    case "product_glow_custom_color_check":
+    case "product_category_glow_custom_color_check":
+      return "Pick a glow colour for a custom glow";
     default:
       return constraint ? `Constraint failed (${constraint})` : "Constraint failed";
   }

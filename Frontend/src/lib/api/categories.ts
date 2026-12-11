@@ -3,6 +3,7 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import { z } from "zod";
 
+import { GLOW_MODES, type GlowMode } from "@/constants/card-glow";
 import { apiRequest, publicApiRead } from "@/lib/api/client";
 import { pathSegment } from "@/lib/api/path";
 import { CACHE_LIFETIME_SECONDS, CACHE_TAGS } from "@/lib/cache-tags";
@@ -17,6 +18,8 @@ const categorySchema = z.object({
   imageUrl: z.string().default(""),
   cardColor: z.string().default(""),
   showOnHomepage: z.boolean().default(true),
+  glowMode: z.enum(GLOW_MODES).default("default"),
+  glowColor: z.string().nullable().default(null),
   productCount: z.number(),
   createdAt: z.string(),
   updatedAt: z.string(),
@@ -33,6 +36,8 @@ export type CategoryWriteInput = {
   imageUrl?: string;
   cardColor?: string;
   showOnHomepage?: boolean;
+  glowMode?: GlowMode;
+  glowColor?: string;
 };
 
 const categoryListSchema = z.array(categorySchema);

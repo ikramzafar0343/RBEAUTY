@@ -1,0 +1,214 @@
+/* collection sort & toolbar — part 2 (cascade continues from 10-collection-sort.css) */
+@media (min-width: 900px) {
+  .collection-toolbar {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 1.15rem 1.35rem;
+  }
+}
+
+.collection-toolbar-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.collection-toolbar-count {
+  margin: 0;
+  font-family: var(--font-nav, var(--font-ui));
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-brand-primary);
+}
+
+.collection-toolbar-lead {
+  margin: 0;
+  max-width: 38rem;
+  font-family: var(--font-body);
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--color-text-sub);
+  text-wrap: pretty;
+}
+
+.collection-sort {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.45rem;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  flex: 0 1 auto;
+}
+
+@media (min-width: 900px) {
+  .collection-sort {
+    width: auto;
+    align-items: flex-end;
+  }
+}
+
+.collection-sort-label {
+  font-family: var(--font-nav, var(--font-ui));
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-text-muted, color-mix(in srgb, var(--color-brand-primary) 42%, transparent));
+}
+
+.collection-sort-track {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.3rem;
+  width: 100%;
+  max-width: 100%;
+  padding: 0.3rem;
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--color-brand-primary) 5%, white);
+  border: 1px solid color-mix(in srgb, var(--color-brand-primary) 8%, transparent);
+  box-sizing: border-box;
+}
+
+@media (min-width: 900px) {
+  .collection-sort-track {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.2rem;
+    width: auto;
+    padding: 0.22rem;
+    border-radius: 999px;
+    overflow: visible;
+  }
+}
+
+.collection-sort-text--full {
+  display: none;
+}
+
+.collection-sort-text--short {
+  display: inline;
+}
+
+@media (min-width: 900px) {
+  .collection-sort-text--full {
+    display: inline;
+  }
+
+  .collection-sort-text--short {
+    display: none;
+  }
+}
+
+.collection-sort-link,
+.collection-sort-active {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 2.35rem;
+  padding: 0.5rem 0.55rem;
+  border-radius: 0.75rem;
+  font-family: var(--font-nav, var(--font-ui));
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color 200ms ease,
+    color 200ms ease,
+    box-shadow 200ms ease;
+}
+
+@media (min-width: 900px) {
+  .collection-sort-link,
+  .collection-sort-active {
+    flex: none;
+    width: auto;
+    min-height: 2.15rem;
+    padding: 0.45rem 0.85rem;
+    border-radius: 999px;
+    font-size: 0.64rem;
+    letter-spacing: 0.1em;
+  }
+}
+
+.collection-sort-link {
+  color: var(--color-text-sub);
+  background: transparent;
+}
+
+.collection-sort-link:hover,
+.collection-sort-link:focus-visible {
+  color: var(--color-brand-primary);
+  background: color-mix(in srgb, var(--color-brand-primary) 6%, transparent);
+  outline: none;
+}
+
+.collection-sort-active {
+  color: #fff;
+  background: var(--color-brand-primary);
+  box-shadow: 0 8px 18px color-mix(in srgb, var(--color-brand-primary) 18%, transparent);
+}
+
+.collection-sort-active:hover,
+.collection-sort-active:focus-visible {
+  color: #fff;
+  outline: none;
+}
+
+.collection-pager {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.65rem 0.95rem;
+  width: 100%;
+  max-width: 100%;
+  margin: 0 auto 1.5rem;
+  padding: 0 0.85rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  font-size: clamp(0.58rem, 2.4vw, 0.72rem);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.collection-pager::-webkit-scrollbar {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .collection-pager {
+    justify-content: center;
+    gap: 0.85rem 1.25rem;
+    max-width: 52rem;
+    padding: 0 1.5rem;
+    overflow-x: visible;
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+  }
+}
+
+.collection-pager a {
+  flex: none;
+  white-space: nowrap;
+  color: var(--color-text-sub);
+  text-decoration: none;
+}

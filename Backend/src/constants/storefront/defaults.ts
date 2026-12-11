@@ -1,4 +1,5 @@
 import { brandStoryEnd, brandStoryLead, brandStoryMid, brandStoryPortraitSrc, brandStoryPrimarySrc, brandStorySecondarySrc, footerStatementEnd, footerStatementLead, heroHeadline, heroProductAlt, heroProductSrc, heroSupport, heroVideoMobileSrc, heroVideoPosterSrc, heroVideoSrc } from "@/constants/brand";
+import { DEFAULT_STORE_CARD_GLOW } from "@/constants/card-glow";
 import { RBEAUTY } from "@/constants/rbeauty-assets";
 import { AUTH_BANNERS, BEST_SELLERS, COLLECTION_HEROES, FEATURES, FOOTER_SOCIAL, GLOW_STATS_IMAGE, HOME_FAQ, HOME_FAQ_IMAGE, HOME_FAQ_IMAGE_ALT, NAV_ITEMS, PRODUCT_HIGHLIGHTS, PRODUCT_HIGHLIGHTS_ALT, PRODUCT_HIGHLIGHTS_IMAGE, SHOP_RANGE_CATEGORIES, SUPPORT_EMAIL, SUPPORT_PHONE_LOCAL } from "@/constants/site";
 import { categoryCardColor, DEFAULT_STOREFRONT_THEME, PRODUCT_CARD_COATS } from "@/constants/storefront/palette";
@@ -205,9 +206,9 @@ export const DEFAULT_STOREFRONT_CONTENT: StorefrontContent = {
   brandStoryEnd,
   productHighlightsImage: PRODUCT_HIGHLIGHTS_IMAGE,
   productHighlightsAlt: PRODUCT_HIGHLIGHTS_ALT,
-  productHighlightsMark: "Because the pieces work better together.",
+  productHighlightsMark: "Because the gear works harder at the chair.",
   productHighlightsLead:
-    "Contemporary menswear with clean silhouettes, considered details and versatile combinations you can make your own — sharp on their own, and even better as a complete look.",
+    "Clippers, shears, styling products and kits chosen for real shop work — dependable on their own, and even better set up together at your station.",
   productHighlightsCards: PRODUCT_HIGHLIGHTS.map((item) => ({
     id: item.id,
     corner: item.corner,
@@ -284,6 +285,7 @@ export const DEFAULT_STOREFRONT_CONTENT: StorefrontContent = {
   heroBackdropMobileSrc: "",
   heroBackdropMobilePosterSrc: "",
   productCardColors: [...PRODUCT_CARD_COATS],
+  cardGlow: DEFAULT_STORE_CARD_GLOW,
   navLinks: DEFAULT_NAV_LINKS,
   megaMenus: DEFAULT_MEGA_MENUS,
   customTack: DEFAULT_CUSTOM_TACK,

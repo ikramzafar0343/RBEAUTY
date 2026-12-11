@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { CmsImage } from "@/components/media/cms-image";
 import { Button } from "@/features/admin/ui/Button";
 import { cn } from "@/lib/cn";
+import { asHexColorOrNull, readableTextOn } from "@/lib/hex-color";
 import { uploadAdminMedia } from "@/lib/upload-client";
 
 import { isVideoSrc } from "../model/finalize";
@@ -31,6 +32,7 @@ export function MediaField({
   aspect = "aspect-[4/3]",
   fit = "cover",
   defaultCutout = false,
+  frameColor,
 }: {
   label: string;
   hint?: string | undefined;
@@ -48,11 +50,17 @@ export function MediaField({
   fit?: "cover" | "contain" | undefined;
   /** Product cut-outs (category tiles, hero product) default to background removal; photos don't. */
   defaultCutout?: boolean | undefined;
+  /**
+   * Backdrop fallback colour: the preview frame is filled with it, so admin sees what visitors
+   * see while the media loads (or if it fails) and around letterboxed media.
+   */
+  frameColor?: string | undefined;
 }) {
   const inputId = useId();
   const [uploading, setUploading] = useState(false);
   const [cutout, setCutout] = useState(defaultCutout);
   const video = value !== "" && isVideoSrc(value);
+  const frameFill = asHexColorOrNull(frameColor);
   const accept = videoOnly ? "video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" : allowVideo ? MEDIA_ACCEPT : IMAGE_ACCEPT;
 
   const onFile = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -76,12 +84,20 @@ export function MediaField({
       <p className="text-[13.5px] font-medium">{label}</p>
       <div
         className={cn(
-          "relative w-full overflow-hidden rounded-[10px] border border-(--a-border) bg-(--a-muted-bg)",
+          "relative w-full overflow-hidden rounded-[10px] border border-(--a-border)",
+          frameFill ? null : "bg-(--a-muted-bg)",
           aspect,
         )}
+        style={frameFill ? { backgroundColor: frameFill } : undefined}
       >
         {value === "" ? (
-          <span className="absolute inset-0 flex flex-col items-center justify-center gap-1 text-[12.5px] text-(--a-fg-3)">
+          <span
+            className={cn(
+              "absolute inset-0 flex flex-col items-center justify-center gap-1 text-[12.5px]",
+              frameFill ? "opacity-80" : "text-(--a-fg-3)",
+            )}
+            style={frameFill ? { color: readableTextOn(frameFill) } : undefined}
+          >
             <ImageOff aria-hidden="true" className="size-5" />
             No {allowVideo ? "media" : "image"}
           </span>
