@@ -6,7 +6,9 @@ import { IconShield, IconTruck } from "@/components/icons/icons";
 import { brandName } from "@/constants/brand";
 import { formatSupportContactsLine, SUPPORT_CONTACTS, SUPPORT_EMAIL } from "@/constants/site";
 import { OrderSummary } from "@/features/orders/order-summary";
+import { PaymentStatusPoller } from "@/features/orders/payment-status-poller";
 import { orderService } from "@/lib/api/orders";
+import { paymentService } from "@/lib/api/payments";
 import { orderNumberSchema } from "@/lib/api/path";
 import { AppError } from "@/lib/app-error";
 import { readOrderReceipt } from "@/lib/order-receipt-cookie";
@@ -16,7 +18,7 @@ import type { OrderRecord } from "@/types/order";
 
 export const metadata: Metadata = pageMetadata({
   title: "Order confirmed",
-  description: "Your cash-on-delivery order is confirmed.",
+  description: "Your order is confirmed.",
   path: "/order-confirmation",
   index: false,
 });
@@ -31,7 +33,21 @@ async function loadReceiptOrder(orderNumber: string): Promise<OrderRecord | null
     return null;
   }
   try {
-    return await orderService.lookupGuest(receipt.orderNumber, receipt.email);
+    const order = await orderService.lookupGuest(receipt.orderNumber, receipt.email);
+    if (order.paymentMethod === "online" && (order.paymentStatus === "awaiting_payment" || order.paymentStatus === "processing")) {
+      // Asks Stripe directly (covers a webhook that has not arrived yet), then re-reads the order.
+      // If Stripe is slow, the page shows "confirming" and the poller asks again.
+      try {
+        await paymentService.cardSession(receipt.orderNumber, receipt.email);
+      } catch (error) {
+        if (!(error instanceof AppError && error.statusCode >= 500)) {
+          throw error;
+        }
+        return order;
+      }
+      return await orderService.lookupGuest(receipt.orderNumber, receipt.email);
+    }
+    return order;
   } catch (error) {
     if (error instanceof AppError && error.statusCode === 404) {
       return null;
@@ -51,6 +67,9 @@ export default async function OrderConfirmationPage({ params }: { params: Promis
   }
 
   const storefront = await getStorefront();
+  const card = order.paymentMethod === "online";
+  const paid = order.paymentStatus === "paid";
+  const pending = order.paymentStatus === "awaiting_payment" || order.paymentStatus === "processing";
   const supportDisplay = formatSupportContactsLine();
   const whatsappHref = `https://wa.me/${SUPPORT_CONTACTS[0]!.digits}?text=${encodeURIComponent(
     `Assalam o Alaikum ${brandName}, I just placed order ${order.orderNumber}. Please confirm.`,
@@ -59,7 +78,7 @@ export default async function OrderConfirmationPage({ params }: { params: Promis
     <div className="order-confirmation-page">
       <div className="mx-auto max-w-[42rem] px-6 md:px-20">
         <header className="order-confirmation-hero">
-          <span className="order-confirmation-eyebrow">Order Confirmed</span>
+          <span className="order-confirmation-eyebrow">{card && !paid ? "Order Received" : "Order Confirmed"}</span>
           <h1 className="order-confirmation-title">Thank You For Your Order</h1>
           <p className="order-confirmation-lead">
             We have your order for <span className="order-confirmation-email">{order.email}</span>
@@ -69,8 +88,28 @@ export default async function OrderConfirmationPage({ params }: { params: Promis
                 and will reach you on <span className="order-confirmation-email">{order.phone}</span>
               </>
             ) : null}
-            . Pay the courier in cash when it arrives.
+            .{" "}
+            {card
+              ? paid
+                ? "Your card payment is confirmed."
+                : order.paymentStatus === "canceled"
+                  ? "The card payment was not completed, so this order was cancelled. Nothing was charged."
+                  : null
+              : "Pay the courier in cash when it arrives."}
           </p>
+          {card && pending ? (
+            <>
+              <PaymentStatusPoller />
+              {order.paymentStatus === "awaiting_payment" ? (
+                <p className="order-confirmation-lead">
+                  Payment not finished?{" "}
+                  <Link href={`/checkout/pay/${encodeURIComponent(order.orderNumber)}`} className="order-confirmation-email">
+                    Return to card payment
+                  </Link>
+                </p>
+              ) : null}
+            </>
+          ) : null}
           <p className="order-confirmation-lead">
             A confirmation is sent to your WhatsApp and email when messaging is enabled. Need help? WhatsApp us on{" "}
             <a href={whatsappHref} className="order-confirmation-email" target="_blank" rel="noreferrer">
@@ -92,11 +131,11 @@ export default async function OrderConfirmationPage({ params }: { params: Promis
         <div className="order-confirmation-assurance">
           <div className="order-confirmation-assurance-item">
             <IconTruck />
-            <span>Delivery across Pakistan</span>
+            <span>Tracked delivery</span>
           </div>
           <div className="order-confirmation-assurance-item">
             <IconShield />
-            <span>Cash on delivery</span>
+            <span>{card ? "Secure card payment" : "Cash on delivery"}</span>
           </div>
         </div>
         <div className="order-confirmation-actions no-print">

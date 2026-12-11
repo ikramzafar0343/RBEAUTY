@@ -3,7 +3,7 @@ import type { PoolClient } from "pg";
 import { PRODUCT_STATUS } from "@/constants/catalog";
 import { calculateOrderTotalsMinor, currencyFractionDigits } from "@/constants/commerce";
 import { decimalToMinor, MAX_MINOR } from "@/constants/money";
-import { ORDER_STATUS, PAYMENT_METHODS } from "@/constants/order-status";
+import { ORDER_STATUS, PAYMENT_METHODS, PAYMENT_STATUS } from "@/constants/order-status";
 import { effectivePriceMinor } from "@/constants/pricing";
 import { AppError } from "@/lib/app-error";
 import { canonicalJson } from "@/lib/canonical-json";
@@ -17,6 +17,8 @@ import {
 } from "@/server/database/repositories/idempotency/idempotency.repository";
 import { type OrderItemWrite, orderRepository, type OrderWrite } from "@/server/database/repositories/order/order.repository";
 import { outboxRepository } from "@/server/database/repositories/outbox/outbox.repository";
+import { paymentRepository } from "@/server/database/repositories/payment/payment.repository";
+import { paymentSettingsRepository } from "@/server/database/repositories/payment/payment-settings.repository";
 import { productQueries } from "@/server/database/repositories/product/product.queries";
 import { productRepository } from "@/server/database/repositories/product/product.repository";
 import { orderPlacedNotifications } from "@/server/notifications/order-notifications";
@@ -39,6 +41,21 @@ const FINGERPRINT_VERSION = 1;
 /** Fingerprint of the validated command + acting account, so a key never replays across principals. */
 export function checkoutFingerprint(input: CheckoutInput, accountId: string | null): string {
   return sha256Hex(canonicalJson({ v: FINGERPRINT_VERSION, accountId, input }));
+}
+
+/** Unpaid card orders hold their stock this long before the reconcile job cancels them. */
+export const CARD_PAYMENT_WINDOW_MS = 30 * 60 * 1000;
+
+async function assertPaymentMethodAvailable(card: boolean, client: PoolClient): Promise<void> {
+  const settings = await paymentSettingsRepository.get(client);
+  if (card ? !settings.stripe_enabled : !settings.cod_enabled) {
+    throw AppError.validation([
+      {
+        field: "paymentMethod",
+        message: card ? "Card payment is not available right now." : "Cash on delivery is not available right now.",
+      },
+    ]);
+  }
 }
 
 type ReservedLines = { items: OrderItemWrite[]; subtotalMinor: number };
@@ -137,6 +154,8 @@ export async function checkout(input: CheckoutInput, accountId: string | null, i
         }
         return { order: claim.responseBody as OrderRecord, replayed: true };
       }
+      const card = input.paymentMethod === PAYMENT_METHODS.ONLINE;
+      await assertPaymentMethodAvailable(card, client);
       const { commerce, supportPhone } = await storefrontService.getLiveForCheckout(client);
       const fractionDigits = currencyFractionDigits(commerce.currency);
       const lines = await reserveLines(input, fractionDigits, client);
@@ -154,8 +173,9 @@ export async function checkout(input: CheckoutInput, accountId: string | null, i
           address: input.address.trim(),
           city: input.city.trim(),
           postalCode: input.postalCode.trim(),
-          paymentMethod: PAYMENT_METHODS.COD,
+          paymentMethod: card ? PAYMENT_METHODS.ONLINE : PAYMENT_METHODS.COD,
           status: ORDER_STATUS.PENDING,
+          paymentStatus: card ? PAYMENT_STATUS.AWAITING_PAYMENT : PAYMENT_STATUS.NOT_REQUIRED,
           items: lines.items,
           subtotalMinor: totals.subtotal,
           discountAmountMinor: totals.discount,
@@ -171,7 +191,15 @@ export async function checkout(input: CheckoutInput, accountId: string | null, i
         client,
       );
       await idempotencyRepository.complete({ scope, key: idempotencyKey, responseBody: order }, client);
-      await outboxRepository.enqueue(orderPlacedNotifications(order, supportPhone), client);
+      if (card) {
+        // Notifications for a card order go out once Stripe confirms the payment (webhook/reconcile).
+        await paymentRepository.insertAttempt(
+          { orderId: order.id, amountMinor: totals.total, currency: order.currency, expiresAt: new Date(Date.now() + CARD_PAYMENT_WINDOW_MS) },
+          client,
+        );
+      } else {
+        await outboxRepository.enqueue(orderPlacedNotifications(order, supportPhone), client);
+      }
       return { order, replayed: false };
     },
     { retries: 2 },

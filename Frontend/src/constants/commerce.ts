@@ -15,9 +15,9 @@ export type StoreCurrencyCode = (typeof STORE_CURRENCIES)[number]["code"];
 const CURRENCY_BY_CODE = new Map(STORE_CURRENCIES.map((item) => [item.code, item]));
 
 export const DEFAULT_COMMERCE_SETTINGS = {
-  currency: "PKR",
-  standardShippingFee: 250,
-  freeShippingThreshold: 5000,
+  currency: "USD",
+  standardShippingFee: 10,
+  freeShippingThreshold: 100,
   freeShippingEnabled: true,
   taxEnabled: false,
   taxRate: 0,
@@ -38,7 +38,7 @@ export function isSupportedCurrency(code: string): code is StoreCurrencyCode {
   return CURRENCY_BY_CODE.has(code.toUpperCase() as StoreCurrencyCode);
 }
 
-/** Normalize any string to a supported store currency (fallback PKR). */
+/** Normalize any string to a supported store currency (fallback USD). */
 export function normalizeCurrency(code: string | null | undefined): StoreCurrencyCode {
   const next = String(code ?? "")
     .trim()

@@ -14,6 +14,9 @@ export type OrderSqlRow = {
   shipping_postal_code: string;
   payment_method: string;
   status: string;
+  payment_status: string;
+  amount_paid: string;
+  amount_refunded: string;
   subtotal: string;
   shipping_fee: string;
   tax_amount: string;
@@ -49,7 +52,7 @@ export type OrderItemSqlRow = {
 };
 
 export const ORDER_COLUMNS = `id, order_number, account_id, customer, email, phone, shipping_address, shipping_city,
-  shipping_postal_code, payment_method, status, subtotal, shipping_fee, tax_amount, tax_rate, tax_label, currency, total,
+  shipping_postal_code, payment_method, status, payment_status, amount_paid, amount_refunded, subtotal, shipping_fee, tax_amount, tax_rate, tax_label, currency, total,
   discount_amount, promo_code, tracking_number, tracking_url, notes, cancelled_at, cancellation_reason, version,
   created_at, created_at::text AS created_at_key, updated_at`;
 
@@ -92,6 +95,9 @@ export function toOrder(row: OrderSqlRow, items: readonly OrderItemRecord[]): Or
     },
     paymentMethod: row.payment_method,
     status: row.status,
+    paymentStatus: row.payment_status,
+    amountPaid: money(row.amount_paid),
+    amountRefunded: money(row.amount_refunded),
     items,
     subtotal: money(row.subtotal),
     shippingFee: money(row.shipping_fee),

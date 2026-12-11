@@ -27,6 +27,8 @@ import * as adminContactList from "@/server/api/admin/contact/list";
 import * as adminContactUpdate from "@/server/api/admin/contact/update";
 import * as adminOrdersDelete from "@/server/api/admin/orders/delete";
 import * as adminOrdersList from "@/server/api/admin/orders/list";
+import * as adminOrdersRefundsCreate from "@/server/api/admin/orders/refunds-create";
+import * as adminOrdersRefundsList from "@/server/api/admin/orders/refunds-list";
 import * as adminOrdersSummary from "@/server/api/admin/orders/summary";
 import * as adminOrdersTracking from "@/server/api/admin/orders/tracking";
 import * as adminOrdersUpdate from "@/server/api/admin/orders/update";
@@ -34,6 +36,11 @@ import * as adminCategoriesCreate from "@/server/api/admin/categories/create";
 import * as adminCategoriesDelete from "@/server/api/admin/categories/delete";
 import * as adminCategoriesList from "@/server/api/admin/categories/list";
 import * as adminCategoriesUpdate from "@/server/api/admin/categories/update";
+import * as adminPaymentsKeysSave from "@/server/api/admin/payments/keys-save";
+import * as adminPaymentsMethods from "@/server/api/admin/payments/methods";
+import * as adminPaymentsSettingsGet from "@/server/api/admin/payments/settings-get";
+import * as adminPaymentsTest from "@/server/api/admin/payments/test";
+import * as adminPaymentsWebhook from "@/server/api/admin/payments/webhook";
 import * as adminProductsGet from "@/server/api/admin/products-get";
 import * as adminPromosCreate from "@/server/api/admin/promos-create";
 import * as adminPromosList from "@/server/api/admin/promos-list";
@@ -63,6 +70,8 @@ import * as ordersCreate from "@/server/api/orders/create";
 import * as ordersDetails from "@/server/api/orders/details";
 import * as ordersList from "@/server/api/orders/list";
 import * as ordersLookup from "@/server/api/orders/lookup";
+import * as paymentsCardSession from "@/server/api/payments/card-session";
+import * as paymentsConfig from "@/server/api/payments/config";
 import * as productsBestSellers from "@/server/api/products/best-sellers";
 import * as productsByIds from "@/server/api/products/by-ids";
 import * as productsBySkus from "@/server/api/products/by-skus";
@@ -124,6 +133,10 @@ export const ROUTES: readonly RegisteredRoute[] = [
   registerRoute(ordersList),
   registerRoute(ordersDetails),
 
+  // Payments (Stripe webhooks arrive at /webhooks/stripe, handled before routing)
+  registerRoute(paymentsConfig),
+  registerRoute(paymentsCardSession, { rateLimit: "orderLookup" }),
+
   // Contact & newsletter
   registerRoute(contactCreate, { rateLimit: "contact", successStatus: 201 }),
   registerRoute(newsletterCreate, { rateLimit: "newsletter" }),
@@ -137,6 +150,13 @@ export const ROUTES: readonly RegisteredRoute[] = [
   registerRoute(adminOrdersUpdate),
   registerRoute(adminOrdersTracking),
   registerRoute(adminOrdersDelete),
+  registerRoute(adminOrdersRefundsList),
+  registerRoute(adminOrdersRefundsCreate, { successStatus: 201 }),
+  registerRoute(adminPaymentsSettingsGet),
+  registerRoute(adminPaymentsKeysSave),
+  registerRoute(adminPaymentsTest),
+  registerRoute(adminPaymentsWebhook),
+  registerRoute(adminPaymentsMethods),
   registerRoute(adminProductsGet),
   registerRoute(adminCategoriesList),
   registerRoute(adminCategoriesCreate, { successStatus: 201 }),

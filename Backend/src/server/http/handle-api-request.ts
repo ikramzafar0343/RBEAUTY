@@ -20,11 +20,15 @@ import { tryServeUpload } from "@/server/http/serve-upload";
 import { assertAllowedOrigin } from "@/server/middleware/origin";
 import { enforceRateLimit } from "@/server/middleware/rate-limit";
 import { observeHttpRequest, recordCheckoutFailure } from "@/server/observability/metrics";
+import { receiveStripeWebhook } from "@/server/services/payments/stripe-webhook.service";
 import { ERROR_CODES } from "@/types/api";
 
 const compiledRoutes: readonly CompiledRoute[] = compileRoutes(ROUTES);
 const MUTATING = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 const REQUEST_ID_PATTERN = /^[A-Za-z0-9._-]{8,128}$/;
+/** Stripe → API (nginx forwards only this path). Signed by Stripe, not by the BFF. */
+const STRIPE_WEBHOOK_PATH = "/webhooks/stripe";
+const STRIPE_WEBHOOK_MAX_BYTES = 1024 * 1024;
 
 type RequestOutcome = { route: string; code: string | undefined; checkout: boolean };
 
@@ -86,6 +90,16 @@ async function dispatch(req: IncomingMessage, res: ServerResponse, requestId: st
   if (url.pathname === "/metrics") {
     outcome.route = "/metrics";
     await serveMetrics(req, res);
+    return;
+  }
+  if (url.pathname === STRIPE_WEBHOOK_PATH) {
+    outcome.route = STRIPE_WEBHOOK_PATH;
+    if (method !== "POST") {
+      res.setHeader("Allow", "POST");
+      throw new AppError("Method not allowed", 405, ERROR_CODES.METHOD_NOT_ALLOWED);
+    }
+    const rawBody = await readBody(req, STRIPE_WEBHOOK_MAX_BYTES);
+    sendJson(res, 200, await receiveStripeWebhook(rawBody, header(req.headers, "stripe-signature")));
     return;
   }
   if (url.pathname.startsWith("/uploads/")) {

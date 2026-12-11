@@ -1,6 +1,15 @@
 import { hasAnyPermission, type Permission, type Role } from "@/constants/roles";
 
-export type AdminNavIcon = "home" | "orders" | "products" | "categories" | "promos" | "messages" | "storefront";
+export type AdminNavIcon =
+  | "home"
+  | "orders"
+  | "products"
+  | "categories"
+  | "promos"
+  | "messages"
+  | "storefront"
+  | "payments"
+  | "support";
 
 export type AdminNavItem = {
   readonly id: string;
@@ -67,6 +76,19 @@ export const ADMIN_NAV_GROUPS: readonly AdminNavGroup[] = [
         href: STOREFRONT_EDITOR_HREF,
         icon: "storefront",
         permissions: ["MANAGE_CMS"],
+      },
+    ],
+  },
+  {
+    id: "settings",
+    label: "Settings",
+    items: [
+      {
+        id: "payments",
+        label: "Payments",
+        href: "/admin/settings/payments",
+        icon: "payments",
+        permissions: ["MANAGE_INTEGRATIONS"],
       },
     ],
   },

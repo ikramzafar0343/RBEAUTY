@@ -36,14 +36,16 @@ export async function checkoutAction(formData: FormData): Promise<CheckoutAction
   if (isBotSubmission(formData)) {
     return { error: "Unable to place this order.", values };
   }
-  if (String(formData.get("paymentMethod") ?? "") !== "cod") {
-    return { error: "Cash on delivery is the only payment method available.", values };
+  const paymentMethod = String(formData.get("paymentMethod") ?? "");
+  if (paymentMethod !== "cod" && paymentMethod !== "online") {
+    return { error: "Choose how you want to pay.", values };
   }
   const key = idempotencyKeySchema.safeParse(String(formData.get("idempotencyKey") ?? ""));
   if (!key.success) {
     return { error: "This checkout form has expired. Please refresh the page and try again.", values };
   }
   let orderNumber: string;
+  let payByCard = false;
   try {
     const { items } = await resolveAndPruneCart({ persist: true });
     if (items.length === 0) {
@@ -51,12 +53,13 @@ export async function checkoutAction(formData: FormData): Promise<CheckoutAction
     }
     const parsed = parseSchema(checkoutSchema, {
       ...values,
-      paymentMethod: "cod",
+      paymentMethod,
       items,
       promoCode: values.promoCode.trim() || undefined,
     });
     const order = await orderService.checkout(parsed, key.data);
     orderNumber = order.orderNumber;
+    payByCard = order.paymentMethod === "online" && order.paymentStatus === "awaiting_payment";
     await writeOrderReceipt(order.orderNumber, order.email);
     await writeCart({ items: [] });
   } catch (error) {
@@ -68,5 +71,6 @@ export async function checkoutAction(formData: FormData): Promise<CheckoutAction
       ...(hasFields ? { fields } : {}),
     };
   }
-  redirect(`/order-confirmation/${encodeURIComponent(orderNumber)}`);
+  // Card orders continue to the Stripe payment step; the receipt cookie proves this browser placed it.
+  redirect(payByCard ? `/checkout/pay/${encodeURIComponent(orderNumber)}` : `/order-confirmation/${encodeURIComponent(orderNumber)}`);
 }

@@ -18,7 +18,7 @@
     "seed": "node dist/server/jobs/seed-admin.js",
     "seed:dev": "tsx src/server/jobs/seed-admin.ts",
     "test": "node scripts/run-tests.mjs && npm run test:unit",
-    "test:unit": "tsx --test src/server/media/hero-matte.test.ts src/server/media/hero-loop.test.ts src/server/media/still-cutout.test.ts src/constants/commerce.test.ts src/constants/card-glow.test.ts src/schemas/order.test.ts src/schemas/security-negative.test.ts src/server/middleware/authorize.test.ts src/server/http/routes.test.ts src/server/http/client-ip.test.ts src/server/http/problem.test.ts src/lib/weak-credentials.test.ts",
+    "test:unit": "tsx --test src/server/media/hero-matte.test.ts src/server/media/hero-loop.test.ts src/server/media/still-cutout.test.ts src/constants/commerce.test.ts src/constants/card-glow.test.ts src/schemas/order.test.ts src/schemas/security-negative.test.ts src/server/middleware/authorize.test.ts src/server/http/routes.test.ts src/server/http/client-ip.test.ts src/server/http/problem.test.ts src/server/payments/stripe-signature.test.ts src/lib/weak-credentials.test.ts",
     "test:integration": "node scripts/test-integration.mjs",
     "worker": "node dist/server/jobs/worker.js",
     "worker:dev": "tsx src/server/jobs/worker.ts",

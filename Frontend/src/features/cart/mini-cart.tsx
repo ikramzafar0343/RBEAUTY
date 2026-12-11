@@ -203,7 +203,7 @@ export function MiniCart({
               currency={cart.currency}
             />
             <p className="mini-cart-note">{cart.freeShippingNote}</p>
-            <p className="mini-cart-cod">Cash on delivery. Pay the courier when your order arrives.</p>
+            <p className="mini-cart-cod">Pay by card or cash on delivery at checkout (where available).</p>
             <Link href="/checkout" className="luxury-button-solid mini-cart-cta" onClick={onClose}>
               Checkout
             </Link>

@@ -148,8 +148,8 @@ export const checkoutSchema = z.object({
     .min(3, "Enter a postal or ZIP code.")
     .max(12)
     .transform((value) => value.toUpperCase().replace(/\s+/g, " ").trim())
-    .refine(isCheckoutPostal, "Enter a valid Pakistan postal code (5 digits)."),
-  paymentMethod: z.literal(PAYMENT_METHODS.COD),
+    .refine(isCheckoutPostal, "Enter a valid postal or ZIP code."),
+  paymentMethod: z.enum([PAYMENT_METHODS.COD, PAYMENT_METHODS.ONLINE]),
   items: z
     .array(
       z

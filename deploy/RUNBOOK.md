@@ -61,3 +61,18 @@ Prefer Compose: `docker compose -f deploy/docker-compose.yml --env-file deploy/.
 1. Check `/health/ready`, API logs (pino JSON), worker logs.
 2. Prometheus: 5xx rate, PG pool wait, outbox dead-letter depth (see `ALERTS.md`).
 3. After mitigation: short postmortem (timeline, impact, root cause, action items).
+
+## Stripe card payments (F2)
+
+1. Set `SECRETS_ENCRYPTION_KEY` (`openssl rand -hex 32`) for the API and worker before saving keys; keep it
+   with your other secrets. Losing it means re-entering the Stripe keys in admin.
+2. Admin → Settings → Payments: paste the publishable and secret keys (test keys first), press
+   **Connect and test**, then **Set up webhook**. The webhook points at `https://<APP_URL>/webhooks/stripe`
+   (nginx forwards only that path to the API; the API verifies Stripe's signature).
+3. Turn **Card payments** on. Customers are charged in USD.
+4. Test with card `4242 4242 4242 4242`, 3-D Secure card `4000 0027 6000 3184`, and decline `4000 0000 0000 0002`.
+5. Going live: paste the live keys, test again, set up the webhook again (live mode has its own endpoint).
+
+How it stays safe: an order becomes **Paid** only from a verified Stripe event or a direct Stripe lookup; unpaid
+card orders hold stock for 30 minutes, then the worker cancels the PaymentIntent and returns the stock. Refunds
+are reserved in PostgreSQL before Stripe is called, so they can never exceed the amount paid.

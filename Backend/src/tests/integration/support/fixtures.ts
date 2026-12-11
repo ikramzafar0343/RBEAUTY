@@ -14,6 +14,9 @@ export function assertTestDatabase(): void {
 }
 
 const TRANSACTIONAL_TABLES = [
+  "stripe_webhook_event",
+  "payment_refund",
+  "payment_attempt",
   "outbox",
   "admin_audit_log",
   "idempotency_key",
@@ -28,6 +31,19 @@ const TRANSACTIONAL_TABLES = [
 export async function resetData(): Promise<void> {
   assertTestDatabase();
   await pool.query(`TRUNCATE ${TRANSACTIONAL_TABLES.join(", ")} RESTART IDENTITY CASCADE`);
+  await pool.query(
+    `UPDATE payment_settings SET cod_enabled = true, stripe_enabled = false, stripe_publishable_key = '',
+       stripe_secret_key_enc = NULL, stripe_webhook_secret_enc = NULL, stripe_verified_at = NULL WHERE id = 1`,
+  );
+}
+
+/** Switches card payments on with placeholder (never called) keys so checkout accepts `online`. */
+export async function enableCardPayments(): Promise<void> {
+  assertTestDatabase();
+  await pool.query(
+    `UPDATE payment_settings SET stripe_enabled = true, stripe_publishable_key = 'pk_test_integration0000',
+       stripe_secret_key_enc = 'v1.unused', stripe_webhook_secret_enc = 'v1.unused', stripe_verified_at = now() WHERE id = 1`,
+  );
 }
 
 export const TEST_ACTOR: AuditActor = {
@@ -64,7 +80,11 @@ export async function countRows(sql: string, params: unknown[] = []): Promise<nu
   return Number(result.rows[0]?.count ?? "0");
 }
 
-export function checkoutInput(lines: ReadonlyArray<{ productId: string; quantity: number }>, email = "buyer@example.com"): CheckoutInput {
+export function checkoutInput(
+  lines: ReadonlyArray<{ productId: string; quantity: number }>,
+  email = "buyer@example.com",
+  paymentMethod: "cod" | "online" = "cod",
+): CheckoutInput {
   return checkoutSchema.parse({
     email,
     phone: "03001234567",
@@ -72,7 +92,7 @@ export function checkoutInput(lines: ReadonlyArray<{ productId: string; quantity
     address: "House 12, Street 4, Gulberg",
     city: "Lahore",
     postalCode: "54000",
-    paymentMethod: "cod",
+    paymentMethod,
     items: lines.map((line) => ({ productId: line.productId, quantity: line.quantity, size: "M" })),
   });
 }

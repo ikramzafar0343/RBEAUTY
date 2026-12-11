@@ -24,6 +24,11 @@ export const PERMISSIONS = {
   DELETE_ORDERS: [ROLES.SUPER_ADMIN, ROLES.ADMIN],
   VIEW_ANALYTICS: [ROLES.SUPER_ADMIN, ROLES.ADMIN, ROLES.MANAGER],
   MANAGE_CMS: [ROLES.SUPER_ADMIN, ROLES.ADMIN],
+  /** Provider keys and switches (Stripe, AI assistant): super admin only. */
+  MANAGE_INTEGRATIONS: [ROLES.SUPER_ADMIN],
+  REFUND_ORDERS: [ROLES.SUPER_ADMIN, ROLES.ADMIN],
+  /** Answer customer chats in the support inbox. */
+  MANAGE_SUPPORT: [ROLES.SUPER_ADMIN, ROLES.ADMIN, ROLES.MANAGER, ROLES.STAFF],
 } as const;
 
 export type Permission = keyof typeof PERMISSIONS;

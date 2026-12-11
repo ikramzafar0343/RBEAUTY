@@ -14,7 +14,7 @@ import { calculatePromoDiscountMinor } from "@/constants/promo";
 
 describe("commerce totals", () => {
   it("applies standard shipping below free threshold", () => {
-    const fee = calculateShippingFee(1_000, DEFAULT_COMMERCE_SETTINGS);
+    const fee = calculateShippingFee(DEFAULT_COMMERCE_SETTINGS.freeShippingThreshold - 1, DEFAULT_COMMERCE_SETTINGS);
     assert.equal(fee, DEFAULT_COMMERCE_SETTINGS.standardShippingFee);
   });
 
@@ -88,7 +88,12 @@ describe("minor-unit money", () => {
       assert.equal(totals.total, totals.subtotal - totals.discount + totals.shippingFee + totals.taxAmount);
       assert.ok(Number.isSafeInteger(totals.taxAmount));
     }
-    const pkr = calculateOrderTotalsMinor(100_050, { ...DEFAULT_COMMERCE_SETTINGS, taxEnabled: true, taxRate: 10 });
+    const pkr = calculateOrderTotalsMinor(100_050, {
+      ...DEFAULT_COMMERCE_SETTINGS,
+      currency: "PKR",
+      taxEnabled: true,
+      taxRate: 10,
+    });
     assert.equal(pkr.taxAmount % 100, 0, "PKR tax is whole rupees");
   });
 

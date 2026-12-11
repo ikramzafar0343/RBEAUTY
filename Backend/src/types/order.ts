@@ -28,6 +28,10 @@ export type OrderRecord = {
   };
   readonly paymentMethod: string;
   readonly status: string;
+  /** not_required (COD) | awaiting_payment | processing | paid | partially_refunded | refunded | canceled | disputed */
+  readonly paymentStatus: string;
+  readonly amountPaid: number;
+  readonly amountRefunded: number;
   readonly items: readonly OrderItemRecord[];
   readonly subtotal: number;
   readonly shippingFee: number;

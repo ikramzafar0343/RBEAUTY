@@ -103,7 +103,7 @@ export function OrderTotalsCard({ order, currency }: { order: OrderRecord; curre
       <CardHeader
         id="order-payment-heading"
         title="Payment"
-        description={order.paymentMethod === "cod" ? "Cash on delivery" : "Paid online"}
+        description={order.paymentMethod === "cod" ? "Cash on delivery" : "Card payment (Stripe)"}
       />
       <dl className="flex flex-col gap-2 px-5 pb-5 text-[13.5px]">
         {rows.map((row) => (

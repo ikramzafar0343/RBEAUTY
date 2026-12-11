@@ -23,6 +23,27 @@
     accent-color: var(--color-brand-primary);
   }
 
+  .checkout-payment-methods {
+    @apply flex flex-col gap-2 border-0 p-0;
+  }
+
+  .checkout-payment-methods legend {
+    @apply mb-2;
+  }
+
+  .checkout-card-step {
+    @apply flex flex-col gap-4 border border-brand-border bg-brand-white p-5 md:p-6;
+  }
+
+  .checkout-card-element {
+    @apply min-h-[11rem];
+  }
+
+  .checkout-card-status {
+    @apply text-sm text-text-sub;
+    font-family: var(--font-body);
+  }
+
   .checkout-submit {
     @apply mt-3 w-full justify-center px-6 py-3.5 text-[10px] tracking-[0.22em];
   }

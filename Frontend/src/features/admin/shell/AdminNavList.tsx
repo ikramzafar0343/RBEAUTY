@@ -1,6 +1,17 @@
 "use client";
 
-import { FolderKanban, House, Inbox, type LucideIcon, Package, ShoppingBag, Store, Tag } from "lucide-react";
+import {
+  CreditCard,
+  FolderKanban,
+  Headset,
+  House,
+  Inbox,
+  type LucideIcon,
+  Package,
+  ShoppingBag,
+  Store,
+  Tag,
+} from "lucide-react";
 import { motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -16,6 +27,8 @@ const ICONS: Record<AdminNavIcon, LucideIcon> = {
   categories: FolderKanban,
   promos: Tag,
   storefront: Store,
+  payments: CreditCard,
+  support: Headset,
 };
 
 export function AdminNavList({

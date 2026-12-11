@@ -16,6 +16,8 @@ export const RETENTION_TARGETS = {
     "SELECT ctid FROM rate_limit_bucket WHERE last_refill_at < NOW() - make_interval(secs => (capacity / refill_per_second)::double precision)",
   deliveredOutbox:
     "SELECT ctid FROM outbox WHERE status IN ('sent', 'skipped') AND processed_at < NOW() - interval '30 days'",
+  processedStripeEvents:
+    "SELECT ctid FROM stripe_webhook_event WHERE processed_at < NOW() - interval '90 days'",
 } as const;
 
 export type RetentionTarget = keyof typeof RETENTION_TARGETS;
@@ -26,6 +28,7 @@ const TABLES: Record<RetentionTarget, string> = {
   idempotencyKeys: "idempotency_key",
   rateLimitBuckets: "rate_limit_bucket",
   deliveredOutbox: "outbox",
+  processedStripeEvents: "stripe_webhook_event",
 };
 
 export class RetentionRepository {

@@ -240,7 +240,7 @@ export function ProductBuyBox({ product, currency = "USD" }: { product: ProductB
         </div>
         <div className="product-trust-item">
           <IconBag />
-          Cash on delivery
+          Card or cash on delivery
         </div>
       </div>
     </div>

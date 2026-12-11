@@ -7,6 +7,8 @@ import { isMailConfigured } from "@/server/mail/mailer";
 import { configuredWhatsAppProvider } from "@/server/messaging/whatsapp";
 import { runRetention } from "@/server/jobs/retention";
 import { DEFAULT_OUTBOX_OPTIONS, processOutboxBatch } from "@/server/notifications/outbox-processor";
+import { cardPaymentService } from "@/server/services/payments/card-payment.service";
+import { processStripeInbox } from "@/server/services/payments/stripe-webhook.service";
 
 /**
  * Background worker (`npm run worker`): delivers outbox notifications and prunes expired rows.
@@ -17,6 +19,7 @@ loadDotEnv();
 const OUTBOX_IDLE_MS = 2_000;
 const RETENTION_INTERVAL_MS = 10 * 60 * 1000;
 const ERROR_BACKOFF_MS = 5_000;
+const PAYMENT_RECONCILE_INTERVAL_MS = 60_000;
 
 const controller = new AbortController();
 
@@ -40,6 +43,30 @@ async function outboxLoop(): Promise<void> {
       }
     } catch (error) {
       logger.error({ err: error instanceof Error ? error.message : String(error) }, "Outbox batch failed");
+      await pause(ERROR_BACKOFF_MS);
+    }
+  }
+}
+
+/** Stripe inbox every 2 s; open card payments reconciled (missed webhooks, expiry) every minute. */
+async function paymentsLoop(): Promise<void> {
+  let lastReconcile = 0;
+  while (!controller.signal.aborted) {
+    try {
+      const inbox = await processStripeInbox();
+      if (inbox.processed + inbox.failed > 0) {
+        logger.info(inbox, "Stripe events applied");
+      }
+      if (Date.now() - lastReconcile >= PAYMENT_RECONCILE_INTERVAL_MS) {
+        lastReconcile = Date.now();
+        const reconciled = await cardPaymentService.reconcileOpenAttempts();
+        if (reconciled.checked > 0) {
+          logger.info(reconciled, "Card payments reconciled");
+        }
+      }
+      await pause(OUTBOX_IDLE_MS);
+    } catch (error) {
+      logger.error({ err: error instanceof Error ? error.message : String(error) }, "Payments job failed");
       await pause(ERROR_BACKOFF_MS);
     }
   }
@@ -77,9 +104,9 @@ function reportNotificationChannels(): void {
 }
 
 async function main(): Promise<void> {
-  logger.info("Worker started (outbox + retention)");
+  logger.info("Worker started (outbox + payments + retention)");
   reportNotificationChannels();
-  await Promise.all([outboxLoop(), retentionLoop()]);
+  await Promise.all([outboxLoop(), paymentsLoop(), retentionLoop()]);
   await closePool();
   logger.info("Worker stopped");
 }

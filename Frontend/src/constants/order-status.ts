@@ -38,3 +38,33 @@ export const PAYMENT_METHODS = {
 } as const;
 
 export type PaymentMethod = (typeof PAYMENT_METHODS)[keyof typeof PAYMENT_METHODS];
+
+/** Payment state of an order (sales_order.payment_status). COD orders stay `not_required`. */
+export const PAYMENT_STATUS = {
+  NOT_REQUIRED: "not_required",
+  AWAITING_PAYMENT: "awaiting_payment",
+  PROCESSING: "processing",
+  PAID: "paid",
+  PARTIALLY_REFUNDED: "partially_refunded",
+  REFUNDED: "refunded",
+  CANCELED: "canceled",
+  DISPUTED: "disputed",
+} as const;
+
+export type PaymentStatus = (typeof PAYMENT_STATUS)[keyof typeof PAYMENT_STATUS];
+
+export const PAYMENT_STATUS_LABELS: Record<PaymentStatus, string> = {
+  not_required: "Cash on delivery",
+  awaiting_payment: "Awaiting payment",
+  processing: "Payment processing",
+  paid: "Paid",
+  partially_refunded: "Partially refunded",
+  refunded: "Refunded",
+  canceled: "Payment canceled",
+  disputed: "Disputed",
+};
+
+export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
+  cod: "Cash on delivery",
+  online: "Card (Stripe)",
+};

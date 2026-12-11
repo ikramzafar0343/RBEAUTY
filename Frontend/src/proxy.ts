@@ -20,12 +20,15 @@ const LOCALE_PREFIX = `/${DEFAULT_LOCALE}`;
 function contentSecurityPolicy(nonce: string): string {
   return [
     "default-src 'self'",
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isProduction ? "" : " 'unsafe-eval'"}`,
+    // Stripe.js (card payments) is injected by our nonce'd bundle ('strict-dynamic'); the host entry
+    // covers browsers without 'strict-dynamic'. Stripe needs its frames and API (Payment Element).
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' https://js.stripe.com${isProduction ? "" : " 'unsafe-eval'"}`,
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob:",
+    "img-src 'self' data: blob: https://*.stripe.com",
     "media-src 'self' blob:",
     "font-src 'self'",
-    "connect-src 'self'",
+    "connect-src 'self' https://api.stripe.com",
+    "frame-src 'self' https://js.stripe.com https://hooks.stripe.com",
     "worker-src 'self' blob:",
     // Same-origin framing is allowed for the admin storefront live preview; cross-origin stays blocked.
     "frame-ancestors 'self'",

@@ -8,11 +8,11 @@ import { checkoutAction, type CheckoutActionState } from "@/features/checkout/ac
 
 type State = CheckoutActionState;
 
-function PlaceOrderButton() {
+function PlaceOrderButton({ card }: { card: boolean }) {
   const { pending } = useFormStatus();
   return (
     <button type="submit" className="luxury-button-solid checkout-submit" disabled={pending} aria-disabled={pending}>
-      {pending ? "Placing order..." : "Place cash-on-delivery order"}
+      {pending ? "Placing order..." : card ? "Continue to card payment" : "Place cash-on-delivery order"}
     </button>
   );
 }
@@ -48,8 +48,15 @@ function Field({
  * `idempotencyKey` is minted once per checkout page render and held in state, so every
  * retry or double-submit of this form sends the same key (team contract #2).
  */
-export function CheckoutForm({ idempotencyKey }: { idempotencyKey: string }) {
+export function CheckoutForm({
+  idempotencyKey,
+  methods,
+}: {
+  idempotencyKey: string;
+  methods: { card: boolean; cod: boolean };
+}) {
   const [intentKey] = useState(idempotencyKey);
+  const [method, setMethod] = useState<"online" | "cod">(methods.card ? "online" : "cod");
   const [state, action] = useActionState(async (_prev: State, formData: FormData) => {
     return checkoutAction(formData);
   }, {});
@@ -187,16 +194,39 @@ export function CheckoutForm({ idempotencyKey }: { idempotencyKey: string }) {
             aria-describedby={fields.promoCode ? "promoCode-error" : undefined}
           />
         </Field>
-        <label className="checkout-payment-option mt-4">
-          <input type="radio" name="paymentMethod" value="cod" defaultChecked />
-          <span>Cash on delivery — pay the courier when your order arrives. No card is charged online.</span>
-        </label>
+        <fieldset className="checkout-payment-methods mt-4">
+          <legend className="checkout-label">How do you want to pay?</legend>
+          {methods.card ? (
+            <label className="checkout-payment-option">
+              <input
+                type="radio"
+                name="paymentMethod"
+                value="online"
+                checked={method === "online"}
+                onChange={() => setMethod("online")}
+              />
+              <span>Card — pay securely by card in USD on the next step (powered by Stripe).</span>
+            </label>
+          ) : null}
+          {methods.cod ? (
+            <label className="checkout-payment-option">
+              <input
+                type="radio"
+                name="paymentMethod"
+                value="cod"
+                checked={method === "cod"}
+                onChange={() => setMethod("cod")}
+              />
+              <span>Cash on delivery — pay the courier when your order arrives. No card is charged online.</span>
+            </label>
+          ) : null}
+        </fieldset>
         {state.error ? (
           <p className="auth-form-error mt-3" role="alert">
             {state.error}
           </p>
         ) : null}
-        <PlaceOrderButton />
+        <PlaceOrderButton card={method === "online"} />
       </section>
       <div className="checkout-honeypot" aria-hidden="true">
         <label htmlFor="hp_url">Leave blank</label>

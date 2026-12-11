@@ -9,21 +9,23 @@ import { SUPPORT_EMAIL } from "@/constants/site";
 import { formatMoney } from "@/constants/storefront";
 import { CheckoutForm } from "@/features/checkout/checkout-form";
 import { orderService } from "@/lib/api/orders";
+import { paymentService } from "@/lib/api/payments";
 import { createIdempotencyKey } from "@/lib/idempotency";
 import { resolveAndPruneCart } from "@/lib/resolve-cart";
 import { pageMetadata } from "@/lib/seo/metadata";
 
 export const metadata: Metadata = pageMetadata({
   title: "Checkout",
-  description: "Complete your cash-on-delivery order.",
+  description: "Complete your order.",
   path: "/checkout",
   index: false,
 });
 
 export default async function CheckoutPage() {
-  const [{ items, products }, commerce] = await Promise.all([
+  const [{ items, products }, commerce, payments] = await Promise.all([
     resolveAndPruneCart(),
     orderService.getCommerceSettings(),
+    paymentService.config(),
   ]);
   if (items.length === 0) {
     redirect("/cart");
@@ -57,11 +59,19 @@ export default async function CheckoutPage() {
           <span className="section-intro-eyebrow">Checkout</span>
           <h1 className="section-intro-title">Complete Your Order</h1>
           <p className="section-intro-description">
-            Enter your delivery details. We deliver across Pakistan. Payment is cash on delivery only.
+            Enter your delivery details, then choose how to pay
+            {payments.cardEnabled && payments.codEnabled
+              ? ": card now, or cash when your order arrives."
+              : payments.cardEnabled
+                ? " by card."
+                : ": cash when your order arrives."}
           </p>
         </header>
         <div className="checkout-layout">
-          <CheckoutForm idempotencyKey={createIdempotencyKey()} />
+          <CheckoutForm
+            idempotencyKey={createIdempotencyKey()}
+            methods={{ card: payments.cardEnabled, cod: payments.codEnabled }}
+          />
           <aside className="checkout-summary">
             <p className="checkout-summary-title">Order Summary</p>
             <ul className="checkout-summary-items">
@@ -88,7 +98,9 @@ export default async function CheckoutPage() {
             />
             <p className="checkout-note">{getFreeShippingNote(commerce)}</p>
             <p className="checkout-note">
-              Payment is cash on delivery. Pay the courier in {commerce.currency} when your order arrives. No card is charged online.
+              {payments.cardEnabled
+                ? "Card payments are processed securely by Stripe in USD."
+                : `Pay the courier in ${commerce.currency} when your order arrives. No card is charged online.`}
             </p>
             <p className="checkout-note">
               Questions before you place the order? Email{" "}

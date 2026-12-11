@@ -56,7 +56,7 @@ function timelineEvents(order: OrderRecord): TimelineEvent[] {
     {
       id: "placed",
       title: "Order placed",
-      detail: `${order.customer} checked out with ${order.paymentMethod === "cod" ? "cash on delivery" : "online payment"}.`,
+      detail: `${order.customer} checked out with ${order.paymentMethod === "cod" ? "cash on delivery" : "card payment"}.`,
       at: order.createdAt,
     },
   ];

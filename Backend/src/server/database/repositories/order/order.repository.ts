@@ -33,6 +33,8 @@ export type OrderWrite = {
   postalCode: string;
   paymentMethod: string;
   status: string;
+  /** "not_required" for COD, "awaiting_payment" for a card order until Stripe confirms it. */
+  paymentStatus: string;
   items: readonly OrderItemWrite[];
   subtotalMinor: number;
   shippingFeeMinor: number;
@@ -56,8 +58,8 @@ export class OrderRepository {
       `INSERT INTO sales_order (
          order_number, account_id, customer, email, phone, shipping_address, shipping_city,
          shipping_postal_code, payment_method, status, subtotal, shipping_fee, tax_amount,
-         tax_rate, tax_label, currency, total, notes, discount_amount, promo_code
-       ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20)
+         tax_rate, tax_label, currency, total, notes, discount_amount, promo_code, payment_status
+       ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21)
        ON CONFLICT (order_number) WHERE deleted_at IS NULL DO NOTHING
        RETURNING id`,
       [
@@ -81,6 +83,7 @@ export class OrderRepository {
         input.notes,
         minorToDecimal(input.discountAmountMinor),
         input.promoCode,
+        input.paymentStatus,
       ],
       client,
     );

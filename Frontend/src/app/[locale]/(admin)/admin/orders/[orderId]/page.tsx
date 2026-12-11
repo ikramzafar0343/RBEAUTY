@@ -8,6 +8,7 @@ import { formatAdminDate } from "@/features/admin/model/dates";
 import { DeleteOrderButton } from "@/features/admin/orders/DeleteOrderButton";
 import { OrderCustomerCard } from "@/features/admin/orders/OrderCustomerCard";
 import { OrderItemsCard, OrderTotalsCard } from "@/features/admin/orders/OrderItemsCard";
+import { OrderPaymentCard } from "@/features/admin/orders/OrderPaymentCard";
 import { OrderStatusActions } from "@/features/admin/orders/OrderStatusActions";
 import { OrderProgress, OrderTimeline } from "@/features/admin/orders/OrderTimeline";
 import { PrintOrderButton } from "@/features/admin/orders/PrintOrderButton";
@@ -19,6 +20,7 @@ import { AdminPage, PageHeader } from "@/features/admin/ui/Page";
 import { OrderStatusBadge } from "@/features/admin/ui/StatusBadge";
 import { orderService } from "@/lib/api/orders";
 import { orderNumberSchema } from "@/lib/api/path";
+import { paymentService } from "@/lib/api/payments";
 import { AppError } from "@/lib/app-error";
 import { customerWhatsAppSendUrl } from "@/lib/order-whatsapp";
 import { getPublishedStorefront } from "@/lib/storefront";
@@ -55,6 +57,7 @@ export default async function AdminOrderDetailPage({ params }: { params: OrderPa
   const user = await requireAdminPage(["MANAGE_ORDERS"]);
   const { orderId } = await params;
   const [order, storefront] = await Promise.all([loadOrder(decodeURIComponent(orderId)), getPublishedStorefront()]);
+  const refunds = order.paymentMethod === "online" ? await paymentService.refunds(order.id) : [];
   const status: OrderStatus = isOrderStatus(order.status) ? order.status : "pending";
   const currency = order.currency || storefront.commerce.currency;
   const whatsappUrl = customerWhatsAppSendUrl({
@@ -112,6 +115,12 @@ export default async function AdminOrderDetailPage({ params }: { params: OrderPa
         </div>
         <div className="flex flex-col gap-5">
           <OrderCustomerCard order={order} whatsappUrl={whatsappUrl} />
+          <OrderPaymentCard
+            order={order}
+            currency={currency}
+            refunds={refunds}
+            canRefund={hasPermission(user.role, "REFUND_ORDERS")}
+          />
           <Card aria-labelledby="order-tracking-heading" className="print:hidden">
             <CardHeader
               id="order-tracking-heading"

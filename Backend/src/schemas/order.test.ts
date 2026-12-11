@@ -26,9 +26,9 @@ describe("checkoutSchema", () => {
     assert.equal(parsed.success, true);
   });
 
-  it("rejects online payment method while COD-only", () => {
-    const parsed = checkoutSchema.safeParse(baseCheckout({ paymentMethod: PAYMENT_METHODS.ONLINE }));
-    assert.equal(parsed.success, false);
+  it("accepts card (online) and COD, rejects unknown payment methods", () => {
+    assert.equal(checkoutSchema.safeParse(baseCheckout({ paymentMethod: PAYMENT_METHODS.ONLINE })).success, true);
+    assert.equal(checkoutSchema.safeParse(baseCheckout({ paymentMethod: "bitcoin" })).success, false);
   });
 
   it("rejects invalid Pakistan postal codes", () => {

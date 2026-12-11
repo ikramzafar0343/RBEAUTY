@@ -26,7 +26,7 @@ function orderAuditSummary(order: OrderRecord): Record<string, unknown> {
 }
 
 /** Returns an order's units to stock, in ascending product-id order (same lock order as checkout). */
-async function releaseOrderStock(order: OrderRecord, client: PoolClient): Promise<void> {
+export async function releaseOrderStock(order: OrderRecord, client: PoolClient): Promise<void> {
   const quantities = new Map<string, number>();
   for (const item of order.items) {
     quantities.set(item.productId, (quantities.get(item.productId) ?? 0) + item.quantity);

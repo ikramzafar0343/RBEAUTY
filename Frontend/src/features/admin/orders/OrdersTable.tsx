@@ -1,6 +1,7 @@
 import { Pencil } from "lucide-react";
 
 import { formatMoney } from "@/constants/commerce";
+import { PAYMENT_STATUS_LABELS, type PaymentStatus } from "@/constants/order-status";
 import { formatAdminDate } from "@/features/admin/model/dates";
 import { OrderStatusBadge } from "@/features/admin/ui/StatusBadge";
 import { ButtonLink } from "@/features/admin/ui/Button";
@@ -62,7 +63,9 @@ export function OrdersTable({
                 {units} item{units === 1 ? "" : "s"}
               </Td>
               <Td className="hidden whitespace-nowrap text-(--a-fg-2) xl:table-cell">
-                {order.paymentMethod === "cod" ? "Cash on delivery" : "Paid online"}
+                {order.paymentMethod === "cod"
+                  ? "Cash on delivery"
+                  : (PAYMENT_STATUS_LABELS[order.paymentStatus as PaymentStatus] ?? "Card")}
               </Td>
               <Td className="hidden sm:table-cell">
                 <OrderStatusBadge status={order.status} />
