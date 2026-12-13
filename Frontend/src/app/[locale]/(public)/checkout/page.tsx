@@ -15,7 +15,7 @@ import { paymentService } from "@/lib/api/payments";
 import { createIdempotencyKey } from "@/lib/idempotency";
 import { resolveAndPruneCart } from "@/lib/resolve-cart";
 import { pageMetadata } from "@/lib/seo/metadata";
-import { getSessionUser } from "@/lib/session";
+import { getShopperUser } from "@/lib/session";
 
 export const metadata: Metadata = pageMetadata({
   title: "Checkout",
@@ -26,7 +26,7 @@ export const metadata: Metadata = pageMetadata({
 
 /** Name, email and default address of a signed-in shopper; nothing for guests or if the lookup fails. */
 async function checkoutPrefill() {
-  const user = await getSessionUser();
+  const user = await getShopperUser();
   if (!user) {
     return undefined;
   }

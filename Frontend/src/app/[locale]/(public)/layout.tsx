@@ -1,24 +1,34 @@
-import { cookies } from "next/headers";
 import type { ReactNode } from "react";
 
 import { CursorDot } from "@/components/motion/cursor-dot";
 import { SmoothScroll } from "@/components/motion/smooth-scroll";
-import { sessionCookieName } from "@/constants/cookies";
 import { BagDrawer } from "@/features/cart/bag-drawer";
 import { SiteFooter } from "@/features/navigation/site-footer";
 import { SiteHeader } from "@/features/navigation/site-header";
 import { NewsletterForm } from "@/features/newsletter/newsletter-form";
 import { ChatWidgetLoader } from "@/features/support/chat-widget-loader";
+import { reportError } from "@/lib/errors/action-error";
 import { resolveAndPruneCart } from "@/lib/resolve-cart";
+import { getShopperUser } from "@/lib/session";
 import { getStorefront } from "@/lib/storefront";
 import { readWishlist } from "@/lib/wishlist-cookie";
 
+/** Signed in as a shopper? Staff count as signed out here; an API hiccup must not break every page. */
+async function shopperSignedIn(): Promise<boolean> {
+  try {
+    return Boolean(await getShopperUser());
+  } catch (error) {
+    reportError(error, "storefront.header_session");
+    return false;
+  }
+}
+
 export default async function PublicLayout({ children }: { children: ReactNode }) {
-  const [cart, wishlist, storefront, cookieStore] = await Promise.all([
+  const [cart, wishlist, storefront, signedIn] = await Promise.all([
     resolveAndPruneCart(),
     readWishlist(),
     getStorefront(),
-    cookies(),
+    shopperSignedIn(),
   ]);
   return (
     <div className="flex min-h-screen flex-col">
@@ -30,7 +40,7 @@ export default async function PublicLayout({ children }: { children: ReactNode }
       <SiteHeader
         cartCount={cart.count}
         wishlistCount={wishlist.ids.length}
-        signedIn={Boolean(cookieStore.get(sessionCookieName)?.value)}
+        signedIn={signedIn}
         megaMenus={storefront.content.megaMenus}
         navLinks={storefront.content.navLinks}
       />

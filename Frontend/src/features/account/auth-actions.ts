@@ -110,7 +110,8 @@ export async function signUpAction(_prev: AuthFormState, formData: FormData): Pr
   redirect(safeNext(formData.get("next")));
 }
 
-export async function signOutAction(): Promise<void> {
+/** Signs out (shopper or staff: one shared session). A form may pass `next` to return somewhere other than home. */
+export async function signOutAction(formData?: FormData): Promise<void> {
   try {
     await authApi.logout();
   } catch (error) {
@@ -118,7 +119,7 @@ export async function signOutAction(): Promise<void> {
   }
   const store = await cookies();
   store.delete(sessionCookieName);
-  redirect("/");
+  redirect(formData?.get("next") ? safeNext(formData.get("next")) : "/");
 }
 
 export async function forgotPasswordAction(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {

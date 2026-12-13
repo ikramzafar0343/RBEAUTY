@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { AuthPanel } from "@/features/account/auth-forms";
+import { StaffSessionNotice } from "@/features/account/staff-session-notice";
 import { pageMetadata } from "@/lib/seo/metadata";
-import { getSessionUser } from "@/lib/session";
+import { getSessionUser, isStaff } from "@/lib/session";
 
 export const metadata: Metadata = pageMetadata({
   title: "Sign in",
@@ -22,7 +23,8 @@ function safeNext(raw: string | string[] | undefined): string {
 export default async function AccountLoginPage({ searchParams }: Props) {
   const query = await searchParams;
   const next = safeNext(query.next);
-  if (await getSessionUser()) {
+  const user = await getSessionUser();
+  if (user && !isStaff(user)) {
     redirect(next);
   }
   return (
@@ -33,7 +35,11 @@ export default async function AccountLoginPage({ searchParams }: Props) {
           <h1 className="section-intro-title">Welcome back</h1>
           <p className="section-intro-description">See your orders, track deliveries and pick up your bag where you left it.</p>
         </header>
-        <AuthPanel next={next} initialMode={query.mode === "register" ? "register" : "signin"} />
+        {user ? (
+          <StaffSessionNotice email={user.email} next={next} />
+        ) : (
+          <AuthPanel next={next} initialMode={query.mode === "register" ? "register" : "signin"} />
+        )}
       </div>
     </div>
   );
