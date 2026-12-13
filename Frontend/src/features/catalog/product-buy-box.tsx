@@ -21,12 +21,10 @@ export type ProductBuyModel = {
   sku: string;
   category: string;
   intro: string;
-  volume: string;
   price: number;
   originalPrice?: number | null;
   sizes: string[];
   colors: Array<{ name: string; hex: string }>;
-  howToUse: string;
   wished: boolean;
   stock: number;
 };
@@ -44,7 +42,7 @@ export function ProductBuyBox({ product, currency = "USD" }: { product: ProductB
   const [logoError, setLogoError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const hasSale = Boolean(product.originalPrice && product.originalPrice > product.price);
-  const volumeLabel = size || product.volume;
+  const volumeLabel = size;
   const soldOut = product.stock < 1;
   const maxQty = Math.max(1, Math.min(20, product.stock || 1));
   const lowStock = product.stock > 0 && product.stock <= 8;
@@ -155,7 +153,7 @@ export function ProductBuyBox({ product, currency = "USD" }: { product: ProductB
           </div>
         </div>
       ) : null}
-      <SizeGuide sizes={product.sizes} howToUse={product.howToUse} />
+      <SizeGuide sizes={product.sizes} />
       <div className="product-option">
         <span className="product-option-label">Quantity</span>
         <div className="product-qty">
