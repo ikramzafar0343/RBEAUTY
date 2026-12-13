@@ -1,4 +1,4 @@
-import { normalizeCategoryFilter, PRODUCT_STATUS } from "@/constants/catalog";
+import { BACKEND_TO_FRONTEND_CATEGORY, normalizeCategoryFilter, PRODUCT_STATUS } from "@/constants/catalog";
 import { AppError } from "@/lib/app-error";
 import { domainErrors } from "@/lib/domain-errors";
 import type { CreateProductInput, UpdateProductInput } from "@/schemas/product";
@@ -28,6 +28,23 @@ export type ProductListQuery = {
 function normalizeSku(requested: string): string {
   const upper = requested.trim().toUpperCase();
   return upper.startsWith("ZM-") ? upper : `ZM-${upper}`;
+}
+
+
+/** Storefront short names the API sends back (`new`) → the collection slugs stored in the DB (`new-arrivals`). */
+const STORED_CATEGORY = new Map(Object.entries(BACKEND_TO_FRONTEND_CATEGORY).map(([stored, shown]) => [shown, stored]));
+
+function toStoredCategory(slug: string): string {
+  const value = slug.trim().toLowerCase();
+  return STORED_CATEGORY.get(value) ?? value;
+}
+
+function toStoredCategories<T extends { category?: string | undefined; categories?: string[] | undefined }>(input: T): T {
+  return {
+    ...input,
+    ...(input.category === undefined ? {} : { category: toStoredCategory(input.category) }),
+    ...(input.categories === undefined ? {} : { categories: [...new Set(input.categories.map(toStoredCategory))] }),
+  };
 }
 
 export class ProductService {
@@ -95,7 +112,8 @@ export class ProductService {
   }
 
   /** Product row, images and colors commit in one transaction together with the audit entry. */
-  async create(actor: AuditActor, payload: CreateProductInput): Promise<SerializedProduct> {
+  async create(actor: AuditActor, input: CreateProductInput): Promise<SerializedProduct> {
+    const payload = toStoredCategories(input);
     const categorySlugs = payload.categories?.length ? payload.categories : [payload.category];
     await categoryService.assertActiveSlugs(categorySlugs);
     return withTransaction(async (client) => {
@@ -118,7 +136,7 @@ export class ProductService {
 
   /** Contract #4: the client's `version` must match, otherwise 409 VERSION_CONFLICT. */
   async update(actor: AuditActor, id: string, payload: UpdateProductInput): Promise<SerializedProduct> {
-    const { version, ...fields } = payload;
+    const { version, ...fields } = toStoredCategories(payload);
     if (fields.categories?.length || fields.category) {
       const categorySlugs = fields.categories?.length
         ? fields.categories
