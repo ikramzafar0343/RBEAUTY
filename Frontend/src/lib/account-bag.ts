@@ -6,6 +6,7 @@ import type { z } from "zod";
 import { sessionCookieName } from "@/constants/cookies";
 import { accountApi } from "@/lib/api/account";
 import { log } from "@/lib/logger";
+import { getShopperUser } from "@/lib/session";
 import type { cartStateSchema } from "@/schemas/order";
 
 /**
@@ -18,6 +19,10 @@ export async function syncAccountBag(state: z.infer<typeof cartStateSchema>): Pr
     return;
   }
   try {
+    // Staff share the session cookie but have no shop bag to keep.
+    if (!(await getShopperUser())) {
+      return;
+    }
     await accountApi.putBag(state);
   } catch (error) {
     // The cookie already holds the change; a failed copy only means another device sees it later.
