@@ -51,9 +51,12 @@ function Field({
 export function CheckoutForm({
   idempotencyKey,
   methods,
+  prefill,
 }: {
   idempotencyKey: string;
   methods: { card: boolean; cod: boolean };
+  /** A signed-in shopper's name, email and default address; what they typed wins after a failed submit. */
+  prefill?: Partial<Record<"fullName" | "email" | "phone" | "address" | "city" | "postalCode", string>> | undefined;
 }) {
   const [intentKey] = useState(idempotencyKey);
   const [method, setMethod] = useState<"online" | "cod">(methods.card ? "online" : "cod");
@@ -61,7 +64,7 @@ export function CheckoutForm({
     return checkoutAction(formData);
   }, {});
   const fields = state.fields ?? {};
-  const values = state.values;
+  const values: State["values"] = state.values ?? prefill;
 
   return (
     <form

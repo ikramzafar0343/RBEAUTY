@@ -19,8 +19,12 @@ const RETIRED_CATALOGUE_PATHS = [
   "/custom/:path*",
 ];
 
-/** Customer accounts are disabled (guest checkout only); old links land on the homepage (temporary). */
-const RETIRED_ACCOUNT_PATHS = ["/login", "/register", "/forgot-password", "/reset-password", "/account", "/account/:path*"];
+/** Short sign-in links people type or bookmark; the account pages live under /account. */
+const ACCOUNT_SHORTCUTS = [
+  { source: "/login", destination: "/account/login" },
+  { source: "/register", destination: "/account/login?mode=register" },
+  { source: "/forgot-password", destination: "/account/forgot-password" },
+];
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
@@ -47,7 +51,7 @@ const nextConfig: NextConfig = {
       { source: "/about", destination: "/about-us", permanent: true },
       { source: "/collections/complete-sets", destination: "/collections/matching-pairs", permanent: true },
       ...RETIRED_CATALOGUE_PATHS.map((source) => ({ source, destination: "/collections/all", permanent: true })),
-      ...RETIRED_ACCOUNT_PATHS.map((source) => ({ source, destination: "/", permanent: false })),
+      ...ACCOUNT_SHORTCUTS.map((shortcut) => ({ ...shortcut, permanent: false })),
     ];
   },
   experimental: {

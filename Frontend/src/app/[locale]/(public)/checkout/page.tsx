@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { CustomizationDetails } from "@/components/commerce/customization-details";
@@ -8,11 +9,13 @@ import { calculateOrderTotals, getFreeShippingNote } from "@/constants/commerce"
 import { SUPPORT_EMAIL } from "@/constants/site";
 import { formatMoney } from "@/constants/storefront";
 import { CheckoutForm } from "@/features/checkout/checkout-form";
+import { accountApi } from "@/lib/api/account";
 import { orderService } from "@/lib/api/orders";
 import { paymentService } from "@/lib/api/payments";
 import { createIdempotencyKey } from "@/lib/idempotency";
 import { resolveAndPruneCart } from "@/lib/resolve-cart";
 import { pageMetadata } from "@/lib/seo/metadata";
+import { getSessionUser } from "@/lib/session";
 
 export const metadata: Metadata = pageMetadata({
   title: "Checkout",
@@ -21,11 +24,27 @@ export const metadata: Metadata = pageMetadata({
   index: false,
 });
 
+/** Name, email and default address of a signed-in shopper; nothing for guests or if the lookup fails. */
+async function checkoutPrefill() {
+  const user = await getSessionUser();
+  if (!user) {
+    return undefined;
+  }
+  const addresses = await accountApi.listAddresses().catch(() => []);
+  const saved = addresses.find((address) => address.isDefault) ?? addresses[0];
+  return {
+    fullName: saved?.fullName ?? user.name,
+    email: user.email,
+    ...(saved ? { phone: saved.phone, address: saved.address, city: saved.city, postalCode: saved.postalCode } : {}),
+  };
+}
+
 export default async function CheckoutPage() {
-  const [{ items, products }, commerce, payments] = await Promise.all([
+  const [{ items, products }, commerce, payments, prefill] = await Promise.all([
     resolveAndPruneCart(),
     orderService.getCommerceSettings(),
     paymentService.config(),
+    checkoutPrefill(),
   ]);
   if (items.length === 0) {
     redirect("/cart");
@@ -66,11 +85,21 @@ export default async function CheckoutPage() {
                 ? " by card."
                 : ": cash when your order arrives."}
           </p>
+          {prefill ? null : (
+            <p className="checkout-signin-note">
+              Have an account?{" "}
+              <Link href="/account/login?next=/checkout" className="checkout-note-link">
+                Sign in
+              </Link>{" "}
+              to fill in your details and keep this order in your history.
+            </p>
+          )}
         </header>
         <div className="checkout-layout">
           <CheckoutForm
             idempotencyKey={createIdempotencyKey()}
             methods={{ card: payments.cardEnabled, cod: payments.codEnabled }}
+            prefill={prefill}
           />
           <aside className="checkout-summary">
             <p className="checkout-summary-title">Order Summary</p>

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type Ref, useId, useRef, useState } from "react";
 
-import { IconBag, IconClose, IconHeart, IconMenu, IconSearch } from "@/components/icons/icons";
+import { IconBag, IconClose, IconHeart, IconMenu, IconSearch, IconUser } from "@/components/icons/icons";
 import { PillCta } from "@/components/motion/pill-cta";
 import { heroCtaHref, heroCtaLabel } from "@/constants/brand";
 import { DEFAULT_MEGA_MENUS, type MegaMenuId, type StorefrontMegaMenu, type StorefrontNavLink } from "@/constants/storefront";
@@ -33,6 +33,8 @@ import { cn } from "@/lib/cn";
 type SiteHeaderProps = {
   cartCount: number;
   wishlistCount: number;
+  /** A session cookie is present: the icon opens the account instead of sign-in. */
+  signedIn?: boolean;
   megaMenus?: Record<MegaMenuId, StorefrontMegaMenu>;
   /** CMS-managed nav links — used to control visibility, labels, and order. */
   navLinks?: StorefrontNavLink[];
@@ -63,7 +65,13 @@ function MenuToggle({ open, overlay, menuId, className, onToggle, buttonRef }: {
   );
 }
 
-export function SiteHeader({ cartCount, wishlistCount, megaMenus = DEFAULT_MEGA_MENUS, navLinks }: SiteHeaderProps) {
+export function SiteHeader({
+  cartCount,
+  wishlistCount,
+  signedIn = false,
+  megaMenus = DEFAULT_MEGA_MENUS,
+  navLinks,
+}: SiteHeaderProps) {
   const pathname = usePathname() ?? "/";
   const reduceMotion = useReducedMotion();
   const [open, setOpen] = useState(false);
@@ -190,6 +198,16 @@ export function SiteHeader({ cartCount, wishlistCount, megaMenus = DEFAULT_MEGA_
                   <IconSearch />
                 </HeaderUtilityVisual>
               </button>
+              <Link
+                href={signedIn ? "/account" : "/account/login"}
+                className="site-header-icon-wrap site-header-icon-btn header-utility site-header-utility--account"
+                aria-label={signedIn ? "Your account" : "Sign in"}
+              >
+                <HeaderUtilityVisual>
+                  <IconUser />
+                </HeaderUtilityVisual>
+                {signedIn ? <span className="site-header-account-dot" aria-hidden="true" /> : null}
+              </Link>
               <Link
                 href="/wishlist"
                 className="site-header-icon-wrap site-header-icon-btn header-utility site-header-utility--secondary"

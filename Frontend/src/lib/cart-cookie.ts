@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import type { z } from "zod";
 
 import { cartCookieName } from "@/constants/cookies";
+import { syncAccountBag } from "@/lib/account-bag";
 import { clientCookieOptions, decodeSignedCookie, encodeSignedCookie } from "@/lib/signed-cookie";
 import { cartStateSchema } from "@/schemas/order";
 
@@ -21,4 +22,5 @@ export async function readCart(): Promise<CartState> {
 export async function writeCart(state: CartState): Promise<void> {
   const store = await cookies();
   store.set(cartCookieName, encodeSignedCookie(state), clientCookieOptions(CART_MAX_AGE_SECONDS));
+  await syncAccountBag(state);
 }
