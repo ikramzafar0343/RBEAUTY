@@ -1,5 +1,6 @@
 import type { GlowMode } from "@/constants/card-glow";
 import {
+  BACKEND_TO_FRONTEND_CATEGORY,
   DEFAULT_RETURN_POLICY,
   DISCOUNT_TYPES,
   type DiscountType,
@@ -70,6 +71,14 @@ function isCategory(value: string): value is ProductCategory {
   return CATEGORY_SLUG.test(value.trim().toLowerCase());
 }
 
+/** The API shows some collections by their storefront name (`new`); the editor works with stored slugs (`new-arrivals`). */
+const STORED_CATEGORY = new Map(Object.entries(BACKEND_TO_FRONTEND_CATEGORY).map(([stored, shown]) => [shown, stored]));
+
+function toStoredCategory(slug: string): string {
+  const value = slug.trim().toLowerCase();
+  return STORED_CATEGORY.get(value) ?? value;
+}
+
 function asStatus(value: string): ProductStatus {
   return value === PRODUCT_STATUS.PUBLISHED || value === PRODUCT_STATUS.ARCHIVED ? value : PRODUCT_STATUS.DRAFT;
 }
@@ -109,7 +118,7 @@ export function draftFromProduct(product: SerializedProduct | null): ProductDraf
   return {
     title: product.title,
     status: asStatus(product.status),
-    categories: [product.category, ...product.categories].filter(isCategory).filter((v, i, all) => all.indexOf(v) === i),
+    categories: [...new Set([product.category, ...product.categories].map(toStoredCategory))].filter(isCategory),
     bestSeller: product.bestSeller,
     intro: product.description.intro,
     detail: product.description.detail,

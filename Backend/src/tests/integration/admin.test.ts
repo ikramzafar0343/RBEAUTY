@@ -39,6 +39,25 @@ describe("admin mutations (real PostgreSQL)", () => {
     );
   });
 
+  it("saves the storefront name of a collection (new) as its stored slug (new-arrivals)", async () => {
+    const productId = await insertProduct({ stock: 3 });
+    const updated = await productService.update(TEST_ACTOR, productId, {
+      version: 1,
+      category: "clippers-trimmers",
+      categories: ["clippers-trimmers", "new"],
+    });
+    assert.deepEqual(updated.categories, ["clippers-trimmers", "new"]);
+    const stored = await pool.query<{ categories: string[] }>("SELECT categories FROM product WHERE id = $1", [productId]);
+    assert.deepEqual(stored.rows[0]?.categories, ["clippers-trimmers", "new-arrivals"]);
+    // The editor sends back exactly what the API returned: it must save again without errors.
+    const again = await productService.update(TEST_ACTOR, productId, {
+      version: updated.version,
+      category: updated.category,
+      categories: updated.categories,
+    });
+    assert.equal(again.version, updated.version + 1);
+  });
+
   it("lets only one of two concurrent same-version product updates win", async () => {
     const productId = await insertProduct({ stock: 5 });
     const results = await Promise.allSettled([
