@@ -107,3 +107,12 @@ export function IconArrowRight({ className }: IconProps) {
     </svg>
   );
 }
+
+export function IconUser({ className }: IconProps) {
+  return (
+    <svg className={className} width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="12" cy="8" r="3.6" stroke="currentColor" strokeWidth="1.6" />
+      <path d="M4.8 20c.9-3.6 3.7-5.6 7.2-5.6s6.3 2 7.2 5.6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  );
+}

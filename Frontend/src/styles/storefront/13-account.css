@@ -1,0 +1,166 @@
+/* Customer account: sign-in, dashboard, orders, addresses, settings. */
+
+.site-header-utility--account {
+  position: relative;
+}
+
+.site-header-account-dot {
+  position: absolute;
+  right: 0.35rem;
+  bottom: 0.4rem;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 9999px;
+  background: var(--color-brand-accent);
+  box-shadow: 0 0 0 2px var(--color-brand-white);
+  pointer-events: none;
+}
+
+.checkout-signin-note {
+  margin-top: 0.75rem;
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  color: var(--color-text-sub);
+}
+
+/* Sign-in pages */
+
+.account-auth-intro {
+  margin-bottom: 1.75rem;
+  text-align: center;
+}
+
+.account-auth-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.75rem;
+  border: 1px solid var(--color-brand-border);
+  background: var(--color-brand-white);
+}
+
+.account-auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-bottom: 1px solid var(--color-brand-border);
+}
+
+.account-auth-tab {
+  padding: 0.75rem 0;
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  font-family: var(--font-nav);
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.account-auth-tab[aria-selected="true"] {
+  border-bottom-color: var(--color-brand-primary);
+  color: var(--color-brand-primary);
+}
+
+.account-auth-note {
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  color: var(--color-text-sub);
+  text-align: center;
+}
+
+/* Forms */
+
+.account-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.account-form-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+@media (min-width: 640px) {
+  .account-form-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.account-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.account-field-label {
+  font-family: var(--font-nav);
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-sub);
+}
+
+.account-field-error,
+.account-form-error {
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  color: #b42318;
+}
+
+.account-form-row {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.account-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  color: var(--color-text-main);
+}
+
+.account-check input {
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--color-brand-primary);
+}
+
+.account-submit {
+  width: 100%;
+  justify-content: center;
+}
+
+.account-submit[disabled] {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.account-success {
+  padding: 0.75rem 1rem;
+  border-left: 3px solid #2e7d4f;
+  background: #eef7f1;
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  color: #1e5435;
+}
+
+.account-link {
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  color: var(--color-brand-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.account-link:hover {
+  color: var(--color-brand-accent);
+}
+
+.account-link--danger {
+  color: #b42318;
+}

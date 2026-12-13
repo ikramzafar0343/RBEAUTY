@@ -73,6 +73,8 @@ export function proxy(request: NextRequest): NextResponse {
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("Content-Security-Policy", csp);
+  // The account pages send signed-out visitors to sign-in and back to the page they asked for.
+  requestHeaders.set("x-request-path", pathname);
 
   if (isPassthrough(pathname)) {
     return withSecurityHeaders(NextResponse.next({ request: { headers: requestHeaders } }), csp);

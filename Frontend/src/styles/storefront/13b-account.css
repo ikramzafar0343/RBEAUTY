@@ -1,0 +1,198 @@
+/* Customer account dashboard layout, cards, orders and addresses. */
+
+.account-page {
+  padding: 8rem 0 5rem;
+  background: var(--color-brand-bg);
+}
+
+@media (min-width: 768px) {
+  .account-page {
+    padding-top: 9rem;
+  }
+}
+
+.account-header {
+  margin-bottom: 2rem;
+}
+
+.account-title {
+  margin-top: 0.4rem;
+  font-family: var(--font-heading);
+  font-size: clamp(1.9rem, 4vw, 2.75rem);
+  font-weight: 500;
+  line-height: 1.15;
+  color: var(--color-brand-primary);
+}
+
+.account-subtitle {
+  margin-top: 0.25rem;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  color: var(--color-text-sub);
+}
+
+.account-layout {
+  display: grid;
+  /* minmax(0, …): the scrolling tab row must not widen the column past the screen. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+}
+
+@media (min-width: 900px) {
+  .account-layout {
+    grid-template-columns: 14rem minmax(0, 1fr);
+    gap: 2.5rem;
+    align-items: start;
+  }
+}
+
+.account-nav {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.account-nav-list {
+  display: flex;
+  gap: 0.25rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+@media (min-width: 900px) {
+  .account-nav {
+    position: sticky;
+    top: 7rem;
+  }
+
+  .account-nav-list {
+    flex-direction: column;
+    overflow: visible;
+  }
+}
+
+.account-nav-link {
+  display: block;
+  padding: 0.65rem 0.9rem;
+  white-space: nowrap;
+  font-family: var(--font-nav);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-sub);
+  border: 1px solid transparent;
+}
+
+.account-nav-link:hover {
+  color: var(--color-brand-primary);
+}
+
+.account-nav-link[aria-current="page"] {
+  border-color: var(--color-brand-border);
+  background: var(--color-brand-white);
+  color: var(--color-brand-primary);
+}
+
+.account-nav-signout {
+  padding: 0.65rem 0.9rem;
+  font-family: var(--font-nav);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  text-align: left;
+  cursor: pointer;
+}
+
+.account-nav-signout:hover {
+  color: #b42318;
+}
+
+.account-content,
+.account-stack {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.account-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.5rem;
+  border: 1px solid var(--color-brand-border);
+  background: var(--color-brand-white);
+  font-family: var(--font-body);
+  color: var(--color-text-main);
+}
+
+.account-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.account-card-title {
+  font-family: var(--font-heading);
+  font-size: 1.35rem;
+  font-weight: 500;
+  color: var(--color-brand-primary);
+}
+
+.account-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+@media (min-width: 640px) {
+  .account-stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.account-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--color-brand-border);
+  background: var(--color-brand-white);
+}
+
+.account-stat-value {
+  font-family: var(--font-heading);
+  font-size: 1.75rem;
+  color: var(--color-brand-primary);
+}
+
+.account-stat-label,
+.account-order-meta {
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  color: var(--color-text-sub);
+}
+
+.account-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+  color: var(--color-text-sub);
+}
+
+.account-order-list,
+.account-bag-list,
+.account-address-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.account-order-list > li + li,
+.account-bag-list > li + li {
+  border-top: 1px solid var(--color-brand-border);
+}
