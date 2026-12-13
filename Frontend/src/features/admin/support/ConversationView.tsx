@@ -120,8 +120,8 @@ export function ConversationView({
   const open = conversation.status !== "resolved" && conversation.status !== "closed";
 
   return (
-    <div className="flex h-[78vh] min-h-0 flex-col">
-      <header className="flex flex-wrap items-start gap-3 border-b border-(--a-border) p-3">
+    <div className="flex min-h-0 flex-1 flex-col">
+      <header className="flex shrink-0 flex-wrap items-start gap-3 border-b border-(--a-border) p-3">
         <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Back to chats" onClick={onBack}>
           <ArrowLeft />
         </Button>
@@ -156,7 +156,7 @@ export function ConversationView({
       </header>
 
       {conversation.handoffSummary ? (
-        <details className="border-b border-(--a-border) bg-(--a-subtle) px-4 py-2 text-[12.5px]" open={conversation.status === "waiting"}>
+        <details className="max-h-24 shrink-0 overflow-y-auto border-b lg:max-h-36 border-(--a-border) bg-(--a-subtle) px-4 py-2 text-[12.5px]" open={conversation.status === "waiting"}>
           <summary className="cursor-pointer font-medium">
             Handoff: {REASON_LABEL[conversation.handoffReason ?? ""] ?? "from assistant"} · {conversation.botMessageCount} assistant answers
           </summary>
@@ -185,7 +185,7 @@ export function ConversationView({
         ) : null}
       </div>
       {error ? (
-        <p role="alert" className="px-4 py-1 text-[12.5px] text-(--a-danger)">
+        <p role="alert" className="shrink-0 px-4 py-1 text-[12.5px] text-(--a-danger)">
           {error}
         </p>
       ) : null}
