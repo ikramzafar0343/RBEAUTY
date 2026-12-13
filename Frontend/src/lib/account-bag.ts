@@ -1,17 +1,18 @@
 import "server-only";
 
 import { cookies } from "next/headers";
+import type { z } from "zod";
 
 import { sessionCookieName } from "@/constants/cookies";
 import { accountApi } from "@/lib/api/account";
-import type { CartState } from "@/lib/cart-cookie";
 import { log } from "@/lib/logger";
+import type { cartStateSchema } from "@/schemas/order";
 
 /**
  * A signed-in shopper's bag is also kept on their account, so it follows them to other devices.
  * The browser cookie stays the source the shop reads; the account copy is updated after it.
  */
-export async function syncAccountBag(state: CartState): Promise<void> {
+export async function syncAccountBag(state: z.infer<typeof cartStateSchema>): Promise<void> {
   const store = await cookies();
   if (!store.get(sessionCookieName)?.value) {
     return;
