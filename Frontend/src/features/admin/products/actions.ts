@@ -44,7 +44,6 @@ const productPayloadSchema: z.ZodType<ProductPayload> = z.object({
   colors: z.array(z.object({ name: z.string().trim().min(1).max(40), hex })).max(30),
   images: z.array(z.object({ url: text(2_000).min(1), alt: text(300), order: z.number().int().min(0) })).max(30),
   description: z.object({ intro: text(5_000), detail: text(20_000), highlights: z.array(text(300)).max(20) }),
-  specifications: z.object({ composition: text(2_000), care: text(2_000), includes: text(2_000) }),
   returnPolicy: text(5_000),
 });
 

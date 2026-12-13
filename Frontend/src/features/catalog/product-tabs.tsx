@@ -2,19 +2,17 @@
 
 import { useState } from "react";
 
-import { DEFAULT_RETURN_POLICY, PRODUCT_SPECIFICATION_FIELDS } from "@/constants/catalog";
+import { DEFAULT_RETURN_POLICY } from "@/constants/catalog";
 
 type TabsModel = {
   description: { intro: string; detail: string; highlights: string[] };
-  specifications: { composition: string; care: string; includes: string };
   returnPolicy: string;
 };
 
-const TABS = ["Description", "Specifications", "Return Policy"] as const;
+const TABS = ["Description", "Return Policy"] as const;
 
 export function ProductTabs({ product }: { product: TabsModel }) {
   const [active, setActive] = useState<(typeof TABS)[number]>("Description");
-  const specs = PRODUCT_SPECIFICATION_FIELDS.filter(({ key }) => product.specifications[key]?.trim());
   const policy = (product.returnPolicy || DEFAULT_RETURN_POLICY)
     .split(/\n+/)
     .map((line) => line.trim())
@@ -51,19 +49,6 @@ export function ProductTabs({ product }: { product: TabsModel }) {
                   ))}
                 </ul>
               ) : null}
-            </div>
-          ) : null}
-          {active === "Specifications" ? (
-            <div className="product-tab-details">
-              {specs.length > 0 ? (
-                specs.map(({ key, label }) => (
-                  <p key={key}>
-                    <strong className="text-brand-primary">{label}:</strong> {product.specifications[key]}
-                  </p>
-                ))
-              ) : (
-                <p>No specifications listed for this product.</p>
-              )}
             </div>
           ) : null}
           {active === "Return Policy" ? (

@@ -31,9 +31,6 @@ export type ProductDraft = {
   stock: string;
   sizes: string[];
   colors: Array<{ name: string; hex: string }>;
-  composition: string;
-  care: string;
-  includes: string;
   returnPolicy: string;
 };
 
@@ -59,7 +56,6 @@ export type ProductPayload = {
   colors: Array<{ name: string; hex: string }>;
   images: Array<{ url: string; alt: string; order: number }>;
   description: { intro: string; detail: string; highlights: string[] };
-  specifications: { composition: string; care: string; includes: string };
   returnPolicy: string;
 };
 
@@ -108,9 +104,6 @@ export function draftFromProduct(product: SerializedProduct | null): ProductDraf
       stock: "0",
       sizes: [],
       colors: [],
-      composition: "",
-      care: "",
-      includes: "",
       returnPolicy: DEFAULT_RETURN_POLICY,
     };
   }
@@ -135,9 +128,6 @@ export function draftFromProduct(product: SerializedProduct | null): ProductDraf
     stock: String(product.stock),
     sizes: [...product.sizes],
     colors: product.colors.map((color) => ({ name: color.name, hex: color.hex })),
-    composition: product.specifications.composition,
-    care: product.specifications.care,
-    includes: product.specifications.includes,
     returnPolicy: product.returnPolicy || DEFAULT_RETURN_POLICY,
   };
 }
@@ -242,11 +232,6 @@ export function draftToPayload(draft: ProductDraft): ProductPayload {
       intro: draft.intro.trim() || detail.slice(0, 180).trim(),
       detail,
       highlights: draft.highlights.map((line) => line.trim()).filter(Boolean),
-    },
-    specifications: {
-      composition: draft.composition.trim(),
-      care: draft.care.trim(),
-      includes: draft.includes.trim(),
     },
     returnPolicy: draft.returnPolicy.trim() || DEFAULT_RETURN_POLICY,
   };

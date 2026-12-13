@@ -115,12 +115,10 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
               sku: product.sku,
               category: CATEGORY_LABELS[category] ?? brandName,
               intro: product.description.intro,
-              volume: product.specifications.includes,
               price: product.effectivePrice,
               originalPrice: product.originalPrice,
               sizes: [...product.sizes],
               colors: product.colors.map((item) => ({ name: item.name, hex: item.hex })),
-              howToUse: product.specifications.care,
               wished,
               stock: product.stock,
             }}
@@ -132,11 +130,6 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
               intro: product.description.intro,
               detail: product.description.detail,
               highlights: [...product.description.highlights],
-            },
-            specifications: {
-              composition: product.specifications.composition,
-              care: product.specifications.care,
-              includes: product.specifications.includes,
             },
             returnPolicy: product.returnPolicy,
           }}
