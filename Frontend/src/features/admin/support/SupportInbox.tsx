@@ -10,6 +10,7 @@ import { cn } from "@/lib/cn";
 
 import { ConversationView } from "./ConversationView";
 import { INBOX_TABS, type InboxTabId, REASON_LABEL, relativeTime, STATUS_LABEL } from "./support-model";
+import { useFillViewport } from "./use-fill-viewport";
 
 export type InboxRow = {
   id: string;
@@ -32,6 +33,7 @@ export function SupportInbox({ initial, savedReplies }: { initial: InboxRow[]; s
   const pathname = usePathname();
   const params = useSearchParams();
   const selected = params.get("c");
+  const [shell, shellHeight] = useFillViewport<HTMLDivElement>();
   const [tab, setTab] = useState<InboxTabId>("open");
   const [search, setSearch] = useState("");
   const [rows, setRows] = useState(initial);
@@ -69,7 +71,11 @@ export function SupportInbox({ initial, savedReplies }: { initial: InboxRow[]; s
   const select = (id: string | null) => router.replace(id ? `${pathname}?c=${id}` : pathname, { scroll: false });
 
   return (
-    <div className="grid min-h-[70vh] overflow-hidden rounded-[12px] border border-(--a-border) bg-(--a-surface) lg:grid-cols-[340px_1fr]">
+    <div
+      ref={shell}
+      style={{ height: shellHeight ?? undefined }}
+      className="grid h-[calc(100dvh-14rem)] min-h-[360px] grid-rows-[minmax(0,1fr)] overflow-hidden rounded-[12px] border border-(--a-border) bg-(--a-surface) lg:grid-cols-[340px_1fr]"
+    >
       <aside className={cn("flex min-h-0 flex-col border-(--a-border) lg:border-r", selected && "hidden lg:flex")}>
         <div className="flex flex-col gap-2 border-b border-(--a-border) p-3">
           <div className="relative">
@@ -144,7 +150,7 @@ export function SupportInbox({ initial, savedReplies }: { initial: InboxRow[]; s
           })}
         </ul>
       </aside>
-      <section className={cn("min-h-0", !selected && "hidden lg:block")}>
+      <section className={cn("flex min-h-0 flex-col", !selected && "hidden lg:flex")}>
         {selected ? (
           <ConversationView key={selected} id={selected} savedReplies={savedReplies} onBack={() => select(null)} onChanged={refreshList} />
         ) : (

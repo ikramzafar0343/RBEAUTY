@@ -65,7 +65,7 @@ export function ReplyBox({
   };
 
   return (
-    <div className={cn("border-t border-(--a-border)", internal && "bg-(--a-warning-soft)")}>
+    <div className={cn("shrink-0 border-t border-(--a-border)", internal && "bg-(--a-warning-soft)")}>
       <div className="flex flex-wrap items-center gap-3 px-3 pt-2 text-[12.5px]">
         <div role="radiogroup" aria-label="Message type" className="flex gap-1">
           <button type="button" role="radio" aria-checked={!internal} onClick={() => setInternal(false)} className={cn("rounded-[7px] px-2.5 py-1", !internal && "bg-(--a-muted-bg) font-medium")}>
