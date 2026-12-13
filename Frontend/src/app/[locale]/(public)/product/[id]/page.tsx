@@ -54,6 +54,9 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
   const product = await loadProduct((await params).id);
   const images = productImageUrls(product);
   const uniqueImages = images.filter((image, index) => images.indexOf(image) === index);
+  // Colour photos join the gallery so picking a colour can show its picture.
+  const colorImages = product.colors.flatMap((item) => (item.imageUrl ? [item.imageUrl] : []));
+  const galleryImages = [...new Set([...uniqueImages, ...colorImages])];
   const category = product.category;
   const [relatedRaw, wishlist, storefront] = await Promise.all([
     productService.list({ category, limit: 8 }),
@@ -106,7 +109,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
           <span className="text-text-sub">{product.title}</span>
         </nav>
         <div className="product-hero">
-          <ProductGallery images={uniqueImages} title={product.title} />
+          <ProductGallery images={galleryImages} title={product.title} />
           <ProductBuyBox
             currency={storefront.commerce.currency}
             product={{
@@ -118,7 +121,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
               price: product.effectivePrice,
               originalPrice: product.originalPrice,
               sizes: [...product.sizes],
-              colors: product.colors.map((item) => ({ name: item.name, hex: item.hex })),
+              colors: product.colors.map((item) => ({ name: item.name, hex: item.hex, imageUrl: item.imageUrl ?? null })),
               wished,
               stock: product.stock,
             }}

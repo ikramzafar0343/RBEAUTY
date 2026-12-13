@@ -10,6 +10,7 @@ import { idempotencyKeySchema } from "@/lib/idempotency";
 import { writeOrderReceipt } from "@/lib/order-receipt-cookie";
 import { parseSchema } from "@/lib/parse-schema";
 import { resolveAndPruneCart } from "@/lib/resolve-cart";
+import { revalidateCatalog } from "@/lib/revalidate-storefront";
 import { checkoutSchema } from "@/schemas/order";
 
 const FIELD_NAMES = ["fullName", "email", "phone", "address", "city", "postalCode", "promoCode"] as const;
@@ -58,6 +59,8 @@ export async function checkoutAction(formData: FormData): Promise<CheckoutAction
       promoCode: values.promoCode.trim() || undefined,
     });
     const order = await orderService.checkout(parsed, key.data);
+    // Stock was reserved: product pages must not keep showing the old quantity.
+    revalidateCatalog();
     orderNumber = order.orderNumber;
     payByCard = order.paymentMethod === "online" && order.paymentStatus === "awaiting_payment";
     await writeOrderReceipt(order.orderNumber, order.email);

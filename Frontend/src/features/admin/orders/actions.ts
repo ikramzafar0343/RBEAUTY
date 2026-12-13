@@ -9,6 +9,7 @@ import { runAdminAction } from "@/features/admin/server/runAdminAction";
 import { orderService } from "@/lib/api/orders";
 import { AppError } from "@/lib/app-error";
 import { parseSchema } from "@/lib/parse-schema";
+import { revalidateCatalog } from "@/lib/revalidate-storefront";
 
 const orderIdSchema = z.uuid();
 const statusSchema = z.enum(Object.values(ORDER_STATUS) as [OrderStatus, ...OrderStatus[]]);
@@ -34,6 +35,8 @@ export async function updateOrderStatusAction(orderId: string, status: string): 
       }
       throw error;
     }
+    // Cancelling can release stock back to the shop.
+    revalidateCatalog();
     refresh();
     return null;
   });
@@ -54,6 +57,8 @@ export async function updateOrderTrackingAction(
 export async function deleteOrderAction(orderId: string): Promise<ActionResult> {
   return runAdminAction(["DELETE_ORDERS"], "admin.order.delete", async () => {
     await orderService.remove(parseSchema(orderIdSchema, orderId));
+    // Deleting a pending order releases its stock.
+    revalidateCatalog();
     return null;
   });
 }

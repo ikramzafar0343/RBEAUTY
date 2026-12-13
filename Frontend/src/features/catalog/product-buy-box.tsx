@@ -8,6 +8,7 @@ import { formatMoney } from "@/constants/storefront";
 import { buyNowAction } from "@/features/cart/actions";
 import { AddToBagForm } from "@/features/catalog/add-to-bag-form";
 import { CustomSizePanel } from "@/features/catalog/custom-size-panel";
+import { showProductImage } from "@/features/catalog/product-view-events";
 import { ShareProduct } from "@/features/catalog/share-product";
 import { SizeGuide } from "@/features/catalog/size-guide";
 import { toggleWishlistAction } from "@/features/wishlist/actions";
@@ -24,7 +25,7 @@ export type ProductBuyModel = {
   price: number;
   originalPrice?: number | null;
   sizes: string[];
-  colors: Array<{ name: string; hex: string }>;
+  colors: Array<{ name: string; hex: string; imageUrl: string | null }>;
   wished: boolean;
   stock: number;
 };
@@ -144,9 +145,16 @@ export function ProductBuyBox({ product, currency = "USD" }: { product: ProductB
               <button
                 key={item.name}
                 type="button"
-                onClick={() => setColor(item.name)}
-                className={`product-size-btn ${color === item.name ? "product-size-btn-active" : "product-size-btn-inactive"}`}
+                aria-pressed={color === item.name}
+                onClick={() => {
+                  setColor(item.name);
+                  if (item.imageUrl) {
+                    showProductImage(item.imageUrl);
+                  }
+                }}
+                className={`product-size-btn product-color-btn ${color === item.name ? "product-size-btn-active" : "product-size-btn-inactive"}`}
               >
+                <span aria-hidden="true" className="product-color-dot" style={{ backgroundColor: item.hex }} />
                 {item.name}
               </button>
             ))}

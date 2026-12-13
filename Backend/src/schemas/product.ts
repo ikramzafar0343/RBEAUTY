@@ -101,6 +101,7 @@ const productFields = z.object({
       z.object({
         name: z.string().trim().min(1).max(40),
         hex: z.string().trim().regex(/^#[0-9A-Fa-f]{6}$/),
+        imageUrl: z.string().trim().min(1).max(2_000).nullable().optional(),
       }),
     )
     .max(30)

@@ -58,6 +58,21 @@ describe("admin mutations (real PostgreSQL)", () => {
     assert.equal(again.version, updated.version + 1);
   });
 
+  it("stores colour photos in order and accepts a product with no sizes", async () => {
+    const productId = await insertProduct({ stock: 4 });
+    const colors = [
+      { name: "Matte black", hex: "#111111", imageUrl: "/uploads/media/black.webp" },
+      { name: "Silver", hex: "#c0c0c0", imageUrl: null },
+      { name: "Gold", hex: "#d4af37", imageUrl: "/uploads/media/gold.webp" },
+    ];
+    const updated = await productService.update(TEST_ACTOR, productId, { version: 1, sizes: [], colors });
+    assert.deepEqual(updated.sizes, []);
+    assert.deepEqual(updated.colors, colors);
+    // Saving again (no colour change) keeps photos and order.
+    const again = await productService.update(TEST_ACTOR, productId, { version: updated.version, stock: 9 });
+    assert.deepEqual(again.colors, colors);
+  });
+
   it("lets only one of two concurrent same-version product updates win", async () => {
     const productId = await insertProduct({ stock: 5 });
     const results = await Promise.allSettled([

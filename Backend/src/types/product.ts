@@ -9,6 +9,8 @@ export type ProductImage = {
 export type ProductColor = {
   readonly name: string;
   readonly hex: string;
+  /** Photo shown on the product page when the shopper picks this colour. */
+  readonly imageUrl: string | null;
 };
 
 export type ProductRecord = {

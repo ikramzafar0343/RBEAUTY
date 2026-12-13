@@ -24,11 +24,12 @@ import {
   validateDraft,
 } from "./model/productDraft";
 import { DetailsSection } from "./sections/DetailsSection";
-import { InventorySection, VariantsSection } from "./sections/InventorySection";
+import { InventorySection } from "./sections/InventorySection";
 import { MediaSection } from "./sections/MediaSection";
 import { OrganizationSection, StatusSection } from "./sections/OrganizationSection";
 import { PricingSection } from "./sections/PricingSection";
 import { SpecsSection } from "./sections/SpecsSection";
+import { VariantsSection } from "./sections/VariantsSection";
 
 /** Where to scroll when a field fails validation. */
 const FIELD_ANCHORS: Partial<Record<ProductDraftField, string>> = {
