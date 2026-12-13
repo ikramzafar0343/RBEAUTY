@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import { IconClose } from "@/components/icons/icons";
 import { CmsImage } from "@/components/media/cms-image";
+import { SHOW_PRODUCT_IMAGE_EVENT } from "@/features/catalog/product-view-events";
 import { lockScroll } from "@/lib/scroll-lock";
 
 export function ProductGallery({ images, title }: { images: string[]; title: string }) {
@@ -14,6 +15,18 @@ export function ProductGallery({ images, title }: { images: string[]; title: str
   const hasThumbs = unique.length > 1;
 
   const closeZoom = useCallback(() => setZoomed(false), []);
+
+  // A colour with its own photo was picked in the buy box: show that photo.
+  useEffect(() => {
+    const onShow = (event: Event) => {
+      const index = unique.indexOf((event as CustomEvent<string>).detail);
+      if (index >= 0) {
+        setActive(index);
+      }
+    };
+    window.addEventListener(SHOW_PRODUCT_IMAGE_EVENT, onShow);
+    return () => window.removeEventListener(SHOW_PRODUCT_IMAGE_EVENT, onShow);
+  }, [unique]);
 
   useEffect(() => {
     if (!zoomed) {

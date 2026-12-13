@@ -27,7 +27,7 @@ export async function attachProductRelations(
     client,
   );
   const colors = await query<ProductColorRow>(
-    `SELECT product_id, name, hex FROM product_color WHERE product_id = ANY($1::uuid[]) ORDER BY created_at ASC`,
+    `SELECT product_id, name, hex, image_url FROM product_color WHERE product_id = ANY($1::uuid[]) ORDER BY sort_order ASC, created_at ASC`,
     [ids],
     client,
   );
@@ -40,7 +40,7 @@ export async function attachProductRelations(
   const colorsByProduct = new Map<string, ProductColor[]>();
   for (const color of colors.rows) {
     const list = colorsByProduct.get(color.product_id) ?? [];
-    list.push({ name: color.name, hex: color.hex });
+    list.push({ name: color.name, hex: color.hex, imageUrl: color.image_url });
     colorsByProduct.set(color.product_id, list);
   }
   return rows.map((row) =>
@@ -73,12 +73,12 @@ export async function replaceProductRelations(
   if (colors.length > 0) {
     const colorValues: unknown[] = [];
     const colorPlaceholders = colors.map((color, index) => {
-      const offset = index * 3;
-      colorValues.push(productId, color.name, color.hex);
-      return `($${offset + 1}, $${offset + 2}, $${offset + 3})`;
+      const offset = index * 5;
+      colorValues.push(productId, color.name, color.hex, color.imageUrl, index);
+      return `($${offset + 1}, $${offset + 2}, $${offset + 3}, $${offset + 4}, $${offset + 5})`;
     });
     await query(
-      `INSERT INTO product_color (product_id, name, hex) VALUES ${colorPlaceholders.join(", ")}`,
+      `INSERT INTO product_color (product_id, name, hex, image_url, sort_order) VALUES ${colorPlaceholders.join(", ")}`,
       colorValues,
       client,
     );

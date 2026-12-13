@@ -12,6 +12,14 @@ import {
 import type { SerializedProduct } from "@/types/product";
 
 /** Editable product state. Prices/stock stay strings while typing so inputs never fight the user. */
+/** A colour variant; `imageUrl` is the photo shown when the shopper picks it. */
+export type ColorDraft = { name: string; hex: string; imageUrl: string | null };
+
+/** "Custom" was a placeholder size, not one a shopper can be sent. */
+export function isReservedSize(size: string): boolean {
+  return size.trim().toLowerCase() === "custom";
+}
+
 export type ProductDraft = {
   title: string;
   status: ProductStatus;
@@ -30,7 +38,7 @@ export type ProductDraft = {
   discount: string;
   stock: string;
   sizes: string[];
-  colors: Array<{ name: string; hex: string }>;
+  colors: ColorDraft[];
   returnPolicy: string;
 };
 
@@ -53,7 +61,7 @@ export type ProductPayload = {
   tileColor: string | null;
   glowMode: GlowMode;
   glowColor: string | null;
-  colors: Array<{ name: string; hex: string }>;
+  colors: ColorDraft[];
   images: Array<{ url: string; alt: string; order: number }>;
   description: { intro: string; detail: string; highlights: string[] };
   returnPolicy: string;
@@ -127,7 +135,7 @@ export function draftFromProduct(product: SerializedProduct | null): ProductDraf
     discount: discount > 0 ? String(discount) : "",
     stock: String(product.stock),
     sizes: [...product.sizes],
-    colors: product.colors.map((color) => ({ name: color.name, hex: color.hex })),
+    colors: product.colors.map((color) => ({ name: color.name, hex: color.hex, imageUrl: color.imageUrl ?? null })),
     returnPolicy: product.returnPolicy || DEFAULT_RETURN_POLICY,
   };
 }
@@ -186,8 +194,8 @@ export function validateDraft(draft: ProductDraft): ProductDraftErrors {
   if (draft.categories.length === 0) {
     errors.categories = "Pick at least one collection.";
   }
-  if (draft.sizes.length === 0) {
-    errors.sizes = "Pick at least one size.";
+  if (draft.sizes.some(isReservedSize)) {
+    errors.sizes = "“Custom” isn't a size. Enter the real sizes you sell.";
   }
   if (draft.tileColor && !HEX.test(draft.tileColor)) {
     errors.tileColor = "Use a hex colour like #e9e4dc.";
@@ -226,7 +234,7 @@ export function draftToPayload(draft: ProductDraft): ProductPayload {
     tileColor: draft.tileColor || null,
     glowMode: draft.glowMode,
     glowColor: draft.glowMode === "custom" ? draft.glowColor : null,
-    colors: draft.colors.map((color) => ({ name: color.name.trim(), hex: color.hex })),
+    colors: draft.colors.map((color) => ({ name: color.name.trim(), hex: color.hex, imageUrl: color.imageUrl })),
     images: draft.images.map((image, order) => ({ url: image.url, alt: image.alt.trim(), order })),
     description: {
       intro: draft.intro.trim() || detail.slice(0, 180).trim(),

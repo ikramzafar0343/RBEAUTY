@@ -50,6 +50,7 @@ export type ProductColorRow = {
   product_id: string;
   name: string;
   hex: string;
+  image_url: string | null;
 };
 
 export const PRODUCT_COLUMNS = `id, title, slug, sku, category, categories, price, original_price, discount, discount_type,

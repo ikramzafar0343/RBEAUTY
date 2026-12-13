@@ -48,7 +48,17 @@ export const productSchema: z.ZodType<SerializedProduct> = z.object({
   tileColor: z.string().nullable(),
   glowMode: z.enum(GLOW_MODES).default("default"),
   glowColor: z.string().nullable().default(null),
-  colors: z.array(z.object({ name: z.string(), hex: z.string() })),
+  colors: z.array(
+    z.object({
+      name: z.string(),
+      hex: z.string(),
+      imageUrl: z
+        .string()
+        .nullable()
+        .optional()
+        .transform((value) => value ?? null),
+    }),
+  ),
   images: z.array(productImageSchema),
   variants: z.array(z.unknown()),
   bestSeller: z.boolean(),

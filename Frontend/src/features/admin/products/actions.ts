@@ -37,11 +37,13 @@ const productPayloadSchema: z.ZodType<ProductPayload> = z.object({
   discount: money,
   discountType: z.enum([DISCOUNT_TYPES.PERCENTAGE, DISCOUNT_TYPES.FIXED]),
   stock: z.number().int().min(0).max(1_000_000),
-  sizes: z.array(z.string().trim().min(1).max(40)).min(1).max(30),
+  sizes: z.array(z.string().trim().min(1).max(40)).max(30),
   tileColor: hex.nullable(),
   glowMode: z.enum(GLOW_MODES),
   glowColor: hex.nullable(),
-  colors: z.array(z.object({ name: z.string().trim().min(1).max(40), hex })).max(30),
+  colors: z
+    .array(z.object({ name: z.string().trim().min(1).max(40), hex, imageUrl: z.string().trim().min(1).max(2_000).nullable() }))
+    .max(30),
   images: z.array(z.object({ url: text(2_000).min(1), alt: text(300), order: z.number().int().min(0) })).max(30),
   description: z.object({ intro: text(5_000), detail: text(20_000), highlights: z.array(text(300)).max(20) }),
   returnPolicy: text(5_000),

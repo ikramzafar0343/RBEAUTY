@@ -24,12 +24,9 @@ function productCategories(payload: ProductFields, existing?: ProductRecord): st
   return [...new Set([primary, ...rest].map((item) => item.trim()).filter(Boolean))];
 }
 
-function resolveSizes(payload: ProductFields, existing: ProductRecord | undefined, includes: string): string[] {
-  const sizes = payload.sizes ?? existing?.sizes ?? [];
-  if (sizes.length > 0) {
-    return [...sizes];
-  }
-  return includes ? [includes] : [];
+/** Sizes are whatever the admin entered; none is fine (one-size products). */
+function resolveSizes(payload: ProductFields, existing: ProductRecord | undefined): string[] {
+  return [...new Set((payload.sizes ?? existing?.sizes ?? []).map((size) => size.trim()).filter(Boolean))];
 }
 
 /** Merges validated input over the existing record into a full row write. */
@@ -38,7 +35,6 @@ export function toProductWrite(payload: ProductFields, slug: string, sku: string
   const specifications = payload.specifications ?? existing?.specifications;
   const categories = productCategories(payload, existing);
   const price = payload.price ?? existing?.price ?? 0;
-  const includes = (specifications?.includes ?? "").trim();
   return {
     title: payload.title ?? existing?.title ?? "",
     slug,
@@ -56,7 +52,7 @@ export function toProductWrite(payload: ProductFields, slug: string, sku: string
     specCare: specifications?.care ?? "",
     specIncludes: specifications?.includes ?? "",
     returnPolicy: (payload.returnPolicy ?? existing?.returnPolicy ?? DEFAULT_RETURN_POLICY).trim() || DEFAULT_RETURN_POLICY,
-    sizes: resolveSizes(payload, existing, includes),
+    sizes: resolveSizes(payload, existing),
     tileColor: payload.tileColor === undefined ? (existing?.tileColor ?? null) : payload.tileColor,
     ...asGlowOverride(
       payload.glowMode ?? existing?.glowMode ?? "default",
@@ -70,7 +66,11 @@ export function toProductWrite(payload: ProductFields, slug: string, sku: string
       alt: image.alt ?? "",
       order: image.order ?? index,
     })),
-    colors: (payload.colors ?? existing?.colors ?? []).map((color) => ({ name: color.name, hex: color.hex })),
+    colors: (payload.colors ?? existing?.colors ?? []).map((color) => ({
+      name: color.name,
+      hex: color.hex,
+      imageUrl: color.imageUrl ?? null,
+    })),
   };
 }
 
