@@ -18,10 +18,23 @@ const STORED = {
     { id: "payment", question: "How do I pay?", answer: "Payment is cash on delivery. Please keep the order total ready when your parcel arrives." },
   ],
   features: [{ title: "Musafir quality", description: "Garments and footwear", icon: "shield" }],
+  footerStatementEnd: " MUSAFIR ",
+  supportPhone: "03214433514",
+  // Everything below must come out exactly as it went in.
+  heroVideoSrc: "",
+  socialPinterest: "",
+  socialFacebook: "https://facebook.com/musafir",
+  socialInstagram: "instagram.com/Musafir",
+  bestSellerColors: ["", "#d0d5d2", ""],
+  aboutTitle: "Formerly Saddlera of Texas",
+  contactTitle: "   ",
+  collectionImages: { all: "uploads/Musafir hero.png", new: "", kits: "Musafir" },
+  shopCategories: [{ id: "MUSAFIR", sku: "MUSAFIR-001", title: "", href: "Musafir", image: "", alt: "Zerma\u00e9 \u2702 \ud83d\udc88", color: null }],
+  nested: { empty: {}, list: [], deep: [{ text: "", lines: "\n\nTwo\r\n\n", ok: false, on: true, ratio: 0.1, big: 12345678901234, whole: 1.0 }] },
   aboutCopy:
     "Owner intro.\nEvery cut depends on control, consistency and the right setup. RBEAUTY helps barbers across Pakistan find professional tools and products for work at the chair.\n",
   heroProductSrc: "/assets/images/musafir-hero.png",
-  bestSellerSkus: [],
+  bestSellerSkus: ["MUSAFIR-001", "Musafir", ""],
   cardGlow: { enabled: true, size: 3, color: null },
 };
 
@@ -79,7 +92,8 @@ describe("migration 0036: old default copy", () => {
           answer: "Choose any payment method shown at checkout. The full total, including delivery, is shown before you place your order.",
         },
       ],
-      features: [{ title: "RBEAUTY quality", description: "Garments and footwear", icon: "shield" }],
+      footerStatementEnd: "RBEAUTY",
+      supportPhone: "+92 321 4433514",
       aboutCopy:
         "Owner intro.\nEvery cut depends on control, consistency and the right setup. RBEAUTY helps barbers across the United States find professional tools and products for work at the chair.\n",
     });
