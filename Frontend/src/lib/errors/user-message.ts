@@ -10,7 +10,7 @@ type MessageRule = (error: AppError) => string;
  * Codes whose meaning a shopper or admin can act on. Everything else (INTERNAL,
  * UPSTREAM_*, REPLAY, unknown errors) is logged and answered with the generic message.
  * CONFLICT / UNPROCESSABLE carry messages the backend writes for end users
- * (e.g. "Only 2 left", "Promo code has expired").
+ * (e.g. "Only 2 left", "Promo code has expired"); PAYMENT_PROVIDER carries what Stripe answered.
  */
 const USER_MESSAGES: Partial<Record<ErrorCode, MessageRule>> = {
   [ERROR_CODES.VALIDATION_FAILED]: (error) => error.fields[0]?.message ?? "Please check your details and try again.",
@@ -30,6 +30,9 @@ const USER_MESSAGES: Partial<Record<ErrorCode, MessageRule>> = {
     "This checkout was already submitted with different details. Please refresh the page and try again.",
   [ERROR_CODES.VERSION_CONFLICT]: () =>
     "Someone else changed this since you opened it. Reload the page to get the latest version.",
+  [ERROR_CODES.INVALID_STATE_TRANSITION]: () =>
+    "This order's status was changed by someone else. The page now shows its latest status.",
+  [ERROR_CODES.PAYMENT_PROVIDER]: (error) => error.message,
   [ERROR_CODES.CHALLENGE_LOCKED]: () => "Too many incorrect passcodes. Please sign in again.",
   [ERROR_CODES.ADMIN_LOGIN_REQUIRED]: () => "Staff accounts must sign in through the admin login.",
   [ERROR_CODES.SERVICE_UNAVAILABLE]: () => "The store is temporarily unavailable. Please try again in a moment.",

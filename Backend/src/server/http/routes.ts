@@ -101,6 +101,7 @@ import * as ordersLookup from "@/server/api/orders/lookup";
 import * as paymentsCardCancel from "@/server/api/payments/card-cancel";
 import * as paymentsCardSession from "@/server/api/payments/card-session";
 import * as paymentsConfig from "@/server/api/payments/config";
+import * as paymentsStatus from "@/server/api/payments/status";
 import * as productsBestSellers from "@/server/api/products/best-sellers";
 import * as productsByIds from "@/server/api/products/by-ids";
 import * as productsBySkus from "@/server/api/products/by-skus";
@@ -175,7 +176,8 @@ export const ROUTES: readonly RegisteredRoute[] = [
 
   // Payments (Stripe webhooks arrive at /webhooks/stripe, handled before routing)
   registerRoute(paymentsConfig),
-  registerRoute(paymentsCardSession, { rateLimit: "orderLookup" }),
+  registerRoute(paymentsCardSession, { rateLimit: "cardSession" }),
+  registerRoute(paymentsStatus, { rateLimit: "paymentStatus" }),
   registerRoute(paymentsCardCancel, { rateLimit: "cardCancel" }),
 
   // Support chat (visitor token travels in X-Support-Token, set by the BFF)

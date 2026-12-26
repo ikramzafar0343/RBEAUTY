@@ -59,7 +59,7 @@ const env = {
   ...process.env,
   NODE_ENV: "test",
   LOG_LEVEL: process.env.LOG_LEVEL ?? "warn",
-  APP_URL: "http://localhost:3000",
+  APP_URL: "https://shop.example.com",
   API_HOST: "127.0.0.1",
   API_PORT: "5999",
   API_PREFIX: "/api/v1",

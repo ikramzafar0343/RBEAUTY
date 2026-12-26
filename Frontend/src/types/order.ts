@@ -32,6 +32,8 @@ export type OrderRecord = {
   readonly paymentStatus: string;
   readonly amountPaid: number;
   readonly amountRefunded: number;
+  /** Admin only: money Stripe received that does not match the order, so it is not marked paid. */
+  readonly unmatchedPayment?: number | undefined;
   readonly items: readonly OrderItemRecord[];
   readonly subtotal: number;
   readonly shippingFee: number;

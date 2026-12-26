@@ -11,6 +11,7 @@ const KIND_BY_CODE: Partial<Record<ErrorCode, ActionFailureKind>> = {
   [ERROR_CODES.PAYLOAD_TOO_LARGE]: "validation",
   [ERROR_CODES.VERSION_CONFLICT]: "conflict",
   [ERROR_CODES.CONFLICT]: "conflict",
+  [ERROR_CODES.INVALID_STATE_TRANSITION]: "conflict",
   [ERROR_CODES.UNAUTHORIZED]: "permission",
   [ERROR_CODES.NOT_FOUND]: "notFound",
   [ERROR_CODES.RATE_LIMITED]: "rateLimited",

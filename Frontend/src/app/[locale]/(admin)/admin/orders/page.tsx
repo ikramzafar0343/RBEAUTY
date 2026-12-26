@@ -8,6 +8,7 @@ import { pageParam } from "@/features/admin/model/searchParams";
 import { OrderFilterBar } from "@/features/admin/orders/OrderFilterBar";
 import { hasExtraFilters, parseOrderFilters, toApiFilters } from "@/features/admin/orders/orderFilters";
 import { orderHref, OrdersTable } from "@/features/admin/orders/OrdersTable";
+import { PaymentAlertsNotice } from "@/features/admin/orders/PaymentAlertsNotice";
 import { requireAdminPage } from "@/features/admin/server/adminSession";
 import { Card } from "@/features/admin/ui/Card";
 import { ExportButton } from "@/features/admin/ui/ExportButton";
@@ -59,6 +60,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
         description="Fulfil, track and follow up on every order placed in your store."
         actions={list.orders.length > 0 ? <ExportButton href={indexHref("/bff/admin/orders/export", filters)} fileName="orders.csv" /> : null}
       />
+      <PaymentAlertsNotice alerts={summary.paymentAlerts} />
       <Card>
         <FilterTabs
           label="Filter orders by status"

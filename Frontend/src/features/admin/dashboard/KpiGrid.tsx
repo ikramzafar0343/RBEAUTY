@@ -19,19 +19,20 @@ type Kpi = {
 };
 
 function buildKpis(data: DashboardData): Kpi[] {
+  const other = data.otherCurrencies.map((row) => formatMoney(row.revenue, row.currency)).join(" and ");
   const kpis: Kpi[] = [
     {
       id: "revenue",
       label: "Total sales",
       value: formatMoney(data.revenue, data.currency),
-      hint: "All orders except cancelled",
+      hint: other ? `Plus ${other}` : "After refunds",
       icon: <Wallet />,
     },
     {
       id: "orders",
       label: "Orders",
-      value: data.orders.toLocaleString("en-PK"),
-      hint: "Excluding cancelled",
+      value: data.orders.toLocaleString("en-US"),
+      hint: "Paid or cash",
       icon: <ShoppingBag />,
       href: "/admin/orders",
     },
@@ -39,17 +40,17 @@ function buildKpis(data: DashboardData): Kpi[] {
       id: "aov",
       label: "Average order value",
       value: formatMoney(data.aov, data.currency),
-      hint: "Per order",
+      hint: "After refunds",
       icon: <Receipt />,
     },
     {
       id: "pending",
       label: "To fulfil",
-      value: data.pending.toLocaleString("en-PK"),
-      hint: data.pending > 0 ? "Pending orders need action" : "Nothing waiting",
+      value: data.toFulfil.toLocaleString("en-US"),
+      hint: data.toFulfil > 0 ? "New orders to confirm" : "Nothing waiting",
       icon: <Clock />,
       href: "/admin/orders?status=pending",
-      attention: data.pending > 0,
+      attention: data.toFulfil > 0,
     },
   ];
   if (data.lowStock) {

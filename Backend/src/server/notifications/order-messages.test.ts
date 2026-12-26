@@ -1,0 +1,46 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+
+import { businessOrderMessage, customerOrderMessage, orderEmailText, shopOrderAlertEmail } from "@/server/notifications/order-messages";
+import type { OrderRecord } from "@/types/order";
+
+const order = {
+  id: "1",
+  orderNumber: "RB-1001",
+  customer: "Dana Smith",
+  email: "dana@example.com",
+  phone: "3015550123",
+  shipping: { address: "12 Main St", city: "Germantown", state: "MD", postalCode: "20874" },
+  paymentMethod: "online",
+  paymentStatus: "paid",
+  status: "pending",
+  items: [{ productId: "p", name: "Barber Cape", sku: "S", quantity: 2, size: "L", color: "Black", price: 10, customization: null }],
+  total: 21,
+  currency: "USD",
+} as unknown as OrderRecord;
+
+const allTexts = (input: OrderRecord) => [
+  customerOrderMessage(input),
+  orderEmailText(input, "https://shop.example.com"),
+  businessOrderMessage(input),
+  shopOrderAlertEmail(input, null),
+];
+
+describe("order messages", () => {
+  it("never calls a card order cash on delivery and promises no delivery time", () => {
+    for (const text of allTexts(order)) {
+      assert.match(text, /Payment: Paid by card/);
+      assert.match(text, /Barber Cape \(Black, L\) × 2/);
+      assert.doesNotMatch(text, /cash on delivery|\bCOD\b|working days|Assalam/i);
+    }
+    assert.match(businessOrderMessage(order), /Address: 12 Main St, Germantown, MD 20874/);
+    assert.match(customerOrderMessage(order), /^Hi Dana Smith,/);
+    assert.match(orderEmailText(order, "https://shop.example.com"), /Germantown, MD 20874/);
+  });
+
+  it("says cash on delivery for cash orders", () => {
+    for (const text of allTexts({ ...order, paymentMethod: "cod", paymentStatus: "not_required" })) {
+      assert.match(text, /Payment: Cash on delivery/);
+    }
+  });
+});

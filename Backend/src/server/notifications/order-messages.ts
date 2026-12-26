@@ -1,5 +1,7 @@
+import { formatAddress } from "@/constants/address";
 import { brandName } from "@/constants/brand";
 import { formatMoney } from "@/constants/commerce";
+import { orderPaymentText, PAYMENT_METHODS } from "@/constants/order-status";
 import {
   formatSupportContactsLine,
   formatSupportPhoneDisplay,
@@ -28,8 +30,8 @@ function formatCustomization(customization: LineCustomization | null | undefined
 }
 
 function formatOrderItemLine(item: OrderItemRecord, prefix = "• "): string {
-  const size = item.size ? ` (${item.size})` : "";
-  const line = `${prefix}${item.name} × ${item.quantity}${size}`;
+  const options = [item.color, item.size].filter(Boolean).join(", ");
+  const line = `${prefix}${item.name}${options ? ` (${options})` : ""} × ${item.quantity}`;
   const custom = formatCustomization(item.customization);
   return custom ? `${line}\n  ${custom}` : line;
 }
@@ -42,19 +44,29 @@ export function shopWhatsAppDigits(): string {
   return primary.digits;
 }
 
+export function orderItemLines(order: OrderRecord, prefix?: string): string {
+  return order.items.map((item) => formatOrderItemLine(item, prefix)).join("\n");
+}
+
+function totalLine(order: OrderRecord): string {
+  return `Total: ${formatMoney(order.total, order.currency)}`;
+}
+
+function shopPaymentLabel(order: OrderRecord): string {
+  return order.paymentMethod === PAYMENT_METHODS.ONLINE ? "card" : "cash on delivery";
+}
+
 export function customerOrderMessage(order: OrderRecord): string {
-  const lines = order.items.map((item) => formatOrderItemLine(item)).join("\n");
   return [
-    `Assalam o Alaikum ${order.customer},`,
+    `Hi ${order.customer},`,
     ``,
     `Thank you for shopping with ${brandName}.`,
-    `Your order ${order.orderNumber} is confirmed.`,
+    `We received your order ${order.orderNumber}.`,
     ``,
-    lines,
+    orderItemLines(order),
     ``,
-    `Total: ${formatMoney(order.total, order.currency)}`,
-    `Payment: Cash on delivery`,
-    `Delivery: 3–5 working days`,
+    totalLine(order),
+    `Payment: ${orderPaymentText(order)}`,
     ``,
     `We will call or WhatsApp you on ${order.phone} if we need anything.`,
     `Questions? Message us on WhatsApp ${formatSupportContactsLine()} or email ${SUPPORT_EMAIL}.`,
@@ -73,20 +85,20 @@ function customerWhatsAppSendUrl(order: OrderRecord): string | null {
 }
 
 export function shopOrderAlertEmail(order: OrderRecord, supportPhone: string | null): string {
-  const lines = order.items.map((item) => formatOrderItemLine(item, "")).join("\n");
   const sendUrl = customerWhatsAppSendUrl(order);
   const display = formatSupportPhoneDisplay(supportPhone);
   return [
-    `New COD order ${order.orderNumber}`,
+    `New order ${order.orderNumber} (${shopPaymentLabel(order)})`,
     ``,
     `Customer: ${order.customer}`,
     `Phone: ${order.phone}`,
     `Email: ${order.email}`,
-    `Address: ${order.shipping.address}, ${order.shipping.city} ${order.shipping.postalCode}`,
+    `Address: ${formatAddress(order.shipping)}`,
     ``,
-    lines,
+    orderItemLines(order, ""),
     ``,
-    `Total: ${formatMoney(order.total, order.currency)}`,
+    totalLine(order),
+    `Payment: ${orderPaymentText(order)}`,
     ``,
     sendUrl
       ? `Tap to WhatsApp the customer confirmation from your phone (${display}):\n${sendUrl}`
@@ -97,38 +109,37 @@ export function shopOrderAlertEmail(order: OrderRecord, supportPhone: string | n
 }
 
 export function businessOrderMessage(order: OrderRecord): string {
-  const lines = order.items.map((item) => formatOrderItemLine(item)).join("\n");
   return [
     `New ${brandName} order`,
     `Order: ${order.orderNumber}`,
     `Customer: ${order.customer}`,
     `Phone: ${order.phone}`,
     `Email: ${order.email}`,
-    `Address: ${order.shipping.address}, ${order.shipping.city} ${order.shipping.postalCode}`,
+    `Address: ${formatAddress(order.shipping)}`,
     ``,
-    lines,
+    orderItemLines(order),
     ``,
-    `Total: ${formatMoney(order.total, order.currency)} (COD)`,
+    totalLine(order),
+    `Payment: ${orderPaymentText(order)}`,
   ].join("\n");
 }
 
 export function orderEmailText(order: OrderRecord, appUrl: string): string {
-  const lines = order.items.map((item) => formatOrderItemLine(item, "")).join("\n");
   return [
-    `Assalam o Alaikum ${order.customer},`,
+    `Hi ${order.customer},`,
     ``,
     `Thank you for your ${brandName} order ${order.orderNumber}.`,
     ``,
-    lines,
+    orderItemLines(order, ""),
     ``,
-    `Total: ${formatMoney(order.total, order.currency)}`,
-    `Payment: Cash on delivery`,
-    `We will deliver within 3–5 working days.`,
+    totalLine(order),
+    `Payment: ${orderPaymentText(order)}`,
+    `Deliver to: ${formatAddress(order.shipping)}`,
     ``,
     `Need help? Call or WhatsApp ${formatSupportContactsLine()}, or email ${SUPPORT_EMAIL}.`,
     `WhatsApp: https://wa.me/${shopWhatsAppDigits()}`,
     ``,
-    `Track a guest order: ${appUrl.replace(/\/$/, "")}/orders/lookup`,
+    `Order status: ${appUrl.replace(/\/$/, "")}/orders/lookup`,
     `(use this email and order number)`,
     ``,
     `— ${brandName}`,

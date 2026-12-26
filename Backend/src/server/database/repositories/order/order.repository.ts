@@ -161,6 +161,23 @@ export class OrderRepository {
     return (result.rowCount ?? 0) > 0;
   }
 
+  /**
+   * Brings a deleted order back because its money needs a decision. An order that never left the shop
+   * returns as cancelled (its stock was released when it was deleted). Null when it is not deleted.
+   */
+  async restoreDeleted(id: string, client: PoolClient): Promise<OrderRecord | null> {
+    const result = await query<OrderSqlRow>(
+      `UPDATE sales_order SET deleted_at = NULL, version = version + 1,
+         status = CASE WHEN status IN ('shipped', 'delivered') THEN status ELSE 'cancelled' END,
+         cancelled_at = CASE WHEN status IN ('shipped', 'delivered') THEN cancelled_at ELSE coalesce(cancelled_at, now()) END
+       WHERE id = $1 AND deleted_at IS NOT NULL
+       RETURNING ${ORDER_COLUMNS}`,
+      [id],
+      client,
+    );
+    return result.rows.length > 0 ? this.reloadUpdated(result.rows, client) : null;
+  }
+
   private async reloadUpdated(rows: OrderSqlRow[], client: PoolClient): Promise<OrderRecord> {
     const [order] = await orderQueries.attachItems(rows, client);
     if (!order) {

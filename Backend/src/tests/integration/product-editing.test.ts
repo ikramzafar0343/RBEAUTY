@@ -4,7 +4,7 @@ import { after, beforeEach, describe, it } from "node:test";
 
 import { closePool, pool } from "@/server/database/pool";
 import { checkout } from "@/server/services/orders/checkout.service";
-import { orderService } from "@/server/services/orders/order.service";
+import { orderCancelService } from "@/server/services/orders/order-cancel.service";
 import { productService } from "@/server/services/products/product.service";
 import { checkoutInput, expectAppError, insertProduct, productStock, resetData, TEST_ACTOR } from "@/tests/integration/support/fixtures";
 import { ERROR_CODES } from "@/types/api";
@@ -22,7 +22,7 @@ describe("product editing next to live sales (real PostgreSQL)", () => {
     const saved = await productService.update(TEST_ACTOR, productId, { version: 1, title: "Renamed while selling" });
     assert.equal(saved.title, "Renamed while selling");
     assert.equal(saved.stock, 7, "stock the owner did not send keeps the sale");
-    await orderService.updateStatus(TEST_ACTOR, order.id, "cancelled");
+    await orderCancelService.cancel(TEST_ACTOR, order.id);
     assert.equal((await productService.update(TEST_ACTOR, productId, { version: 2, price: 30 })).stock, 10);
   });
 

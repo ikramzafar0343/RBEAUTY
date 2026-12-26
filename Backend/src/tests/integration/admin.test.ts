@@ -5,6 +5,7 @@ import { after, beforeEach, describe, it } from "node:test";
 import { closePool, pool } from "@/server/database/pool";
 import { checkout } from "@/server/services/orders/checkout.service";
 import { orderService } from "@/server/services/orders/order.service";
+import { orderCancelService } from "@/server/services/orders/order-cancel.service";
 import { productService } from "@/server/services/products/product.service";
 import { storefrontService } from "@/server/services/storefront/storefront.service";
 import { storefrontDraftService } from "@/server/services/storefront/storefront-draft.service";
@@ -88,7 +89,7 @@ describe("admin mutations (real PostgreSQL)", () => {
     const productId = await insertProduct({ stock: 10 });
     const { order } = await checkout(checkoutInput([{ productId, quantity: 3 }]), null, randomUUID());
     assert.equal(await productStock(productId), 7);
-    await Promise.all(Array.from({ length: 5 }, () => orderService.updateStatus(TEST_ACTOR, order.id, "cancelled")));
+    await Promise.all(Array.from({ length: 5 }, () => orderCancelService.cancel(TEST_ACTOR, order.id)));
     assert.equal(await productStock(productId), 10);
     await orderService.remove(TEST_ACTOR, order.id);
     assert.equal(await productStock(productId), 10);
@@ -112,6 +113,17 @@ describe("admin mutations (real PostgreSQL)", () => {
     await productService.update(TEST_ACTOR, productId, { version: 1, stock: 2 });
     await assert.rejects(pool.query("UPDATE admin_audit_log SET actor_email = 'x@example.com'"));
     await assert.rejects(pool.query("DELETE FROM admin_audit_log"));
+  });
+
+  it("publishes shipping and tax exactly as saved", async () => {
+    const start = await storefrontDraftService.getDraft();
+    const live = (await storefrontService.getFull()).commerce;
+    const commerce = { ...start.commerce, currency: "USD", standardShippingFee: 15, freeShippingThreshold: 150, taxEnabled: true, taxRate: 6 };
+    const saved = await storefrontDraftService.saveDraft(TEST_ACTOR, { content: start.content, commerce, version: start.version });
+    const published = await storefrontDraftService.publish(TEST_ACTOR, saved.version);
+    assert.deepEqual((await storefrontService.getFull()).commerce, commerce);
+    const restored = await storefrontDraftService.saveDraft(TEST_ACTOR, { content: start.content, commerce: live, version: published.version });
+    await storefrontDraftService.publish(TEST_ACTOR, restored.version);
   });
 
   it("saves, publishes and discards the storefront draft with version checks", async () => {

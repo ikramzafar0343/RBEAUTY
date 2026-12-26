@@ -47,7 +47,7 @@ export function TrackingForm({
           id="trackingNumber"
           value={values.trackingNumber}
           onChange={(event) => setValues((prev) => ({ ...prev, trackingNumber: event.target.value }))}
-          placeholder="e.g. TCS 1234567890"
+          placeholder="e.g. 1Z999AA10123456784"
           autoComplete="off"
         />
       </Field>

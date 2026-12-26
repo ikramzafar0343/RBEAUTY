@@ -22,6 +22,13 @@ describe("knownErrorMessage", () => {
     );
   });
 
+  it("shows what Stripe answered and explains a changed order", () => {
+    const stripe = new AppError("Stripe refused this: Insufficient funds.", 502, ERROR_CODES.PAYMENT_PROVIDER);
+    assert.equal(knownErrorMessage(stripe), "Stripe refused this: Insufficient funds.");
+    const moved = new AppError("Order cannot move from shipped to processing", 409, ERROR_CODES.INVALID_STATE_TRANSITION);
+    assert.match(knownErrorMessage(moved) ?? "", /changed by someone else/);
+  });
+
   it("hides internal and unknown failures", () => {
     assert.equal(knownErrorMessage(new AppError("db exploded at 10.0.0.3", 500, ERROR_CODES.INTERNAL)), null);
     assert.equal(knownErrorMessage(new AppError("bad json", 502, ERROR_CODES.UPSTREAM_INVALID)), null);

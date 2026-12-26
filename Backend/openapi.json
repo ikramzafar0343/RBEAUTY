@@ -629,6 +629,21 @@
         "tags": [
           "admin"
         ],
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "enum": [
+                7,
+                30,
+                90
+              ]
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Success",
@@ -2377,6 +2392,40 @@
         }
       }
     },
+    "/payments/status": {
+      "post": {
+        "operationId": "paymentsStatus",
+        "tags": [
+          "payments"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataEnvelope"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-max-body-bytes": "262144",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
     "/payments/card-cancel": {
       "post": {
         "operationId": "paymentsCardCancel",
@@ -2438,6 +2487,7 @@
     "/admin/payments/keys": {
       "put": {
         "operationId": "adminPaymentsKeysSave",
+        "description": "Saves the given Stripe keys. A different secret key is refused with 409 while card payments or refunds are open with the old key. If Stripe rejects the old key, the 409 names the field confirmOpenPayments; send it as true to go on.",
         "tags": [
           "admin"
         ],
@@ -2462,7 +2512,15 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object"
+                "type": "object",
+                "required": ["version"],
+                "properties": {
+                  "publishableKey": { "type": "string" },
+                  "secretKey": { "type": "string" },
+                  "webhookSecret": { "type": "string" },
+                  "confirmOpenPayments": { "type": "boolean" },
+                  "version": { "type": "integer", "minimum": 1 }
+                }
               }
             }
           }

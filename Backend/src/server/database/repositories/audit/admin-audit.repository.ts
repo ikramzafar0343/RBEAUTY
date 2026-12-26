@@ -48,6 +48,21 @@ export class AdminAuditRepository {
       client,
     );
   }
+
+  /** An admin's cancel request without a recorded cancellation, newest first. */
+  async findUnfinishedCancelRequest(orderId: string, client: PoolClient): Promise<{ actor: AuditActor; before: unknown } | null> {
+    const result = await query<{ actor: AuditActor; before: unknown }>(
+      `SELECT jsonb_build_object('id', r.actor_id, 'email', r.actor_email, 'role', r.actor_role) AS actor, r.before FROM admin_audit_log r
+       WHERE r.entity_type = 'order' AND r.entity_id = $1 AND r.action = 'order.cancel_requested'
+         AND NOT EXISTS (
+           SELECT 1 FROM admin_audit_log d
+           WHERE d.entity_type = 'order' AND d.entity_id = $1 AND d.action = 'order.status_changed' AND d.after->>'status' = 'cancelled')
+       ORDER BY r.created_at DESC LIMIT 1`,
+      [orderId],
+      client,
+    );
+    return result.rows[0] ?? null;
+  }
 }
 
 export const adminAuditRepository = new AdminAuditRepository();

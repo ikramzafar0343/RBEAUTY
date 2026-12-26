@@ -178,6 +178,8 @@ export const myOrdersQuerySchema = paginationSchema.extend({
 
 export const updateOrderStatusSchema = z.object({
   status: z.enum(Object.values(ORDER_STATUS) as [string, ...string[]]),
+  /** Cancelling a paid card order: refund what is left of the payment, or keep it. */
+  refund: z.boolean().optional(),
 });
 
 export const cartItemSchema = z

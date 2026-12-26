@@ -1,60 +1,61 @@
 import { brandName } from "@/constants/brand";
-import { DEFAULT_COMMERCE_SETTINGS } from "@/constants/commerce";
+import { ORDER_STATUS, orderPaymentText } from "@/constants/order-status";
 import { formatSupportPhoneDisplay, SUPPORT_EMAIL, toWhatsAppDigits } from "@/constants/site";
 import { formatMoney } from "@/constants/storefront";
-import type { LineCustomization } from "@/schemas/order";
+import type { OrderItemRecord, OrderRecord } from "@/types/order";
 
-type OrderWhatsAppInput = {
-  orderNumber: string;
-  customer: string;
-  phone: string;
-  items: readonly {
-    name: string;
-    quantity: number;
-    size?: string | null;
-    customization?: LineCustomization | null;
-  }[];
-  total: number;
-  currency?: string;
-  supportPhone?: string;
-};
+type OrderWhatsAppInput = Pick<
+  OrderRecord,
+  "orderNumber" | "customer" | "phone" | "items" | "total" | "currency" | "status" | "paymentMethod" | "paymentStatus" | "trackingNumber" | "trackingUrl"
+> & { supportPhone?: string };
 
+function itemLine(item: OrderItemRecord): string {
+  const options = [item.color, item.size].filter(Boolean).join(", ");
+  const base = `• ${item.name}${options ? ` (${options})` : ""} × ${item.quantity}`;
+  const custom = item.customization;
+  if (!custom?.name) {
+    return base;
+  }
+  const bits = [
+    `Name: ${custom.name}`,
+    ...(custom.color ? [`Color: ${custom.color}`] : []),
+    ...(custom.logoUrl ? ["Logo attached"] : []),
+    ...(custom.notes ? [`Notes: ${custom.notes}`] : []),
+  ];
+  return `${base}\n  ${bits.join(" · ")}`;
+}
+
+function statusLine({ orderNumber, status }: OrderWhatsAppInput): string {
+  switch (status) {
+    case ORDER_STATUS.PROCESSING:
+      return `Your order ${orderNumber} is confirmed and we are getting it ready.`;
+    case ORDER_STATUS.SHIPPED:
+      return `Your order ${orderNumber} is on its way.`;
+    case ORDER_STATUS.DELIVERED:
+      return `Your order ${orderNumber} was delivered.`;
+    case ORDER_STATUS.CANCELLED:
+      return `Your order ${orderNumber} was cancelled.`;
+    default:
+      return `We received your order ${orderNumber}.`;
+  }
+}
+
+/** Message for the customer that matches the order's current status and payment. */
 export function customerOrderWhatsAppMessage(order: OrderWhatsAppInput): string {
-  const lines = order.items
-    .map((item) => {
-      const size = item.size ? ` (${item.size})` : "";
-      const base = `• ${item.name} × ${item.quantity}${size}`;
-      const custom = item.customization;
-      if (!custom?.name) {
-        return base;
-      }
-      const bits = [`Name: ${custom.name}`];
-      if (custom.color) {
-        bits.push(`Color: ${custom.color}`);
-      }
-      if (custom.logoUrl) {
-        bits.push("Logo attached");
-      }
-      if (custom.notes) {
-        bits.push(`Notes: ${custom.notes}`);
-      }
-      return `${base}\n  ${bits.join(" · ")}`;
-    })
-    .join("\n");
-  const money = formatMoney(order.total, order.currency ?? DEFAULT_COMMERCE_SETTINGS.currency);
-  const contacts = formatSupportPhoneDisplay(order.supportPhone);
+  const tracking = order.status === ORDER_STATUS.SHIPPED ? [order.trackingNumber, order.trackingUrl].filter(Boolean).join(" ") : "";
   return [
-    `Assalam o Alaikum ${order.customer},`,
+    `Hi ${order.customer},`,
     ``,
     `Thank you for shopping with ${brandName}.`,
-    `Your order ${order.orderNumber} is confirmed.`,
+    statusLine(order),
+    ...(tracking ? [`Tracking: ${tracking}`] : []),
     ``,
-    lines,
+    ...order.items.map(itemLine),
     ``,
-    `Total: ${money}`,
-    `Payment: Cash on delivery`,
+    `Total: ${formatMoney(order.total, order.currency)}`,
+    `Payment: ${orderPaymentText(order)}`,
     ``,
-    `Questions? WhatsApp us on ${contacts} or email ${SUPPORT_EMAIL}.`,
+    `Questions? WhatsApp us on ${formatSupportPhoneDisplay(order.supportPhone)} or email ${SUPPORT_EMAIL}.`,
     ``,
     `— ${brandName}`,
   ].join("\n");

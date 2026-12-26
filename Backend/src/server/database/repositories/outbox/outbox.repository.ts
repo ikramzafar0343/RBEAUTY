@@ -17,19 +17,23 @@ export type OutboxStatus = "pending" | "processing" | "sent" | "skipped" | "dead
 const MAX_ERROR_LENGTH = 2000;
 
 export class OutboxRepository {
-  /** Must run on the business transaction's client so events commit (or roll back) with it. */
+  /**
+   * Must run on the business transaction's client so events commit (or roll back) with it. An entry
+   * whose dedupeKey was already used is skipped.
+   */
   async enqueue(entries: readonly OutboxEntry[], client: PoolClient): Promise<void> {
     if (entries.length === 0) {
       return;
     }
     const values: unknown[] = [];
     const rows = entries.map((entry, index) => {
-      const offset = index * 4;
-      values.push(entry.topic, entry.aggregateType, entry.aggregateId, JSON.stringify(entry.payload));
-      return `($${offset + 1}, $${offset + 2}, $${offset + 3}::uuid, $${offset + 4}::jsonb)`;
+      const offset = index * 5;
+      values.push(entry.topic, entry.aggregateType, entry.aggregateId, JSON.stringify(entry.payload), entry.dedupeKey ?? null);
+      return `($${offset + 1}, $${offset + 2}, $${offset + 3}::uuid, $${offset + 4}::jsonb, $${offset + 5})`;
     });
     await query(
-      `INSERT INTO outbox (topic, aggregate_type, aggregate_id, payload) VALUES ${rows.join(", ")}`,
+      `INSERT INTO outbox (topic, aggregate_type, aggregate_id, payload, dedupe_key) VALUES ${rows.join(", ")}
+       ON CONFLICT (dedupe_key) WHERE dedupe_key IS NOT NULL DO NOTHING`,
       values,
       client,
     );

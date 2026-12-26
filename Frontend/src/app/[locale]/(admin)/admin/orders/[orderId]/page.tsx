@@ -2,15 +2,16 @@ import { MessageCircle } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { ORDER_STATUS, type OrderStatus } from "@/constants/order-status";
+import { deleteBlockReason, ORDER_STATUS, type OrderStatus } from "@/constants/order-status";
 import { hasPermission } from "@/constants/roles";
 import { formatAdminDate } from "@/features/admin/model/dates";
 import { listHref } from "@/features/admin/model/returnPath";
 import { firstParam } from "@/features/admin/model/searchParams";
 import { DeleteOrderButton } from "@/features/admin/orders/DeleteOrderButton";
+import { orderMoneyNotice } from "@/features/admin/orders/moneyNotice";
 import { OrderCustomerCard } from "@/features/admin/orders/OrderCustomerCard";
 import { OrderItemsCard, OrderTotalsCard } from "@/features/admin/orders/OrderItemsCard";
-import { OrderPaymentCard } from "@/features/admin/orders/OrderPaymentCard";
+import { OrderPaymentCard, refundableAmount } from "@/features/admin/orders/OrderPaymentCard";
 import { OrderStatusActions } from "@/features/admin/orders/OrderStatusActions";
 import { OrderProgress, OrderTimeline } from "@/features/admin/orders/OrderTimeline";
 import { PrintOrderButton } from "@/features/admin/orders/PrintOrderButton";
@@ -19,7 +20,7 @@ import { requireAdminPage } from "@/features/admin/server/adminSession";
 import { ButtonLink } from "@/features/admin/ui/Button";
 import { Card, CardBody, CardHeader } from "@/features/admin/ui/Card";
 import { AdminPage, PageHeader } from "@/features/admin/ui/Page";
-import { OrderStatusBadge } from "@/features/admin/ui/StatusBadge";
+import { OrderStatusBadge, PaymentStatusBadge } from "@/features/admin/ui/StatusBadge";
 import { orderService } from "@/lib/api/orders";
 import { orderNumberSchema } from "@/lib/api/path";
 import { paymentService } from "@/lib/api/payments";
@@ -69,22 +70,26 @@ export default async function AdminOrderDetailPage({
   const refunds = order.paymentMethod === "online" ? await paymentService.refunds(order.id) : [];
   const status: OrderStatus = isOrderStatus(order.status) ? order.status : "pending";
   const currency = order.currency || storefront.commerce.currency;
-  const whatsappUrl = customerWhatsAppSendUrl({
-    orderNumber: order.orderNumber,
-    customer: order.customer,
-    phone: order.phone,
-    items: order.items,
-    total: order.total,
-    currency,
-    supportPhone: storefront.content.supportPhone,
-  });
+  const whatsappUrl = customerWhatsAppSendUrl({ ...order, supportPhone: storefront.content.supportPhone });
+  const notice = orderMoneyNotice(order);
+  const canRefund = hasPermission(user.role, "REFUND_ORDERS");
+  const refundPending = refunds.some((refund) => refund.status === "pending");
+  const deleteBlocked =
+    (order.unmatchedPayment ? "Refund the payment in the Stripe Dashboard before you delete this order." : null) ??
+    deleteBlockReason(order) ??
+    (refundPending ? "A refund is still waiting for Stripe. You can delete the order when it is finished." : null);
 
   return (
     <AdminPage width="narrow">
       <PageHeader
         back={{ href: ordersHref, label: "Orders" }}
         title={`#${order.orderNumber}`}
-        meta={<OrderStatusBadge status={order.status} />}
+        meta={
+          <span className="inline-flex flex-wrap items-center gap-1.5">
+            <OrderStatusBadge status={order.status} />
+            <PaymentStatusBadge order={order} />
+          </span>
+        }
         description={`Placed ${formatAdminDate(order.createdAt)} by ${order.customer}`}
         actions={
           <>
@@ -98,6 +103,11 @@ export default async function AdminOrderDetailPage({
           </>
         }
       />
+      {notice ? (
+        <p role="status" className="mb-5 rounded-[9px] bg-(--a-warning-soft) px-3.5 py-2.5 text-[13.5px] print:hidden">
+          <strong className="font-semibold">{notice.label}.</strong> {notice.text}
+        </p>
+      ) : null}
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
         <div className="flex flex-col gap-5">
           <Card aria-labelledby="order-fulfilment-heading">
@@ -109,7 +119,7 @@ export default async function AdminOrderDetailPage({
             <CardBody className="flex flex-col gap-5">
               <OrderProgress status={status} />
               <div className="print:hidden">
-                <OrderStatusActions orderId={order.id} status={status} />
+                <OrderStatusActions order={order} status={status} refundable={refundableAmount(order, refunds)} canRefund={canRefund} />
               </div>
             </CardBody>
           </Card>
@@ -128,13 +138,13 @@ export default async function AdminOrderDetailPage({
             order={order}
             currency={currency}
             refunds={refunds}
-            canRefund={hasPermission(user.role, "REFUND_ORDERS")}
+            canRefund={canRefund}
           />
           <Card aria-labelledby="order-tracking-heading" className="print:hidden">
             <CardHeader
               id="order-tracking-heading"
               title="Tracking"
-              description="Shared with the customer on their order page."
+              description="Shown on the customer's order page and emailed once the order is shipped."
             />
             <CardBody>
               <TrackingForm
@@ -145,8 +155,8 @@ export default async function AdminOrderDetailPage({
             </CardBody>
           </Card>
           {hasPermission(user.role, "DELETE_ORDERS") ? (
-            <div className="flex justify-end print:hidden">
-              <DeleteOrderButton orderId={order.id} orderNumber={order.orderNumber} returnTo={ordersHref} />
+            <div className="flex flex-col items-end gap-1.5 print:hidden">
+              <DeleteOrderButton orderId={order.id} orderNumber={order.orderNumber} blockedReason={deleteBlocked} returnTo={ordersHref} />
             </div>
           ) : null}
         </div>

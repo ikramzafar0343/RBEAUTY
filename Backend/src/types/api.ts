@@ -9,6 +9,8 @@ export const ERROR_CODES = {
   RATE_LIMITED: "RATE_LIMITED",
   EXPIRED: "EXPIRED",
   REPLAY: "REPLAY",
+  /** Stripe refused or did not answer; the message is written for the admin. */
+  PAYMENT_PROVIDER: "PAYMENT_PROVIDER",
   INTERNAL: "INTERNAL",
   SERVICE_UNAVAILABLE: "SERVICE_UNAVAILABLE",
   IDEMPOTENCY_KEY_REUSED: "IDEMPOTENCY_KEY_REUSED",
