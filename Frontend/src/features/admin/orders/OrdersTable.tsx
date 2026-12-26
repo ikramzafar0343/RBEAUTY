@@ -47,7 +47,7 @@ export function OrdersTable({
           <Th>Order</Th>
           <Th className="hidden md:table-cell">Date</Th>
           <Th className="hidden sm:table-cell">Customer</Th>
-          <Th className="hidden lg:table-cell">Items</Th>
+          <Th className="hidden 2xl:table-cell">Items</Th>
           <Th className="hidden lg:table-cell">Payment</Th>
           <Th className="hidden sm:table-cell">Status</Th>
           <Th className="text-right">Total</Th>
@@ -75,7 +75,7 @@ export function OrdersTable({
                 <p className="truncate">{order.customer}</p>
                 <p className="truncate text-[12px] text-(--a-fg-3)">{order.shipping.city}</p>
               </Td>
-              <Td className="hidden text-(--a-fg-2) tabular-nums lg:table-cell">
+              <Td className="hidden whitespace-nowrap text-(--a-fg-2) tabular-nums 2xl:table-cell">
                 {units} item{units === 1 ? "" : "s"}
               </Td>
               <Td className="hidden lg:table-cell">
