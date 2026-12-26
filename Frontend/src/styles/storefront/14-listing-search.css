@@ -1,0 +1,144 @@
+/* Listing filters, search page and "no match" text. */
+.collection-toolbar {
+  flex-wrap: wrap;
+}
+
+.listing-filter-box {
+  width: 100%;
+  border-top: 1px solid color-mix(in srgb, var(--color-brand-primary) 10%, transparent);
+}
+
+.listing-filter-box summary {
+  display: list-item;
+  width: fit-content;
+  padding: 0.85rem 0.5rem 0.25rem 0;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-brand-primary);
+  cursor: pointer;
+}
+
+.listing-filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 0.75rem;
+  width: 100%;
+  padding-top: 0.75rem;
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  color: var(--color-brand-primary);
+}
+
+.listing-filter {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.listing-filter input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0 0.85rem;
+  border: 1px solid color-mix(in srgb, var(--color-brand-primary) 45%, transparent);
+  border-radius: 0.75rem;
+  background: var(--color-brand-white);
+  /* 16px keeps iOS from zooming into the field. */
+  font-size: 1rem;
+}
+
+.listing-filter-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+
+.listing-filter-check input {
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: var(--color-action);
+}
+
+.listing-filter-apply {
+  min-height: 2.75rem;
+  padding: 0 1.4rem;
+  border: 1px solid var(--color-brand-primary);
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--color-brand-primary);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.listing-filter-apply:hover {
+  background: var(--color-action);
+  color: var(--color-on-action);
+}
+
+.listing-filter-clear {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.listing-no-match {
+  max-width: 34rem;
+  margin: 2rem 0 3rem;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  color: var(--color-text-sub);
+}
+
+@media (min-width: 768px) {
+  .listing-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem 1rem;
+  }
+
+  .listing-filter input {
+    width: 8rem;
+  }
+}
+
+.search-page {
+  width: 100%;
+  max-width: 100rem;
+  min-height: 70vh;
+  margin: 0 auto;
+  padding: 8rem 1.25rem 4rem;
+}
+
+.search-page-title {
+  margin: 0 0 1.25rem;
+  font-size: clamp(1.85rem, 4vw, 2.65rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.search-page-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  max-width: 40rem;
+  margin-bottom: 2rem;
+}
+
+.search-page-form .auth-input {
+  flex: 1 1 14rem;
+  width: auto;
+  min-width: 0;
+  border-radius: 9999px;
+  font-size: 1rem;
+}
+
+@media (min-width: 768px) {
+  .search-page {
+    padding: 9rem 5rem 5rem;
+  }
+}

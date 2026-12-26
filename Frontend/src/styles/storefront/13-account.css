@@ -11,7 +11,7 @@
   width: 0.45rem;
   height: 0.45rem;
   border-radius: 9999px;
-  background: var(--color-brand-accent);
+  background: var(--color-action);
   box-shadow: 0 0 0 2px var(--color-brand-white);
   pointer-events: none;
 }
@@ -158,7 +158,7 @@
 }
 
 .account-link:hover {
-  color: var(--color-brand-accent);
+  color: var(--color-accent-text);
 }
 
 .account-link--danger {

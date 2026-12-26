@@ -7,6 +7,7 @@ import {
   calculateShippingFee,
   calculateTaxAmount,
   DEFAULT_COMMERCE_SETTINGS,
+  resolveCommerceSettings,
 } from "@/constants/commerce";
 import { decimalToMinor, majorToMinor, minorToDecimal, minorToMajor, percentOfMinor, roundMinor } from "@/constants/money";
 import { effectivePriceMinor } from "@/constants/pricing";
@@ -48,6 +49,15 @@ describe("commerce totals", () => {
     assert.equal(totals.shippingFee, 250);
     assert.equal(totals.taxAmount, 180);
     assert.equal(totals.total, 2_000 - 200 + 250 + 180);
+  });
+});
+
+describe("saved commerce settings", () => {
+  it("keeps saved values, whatever they are", () => {
+    const saved = { currency: "USD", standardShippingFee: 15, freeShippingThreshold: 150, freeShippingEnabled: true, taxEnabled: true, taxRate: 6, taxLabel: "Sales Tax" };
+    assert.deepEqual(resolveCommerceSettings(saved), saved);
+    assert.equal(resolveCommerceSettings({ standardShippingFee: 0 }).standardShippingFee, 0);
+    assert.deepEqual(resolveCommerceSettings({}), { ...DEFAULT_COMMERCE_SETTINGS });
   });
 });
 

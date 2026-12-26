@@ -202,7 +202,13 @@ export function FooterSettings({ document, setContent }: SectionEditorProps) {
           type="tel"
           value={content.supportPhone}
           onChange={(v) => setContent("supportPhone", v)}
-          hint="Used for WhatsApp buttons and order messages. Local (03xx…) or international format."
+          hint="Shown on the contact page, footer and order page. Include the country code, e.g. +1 555 010 0000."
+        />
+        <TextAreaField
+          label="Store address"
+          value={content.supportAddress}
+          onChange={(v) => setContent("supportAddress", v)}
+          hint="Optional. Shown on the contact page and footer; leave empty to hide it."
         />
         <TextField label="Instagram URL" type="url" value={content.socialInstagram} onChange={(v) => setContent("socialInstagram", v)} />
         <TextField label="Facebook URL" type="url" value={content.socialFacebook} onChange={(v) => setContent("socialFacebook", v)} />

@@ -53,7 +53,7 @@
 }
 
 /* Shop-range trust strip — inverted to footer / custom-tack palette.
- * Same 4-across row as desktop on every viewport. */
+ * Four across on wide screens, two by two on phones so the text stays readable. */
 
 .home-flow .shop-range-trust {
   display: grid;
@@ -134,6 +134,33 @@
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--home-ink, var(--vd-green));
+}
+
+@media (max-width: 767px) {
+  .home-flow .shop-range-trust {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.1rem 0.75rem;
+    padding: 1.35rem 1rem;
+  }
+
+  .home-flow .shop-range-trust-item {
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 0.65rem;
+    padding: 0;
+  }
+
+  .home-flow .shop-range-trust-item + .shop-range-trust-item {
+    border-left: 0;
+  }
+
+  .home-flow .shop-range-trust-title {
+    font-size: 0.85rem;
+  }
+
+  .home-flow .shop-range-trust-detail {
+    font-size: 0.75rem;
+  }
 }
 
 @media (hover: hover) and (pointer: fine) {

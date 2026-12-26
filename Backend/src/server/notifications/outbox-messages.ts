@@ -27,6 +27,8 @@ export type OutboxMessage =
 export type OutboxEntry = OutboxMessage & {
   readonly aggregateType: string;
   readonly aggregateId: string;
+  /** Set for a message that must be sent once, e.g. `order:<id>:shipped`. */
+  readonly dedupeKey?: string;
 };
 
 /** Re-validates a stored payload before delivery; a malformed row is a permanent failure. */

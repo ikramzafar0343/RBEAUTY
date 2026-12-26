@@ -1,6 +1,6 @@
 import { OrderTotals } from "@/components/commerce/order-totals";
 import { DELIVERY_COUNTRY, formatAddress } from "@/constants/address";
-import { PAYMENT_STATUS_LABELS, type PaymentStatus } from "@/constants/order-status";
+import { paymentStatusLabel } from "@/constants/order-status";
 import { formatMoney } from "@/constants/storefront";
 import { PrintButton } from "@/features/orders/print-button";
 import type { OrderRecord } from "@/types/order";
@@ -40,9 +40,7 @@ export function OrderSummary({
         {formatAddress(order.shipping)}, {DELIVERY_COUNTRY}
       </p>
       <p className="mt-2 text-sm text-text-sub">
-        {order.paymentMethod === "online"
-          ? (PAYMENT_STATUS_LABELS[order.paymentStatus as PaymentStatus] ?? "Card payment")
-          : "Cash on delivery"}
+        {paymentStatusLabel(order)}
       </p>
       {order.trackingNumber ? (
         <p className="mt-3 text-sm">

@@ -16,7 +16,7 @@ export function DetailsSection({ draft, errors, update }: ProductSectionProps) {
             id="product-title"
             value={draft.title}
             onChange={(event) => update("title", event.target.value)}
-            placeholder="e.g. Navy Windowpane Blazer"
+            placeholder="e.g. Cordless Fade Clipper"
             maxLength={200}
             aria-invalid={Boolean(errors.title) || undefined}
           />

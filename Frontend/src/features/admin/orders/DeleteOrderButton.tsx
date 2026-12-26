@@ -6,7 +6,9 @@ import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/features/admin/ui/Button";
+import { callAction, CHECK_FIRST } from "@/features/admin/ui/callAction";
 import { ConfirmDialog } from "@/features/admin/ui/Dialog";
+import { notifyFailure } from "@/features/admin/ui/notifyFailure";
 
 import { deleteOrderAction } from "./actions";
 
@@ -14,10 +16,16 @@ export function DeleteOrderButton({
   orderId,
   orderNumber,
   compact = false,
+  returnTo,
+  blockedReason = null,
 }: {
   orderId: string;
   orderNumber: string;
   compact?: boolean;
+  /** Where to go afterwards; without it the current (list) page stays open and refreshes. */
+  returnTo?: string | undefined;
+  /** Why this order can't be deleted now; disables the button and is shown under it. */
+  blockedReason?: string | null;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -25,14 +33,16 @@ export function DeleteOrderButton({
 
   const confirm = () => {
     startTransition(async () => {
-      const result = await deleteOrderAction(orderId);
+      const result = await callAction(() => deleteOrderAction(orderId), CHECK_FIRST);
       if (!result.ok) {
-        toast.error(result.error);
+        notifyFailure(result);
         return;
       }
       toast.success(`Order #${orderNumber} deleted`);
       setOpen(false);
-      router.replace("/admin/orders");
+      if (returnTo) {
+        router.replace(returnTo);
+      }
       router.refresh();
     });
   };
@@ -43,11 +53,18 @@ export function DeleteOrderButton({
         variant="dangerGhost"
         size={compact ? "icon" : "sm"}
         onClick={() => setOpen(true)}
+        disabled={blockedReason !== null}
+        aria-describedby={blockedReason ? "order-delete-blocked" : undefined}
         aria-label={compact ? `Delete order #${orderNumber}` : undefined}
       >
         <Trash2 aria-hidden="true" />
         {compact ? null : "Delete order"}
       </Button>
+      {blockedReason ? (
+        <p id="order-delete-blocked" className="max-w-[20rem] text-right text-[12.5px] text-(--a-fg-2)">
+          {blockedReason}
+        </p>
+      ) : null}
       <ConfirmDialog
         open={open}
         onOpenChange={(next) => {

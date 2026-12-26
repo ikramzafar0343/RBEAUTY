@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { cellText, stockCells, totalUnits, variantPayload, withOptions } from "./variantDraft";
+import { cellText, editedStockMoved, stockCells, totalUnits, variantPayload, withOptions, withSavedKeys } from "./variantDraft";
 
 const color = (name: string, key = name) => ({ key, name, hex: "#111111", imageUrl: null });
 const saved = {
@@ -37,6 +37,22 @@ describe("variant stock draft", () => {
     const single = withOptions(withOptions(sizesOnly, saved, { sizes: ["L"] }), saved, { sizes: [] });
     assert.equal(single.variantStock.tracked, false);
     assert.equal(single.stock, "6");
+  });
+
+  it("finds the saved numbers again when a colour was renamed and the form was edited during the save", () => {
+    const sent = { ...draft, colors: [color("Navy", "Black")], variantStock: { ...draft.variantStock, edits: { '["M","Black"]': "9" } } };
+    const typedMeanwhile = { ...sent, variantStock: { ...sent.variantStock, edits: { ...sent.variantStock.edits, '["L","Black"]': "7" } } };
+    const after = { ...saved, stock: 15, variants: [{ size: "M", color: "Navy", stock: 9 }, { size: "L", color: "Navy", stock: 6 }] };
+    const current = withSavedKeys(typedMeanwhile, sent);
+    assert.deepEqual(texts(current, after), { MNavy: "9", LNavy: "7" });
+    assert.equal(variantPayload(current, after).replacesStock, 0);
+  });
+
+  it("reports only typed numbers that changed on the server", () => {
+    const edited = { ...draft, variantStock: { ...draft.variantStock, edits: { '["M","Black"]': "9" } } };
+    const sold = (size: string) => ({ ...saved, variants: saved.variants.map((row) => (row.size === size ? { ...row, stock: row.stock - 1 } : row)) });
+    assert.equal(editedStockMoved(edited, saved, sold("M")), true);
+    assert.equal(editedStockMoved(edited, saved, sold("L")), false);
   });
 
   it("tells the API which saved number each typed one replaces", () => {

@@ -3,11 +3,16 @@ import { randomUUID } from "node:crypto";
 import { after, beforeEach, describe, it } from "node:test";
 
 import { type UpdateProductInput, updateProductSchema } from "@/schemas/product";
+import { promoInputSchema } from "@/schemas/promo";
 import { closePool, pool } from "@/server/database/pool";
+import { withTransaction } from "@/server/database/query";
 import { checkout } from "@/server/services/orders/checkout.service";
 import { orderService } from "@/server/services/orders/order.service";
+import { orderCancelService } from "@/server/services/orders/order-cancel.service";
+import { cancelUnpaidOrder } from "@/server/services/payments/order-money";
 import { productService } from "@/server/services/products/product.service";
-import { checkoutInput, expectAppError, insertProduct, outcomeOf, productStock, resetData, TEST_ACTOR } from "@/tests/integration/support/fixtures";
+import { promoService } from "@/server/services/promo/promo.service";
+import { checkoutInput, countRows, enableCardPayments, expectAppError, insertProduct, outcomeOf, productStock, resetData, TEST_ACTOR } from "@/tests/integration/support/fixtures";
 import { ERROR_CODES } from "@/types/api";
 
 type Row = { size: string | null; color: string | null; stock: number; from?: { size: string | null; color: string | null; stock: number } | null };
@@ -75,8 +80,45 @@ describe("stock per size and colour", () => {
     const id = await trackedProduct({ MRed: 3, MBlue: 3, LRed: 3, LBlue: 3 });
     const placed = await place(order([{ productId: id, color: "Red", quantity: 2 }, { productId: id, size: "L", color: "Blue" }]));
     assert.deepEqual(await stockOf(id), { MRed: 1, MBlue: 3, LRed: 3, LBlue: 2 });
-    await orderService.updateStatus(TEST_ACTOR, placed.order.id, "cancelled");
+    await orderCancelService.cancel(TEST_ACTOR, placed.order.id);
     assert.deepEqual(await stockOf(id), { MRed: 3, MBlue: 3, LRed: 3, LBlue: 3 });
+  });
+
+  it("gives units and the promo use back exactly once, however the order ends", async () => {
+    await enableCardPayments();
+    await promoService.create(TEST_ACTOR, promoInputSchema.parse({ code: "ONCE", discountType: "percentage", amount: 10, minSubtotal: 0 }));
+    const unpaid = (id: string) => withTransaction((client) => cancelUnpaidOrder(id, client));
+    const cancel = (id: string) => orderCancelService.cancel(TEST_ACTOR, id);
+    const remove = (id: string) => orderService.remove(TEST_ACTOR, id);
+    const endings = [
+      { paymentMethod: "cod", steps: [cancel, cancel, remove] },
+      { paymentMethod: "cod", steps: [remove] },
+      { paymentMethod: "online", steps: [unpaid, unpaid, cancel, remove] },
+    ] as const;
+    const id = await trackedProduct({ MRed: 3, MBlue: 3, LRed: 3, LBlue: 3 });
+    const { version } = await productService.getAdmin(id);
+    for (const { paymentMethod, steps } of endings) {
+      const placed = await place({ ...order([{ productId: id, color: "Red", quantity: 2 }]), promoCode: "ONCE", paymentMethod });
+      assert.equal((await stockOf(id)).MRed, 1);
+      assert.equal(await countRows("SELECT COUNT(*) FROM promo_redemption WHERE released_at IS NULL"), 1);
+      const [first, ...later] = steps;
+      await Promise.allSettled([first(placed.order.id), first(placed.order.id)]);
+      for (const step of later) {
+        await step(placed.order.id);
+      }
+      assert.deepEqual(await stockOf(id), { MRed: 3, MBlue: 3, LRed: 3, LBlue: 3 });
+      assert.equal(await countRows("SELECT COUNT(*) FROM promo_redemption WHERE released_at IS NULL"), 0);
+    }
+    assert.equal((await productService.getAdmin(id)).version, version, "selling and returning never makes an open form stale");
+  });
+
+  it("names size, colour and the full address in the order export", async () => {
+    const id = await trackedProduct({ MRed: 3, MBlue: 3, LRed: 3, LBlue: 3 });
+    await place({ ...order([{ productId: id, color: "Red" }]), address2: "Apt 4" });
+    const row = (await orderService.exportAdmin({})).orders[0];
+    assert.match(row?.items ?? "", /^1 x .+ \(M, Red, .+\)$/);
+    assert.equal(row?.address2, "Apt 4");
+    assert.match(row?.state ?? "", /^[A-Z]{2}$/);
   });
 
   it("refuses a combination the product does not have", async () => {
@@ -99,11 +141,11 @@ describe("stock per size and colour", () => {
       ],
       replacesStock: 1,
     });
-    await orderService.updateStatus(TEST_ACTOR, first.order.id, "cancelled");
+    await orderCancelService.cancel(TEST_ACTOR, first.order.id);
     assert.deepEqual(await stockOf(id), { LRed: 1, LBlue: 0 });
     assert.equal((await productService.getAdmin(id)).unassignedStock, 1);
     await edit(id, { variantStock: null, dismissUnassigned: 1 });
-    await orderService.updateStatus(TEST_ACTOR, second.order.id, "cancelled");
+    await orderCancelService.cancel(TEST_ACTOR, second.order.id);
     const product = await productService.getAdmin(id);
     assert.deepEqual([product.stock, product.variants.length, product.unassignedStock], [2, 0, 0]);
   });
@@ -112,7 +154,7 @@ describe("stock per size and colour", () => {
     const id = await insertProduct({ stock: 5 });
     const placed = await place(order([{ productId: id }]));
     await edit(id, { variantStock: [{ size: "M", color: null, stock: 4 }], replacesStock: 4 });
-    await orderService.updateStatus(TEST_ACTOR, placed.order.id, "cancelled");
+    await orderCancelService.cancel(TEST_ACTOR, placed.order.id);
     assert.deepEqual(await stockOf(id), { M: 5 });
   });
 
@@ -122,6 +164,9 @@ describe("stock per size and colour", () => {
     await place(order([{ productId: id, color: "Red" }]));
     // Blue is renamed and L/Red restocked; M/Red was not touched.
     await edit(id, {
+      // The total the form showed is outdated too; only the edited numbers count.
+      stock: 24,
+      expectedStock: 20,
       colors: [RED, { ...BLUE, name: "Navy" }],
       variantStock: [row("M", "Red", 5), row("M", "Blue", 5, "Navy"), row("L", "Red", 9), row("L", "Blue", 5, "Navy")],
     });
@@ -148,8 +193,8 @@ describe("stock per size and colour", () => {
   it("leaves products with a single stock number as they were", async () => {
     const id = await insertProduct({ stock: 5 });
     const placed = await place(order([{ productId: id, quantity: 2 }]));
-    assert.equal((await edit(id, { stock: 7 })).stock, 7);
-    await orderService.updateStatus(TEST_ACTOR, placed.order.id, "cancelled");
+    assert.equal((await edit(id, { stock: 7, expectedStock: 3 })).stock, 7);
+    await orderCancelService.cancel(TEST_ACTOR, placed.order.id);
     assert.equal(await productStock(id), 9);
     const rows = await pool.query("SELECT 1 FROM product_variant");
     assert.equal(rows.rowCount, 0);

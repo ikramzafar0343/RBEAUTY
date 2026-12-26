@@ -53,7 +53,7 @@ function optionLabel(option: CategoryOption): string {
 }
 
 export function OrganizationSection({ draft, errors, update, categoryOptions = [] }: ProductSectionProps) {
-  const options =
+  const options: readonly CategoryOption[] =
     categoryOptions.length > 0
       ? categoryOptions
       : draft.categories.map((slug) => ({ slug, label: CATEGORY_LABELS[slug] ?? slug }));
@@ -110,6 +110,7 @@ export function OrganizationSection({ draft, errors, update, categoryOptions = [
                         {selected ? <Check aria-hidden="true" className="size-3" /> : null}
                       </span>
                       <span className="min-w-0 flex-1 font-medium">{optionLabel(option)}</span>
+                      {option.inactive ? <span className="text-[11.5px] font-normal text-(--a-fg-2)">Switched off</span> : null}
                       {position === 0 ? <span className="text-[11.5px] font-normal text-(--a-fg-3)">Main</span> : null}
                     </button>
                   </li>

@@ -9,17 +9,17 @@ import { StockBadge } from "@/features/admin/ui/StatusBadge";
 
 import type { DashboardData } from "./loadDashboard";
 
-export function TopProductsCard({ products, currency }: { products: DashboardData["topProducts"]; currency: string }) {
+export function TopProductsCard({ products, currency, period }: { products: DashboardData["topProducts"]; currency: string; period: string }) {
   const maxUnits = Math.max(1, ...products.map((item) => item.units));
   return (
     <Card aria-labelledby="top-products-heading">
-      <CardHeader id="top-products-heading" title="Top products" description="By units sold, all time" />
+      <CardHeader id="top-products-heading" title="Top products" description={`By units sold, ${period.toLowerCase()}`} />
       {products.length === 0 ? (
         <EmptyState
           compact
           icon={<TrendingUp />}
-          title="No sales to rank yet"
-          description="Your best sellers will be ranked here after the first orders arrive."
+          title="No sales in this period"
+          description="Products from paid and cash on delivery orders in this period are ranked here."
         />
       ) : (
         <CardBody>

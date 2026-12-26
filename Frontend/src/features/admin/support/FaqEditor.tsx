@@ -4,8 +4,11 @@ import { type FormEvent, useId, useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/features/admin/ui/Button";
+import { callAction, checkListFirst } from "@/features/admin/ui/callAction";
 import { Card, CardBody, CardHeader } from "@/features/admin/ui/Card";
+import { ConfirmButton } from "@/features/admin/ui/ConfirmButton";
 import { Field, Input, Textarea } from "@/features/admin/ui/Field";
+import { notifyFailure } from "@/features/admin/ui/notifyFailure";
 import { Switch } from "@/features/admin/ui/Switch";
 import type { FaqEntry } from "@/lib/api/support-config";
 
@@ -24,7 +27,7 @@ export function FaqEditor({ entries, unmatched }: { entries: FaqEntry[]; unmatch
   const save = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     startTransition(async () => {
-      const result = await saveFaqAction({
+      const result = await callAction(() => saveFaqAction({
         ...(draft.id ? { id: draft.id } : {}),
         question: draft.question,
         phrasings: draft.phrasings
@@ -34,10 +37,10 @@ export function FaqEditor({ entries, unmatched }: { entries: FaqEntry[]; unmatch
         answer: draft.answer,
         active: draft.active,
         sortOrder: draft.sortOrder,
-      });
+      }), draft.id ? undefined : checkListFirst("the list of answers"));
       if (!result.ok) {
         setErrors(result.fields ?? {});
-        toast.error(result.error);
+        notifyFailure(result);
         return;
       }
       setErrors({});
@@ -45,16 +48,6 @@ export function FaqEditor({ entries, unmatched }: { entries: FaqEntry[]; unmatch
       toast.success("Answer saved");
     });
   };
-
-  const remove = (faqId: string) =>
-    startTransition(async () => {
-      const result = await deleteFaqAction(faqId);
-      if (result.ok) {
-        toast.success("Answer deleted");
-      } else {
-        toast.error(result.error);
-      }
-    });
 
   return (
     <Card>
@@ -86,9 +79,17 @@ export function FaqEditor({ entries, unmatched }: { entries: FaqEntry[]; unmatch
                 >
                   Edit
                 </Button>
-                <Button size="sm" variant="dangerGhost" disabled={pending} onClick={() => remove(entry.id)}>
+                <ConfirmButton
+                  action={() => deleteFaqAction(entry.id)}
+                  title="Delete this answer?"
+                  description={`The assistant can no longer answer “${entry.question}”. To pause it instead, edit it and switch it off.`}
+                  confirmLabel="Delete answer"
+                  success="Answer deleted"
+                  disabled={pending}
+                  aria-label={`Delete answer to ${entry.question}`}
+                >
                   Delete
-                </Button>
+                </ConfirmButton>
               </li>
             ))}
           </ul>
@@ -101,7 +102,7 @@ export function FaqEditor({ entries, unmatched }: { entries: FaqEntry[]; unmatch
           <Field label="Question" htmlFor={`${id}-q`} error={errors.question}>
             <Input id={`${id}-q`} required maxLength={300} value={draft.question} onChange={(event) => setDraft((current) => ({ ...current, question: event.target.value }))} />
           </Field>
-          <Field label="Other ways to ask" htmlFor={`${id}-p`} optional hint="One per line, e.g. “do you ship to Lahore”.">
+          <Field label="Other ways to ask" htmlFor={`${id}-p`} optional hint="One per line, e.g. “do you ship to Texas”.">
             <Textarea id={`${id}-p`} className="min-h-16" value={draft.phrasings} onChange={(event) => setDraft((current) => ({ ...current, phrasings: event.target.value }))} />
           </Field>
           <Field label="Answer" htmlFor={`${id}-a`} error={errors.answer}>

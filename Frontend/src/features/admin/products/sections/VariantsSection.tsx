@@ -2,7 +2,6 @@
 
 import { ImagePlus, Loader2, Plus, X } from "lucide-react";
 import { type ChangeEvent, useRef, useState } from "react";
-import { toast } from "sonner";
 
 import { CmsImage } from "@/components/media/cms-image";
 import { Button } from "@/features/admin/ui/Button";
@@ -10,10 +9,11 @@ import { Card, CardBody, CardHeader } from "@/features/admin/ui/Card";
 import { ColorInput } from "@/features/admin/ui/ColorInput";
 import { ConfirmDialog } from "@/features/admin/ui/Dialog";
 import { Input } from "@/features/admin/ui/Field";
+import { notifyUploadFailure } from "@/features/admin/ui/notifyFailure";
 import { uploadAdminMedia } from "@/lib/upload-client";
 import type { SerializedProduct } from "@/types/product";
 
-import { type ColorDraft, isReservedSize, type ProductSectionProps } from "../model/productDraft";
+import { type ColorDraft, isReservedSize, type ProductSectionProps, type UploadTracker } from "../model/productDraft";
 import { totalUnits, withOptions } from "../model/variantDraft";
 
 const MAX_SIZES = 30;
@@ -97,7 +97,13 @@ function SizeEditor({ sizes, onChange }: { sizes: string[]; onChange: (sizes: st
 }
 
 /** Photo for one colour: shown on the product page when the shopper picks that colour. */
-function ColorPhoto({ color, index, onChange }: { color: ColorDraft; index: number; onChange: (imageUrl: string | null) => void }) {
+function ColorPhoto({
+  color,
+  index,
+  onChange,
+  onUploadStart,
+  onUploadEnd,
+}: { color: ColorDraft; index: number; onChange: (imageUrl: string | null) => void } & UploadTracker) {
   const input = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const label = color.name.trim() || `colour ${index + 1}`;
@@ -108,13 +114,15 @@ function ColorPhoto({ color, index, onChange }: { color: ColorDraft; index: numb
       return;
     }
     setUploading(true);
+    onUploadStart(1);
     const result = await uploadAdminMedia(file, { raw: true });
-    setUploading(false);
     if ("error" in result) {
-      toast.error(`${file.name}: ${result.error}`);
-      return;
+      notifyUploadFailure(result, file.name);
+    } else {
+      onChange(result.url);
     }
-    onChange(result.url);
+    setUploading(false);
+    onUploadEnd();
   };
   return (
     <div className="flex items-center gap-2">
@@ -137,7 +145,14 @@ function ColorPhoto({ color, index, onChange }: { color: ColorDraft; index: numb
   );
 }
 
-export function VariantsSection({ draft, errors, update, product }: ProductSectionProps & { product: SerializedProduct | null }) {
+export function VariantsSection({
+  draft,
+  errors,
+  update,
+  product,
+  onUploadStart,
+  onUploadEnd,
+}: ProductSectionProps & UploadTracker & { product: SerializedProduct | null }) {
   const colors = draft.colors;
   const [removal, setRemoval] = useState<{ units: number; apply: () => void } | null>(null);
   /** Adds or removes sizes/colours; asks first when that drops counted stock. */
@@ -205,7 +220,7 @@ export function VariantsSection({ draft, errors, update, product }: ProductSecti
                   <X aria-hidden="true" />
                 </Button>
               </div>
-              <ColorPhoto color={color} index={index} onChange={(imageUrl) => setColor(index, { imageUrl })} />
+              <ColorPhoto color={color} index={index} onChange={(imageUrl) => setColor(index, { imageUrl })} onUploadStart={onUploadStart} onUploadEnd={onUploadEnd} />
             </div>
           ))}
           {errors.colors ? (

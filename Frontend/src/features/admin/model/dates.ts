@@ -1,5 +1,10 @@
-/** The shop runs on Pakistan time; admin dates use it regardless of the server or browser zone. */
-export const STORE_TIME_ZONE = "Asia/Karachi";
+import { PROMO_TIME_ZONE } from "@/constants/promo";
+
+/**
+ * The shop's day (US Eastern), whatever the server or browser zone, and the same as for promo codes:
+ * admin dates, order date filters, exports and the greeting all read this constant.
+ */
+export const STORE_TIME_ZONE = PROMO_TIME_ZONE;
 
 const dateFormat = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",
@@ -33,9 +38,17 @@ export function formatAdminDateTime(iso: string): string {
   return date ? dateTimeFormat.format(date) : "";
 }
 
+const dayFormat = new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", timeZone: STORE_TIME_ZONE });
+
+/** `2026-12-03`: the calendar day in store time, for exports. */
+export function storeDay(iso: string): string {
+  const date = parse(iso);
+  return date ? dayFormat.format(date) : "";
+}
+
 /** Hour of day (0–23) in store time. */
 export function storeHour(now: Date = new Date()): number {
   return Number(
-    new Intl.DateTimeFormat("en-GB", { hour: "numeric", hour12: false, timeZone: STORE_TIME_ZONE }).format(now),
+    new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: STORE_TIME_ZONE }).format(now),
   );
 }

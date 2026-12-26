@@ -5,7 +5,7 @@ import type { CreateProductInput, UpdateProductInput } from "@/schemas/product";
 import { withTransaction } from "@/server/database/query";
 import { adminAuditRepository, type AuditActor } from "@/server/database/repositories/audit/admin-audit.repository";
 import { serializeProduct } from "@/server/database/repositories/product/product.mapper";
-import { productQueries, type ProductSort } from "@/server/database/repositories/product/product.queries";
+import { productQueries, type ProductSort,type StockStatus } from "@/server/database/repositories/product/product.queries";
 import { productRepository } from "@/server/database/repositories/product/product.repository";
 import { categoryService } from "@/server/services/categories/category.service";
 import { generateSku, productAuditSummary, toProductWrite } from "@/server/services/products/product-write";
@@ -19,6 +19,9 @@ export type ProductListQuery = {
   cursor?: string | undefined;
   category?: string | undefined;
   search?: string | undefined;
+  minPrice?: number | undefined;
+  maxPrice?: number | undefined;
+  stockStatus?: StockStatus | undefined;
   sort?: string | undefined;
   order?: "asc" | "desc" | undefined;
   bestSeller?: boolean | undefined;
@@ -63,6 +66,9 @@ export class ProductService {
       status: requested === "all" ? undefined : requested,
       bestSeller: query.bestSeller,
       search: query.search,
+      minPrice: query.minPrice,
+      maxPrice: query.maxPrice,
+      stockStatus: query.stockStatus,
       sort,
       order: query.order === "asc" ? "ASC" : "DESC",
     });
@@ -136,17 +142,8 @@ export class ProductService {
 
   /** Contract #4: the client's `version` must match, otherwise 409 VERSION_CONFLICT. */
   async update(actor: AuditActor, id: string, payload: UpdateProductInput): Promise<SerializedProduct> {
-    const { version, ...fields } = toStoredCategories(payload);
-    if (fields.categories?.length || fields.category) {
-      const categorySlugs = fields.categories?.length
-        ? fields.categories
-        : fields.category
-          ? [fields.category]
-          : [];
-      if (categorySlugs.length > 0) {
-        await categoryService.assertActiveSlugs(categorySlugs);
-      }
-    }
+    const { version, expectedStock, ...fields } = toStoredCategories(payload);
+    const requestedSlugs = [...(fields.categories ?? []), ...(fields.category ? [fields.category] : [])];
     return withTransaction(async (client) => {
       const existing = await productQueries.findById(id, client, { forUpdate: true });
       if (!existing) {
@@ -154,6 +151,16 @@ export class ProductService {
       }
       if (existing.version !== version) {
         throw domainErrors.versionConflict("Product");
+      }
+      // Without `expectedStock` only an unchanged number is safe: the sender can't know about newer sales.
+      // Stock per size/colour has its own check for each number (`resolveStock`).
+      const singleNumber = fields.variantStock === null || (!fields.variantStock && existing.variants.length === 0);
+      if (singleNumber && fields.stock !== undefined && existing.stock !== (expectedStock ?? fields.stock)) {
+        throw domainErrors.versionConflict("Stock");
+      }
+      if (requestedSlugs.length > 0) {
+        // Collections already on the product stay allowed after they are switched off.
+        await categoryService.assertActiveSlugs(requestedSlugs, [existing.category, ...existing.categories], client);
       }
       const sku = fields.sku ? fields.sku.trim().toUpperCase() : existing.sku;
       if (sku !== existing.sku && (await productQueries.skuExists(sku, id, client))) {

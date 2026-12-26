@@ -4,7 +4,7 @@ import type { ComponentType, ReactNode } from "react";
 import { IconFacebook, IconInstagram, IconPinterest, IconTailorButton } from "@/components/icons/icons";
 import { FooterTrail } from "@/components/motion/footer-trail";
 import { brandName, footerSocialLabel, heroCtaHref, heroExploreLabel } from "@/constants/brand";
-import { FOOTER_NAV, FOOTER_SOCIAL, SUPPORT_CONTACTS, SUPPORT_EMAIL } from "@/constants/site";
+import { FOOTER_NAV, FOOTER_SOCIAL, formatSupportPhoneDisplay, SUPPORT_EMAIL, supportPhoneE164 } from "@/constants/site";
 import type { StorefrontContent } from "@/constants/storefront";
 import { visibleNavLinks } from "@/constants/storefront-view";
 
@@ -91,20 +91,22 @@ export function SiteFooter({ content, newsletter }: SiteFooterProps) {
         <div className="site-footer-phones">
           <p className="site-footer-link-title">Call / WhatsApp</p>
           <ul className="site-footer-link-list">
-            {SUPPORT_CONTACTS.map((item) => (
-              <li key={item.id}>
-                <a href={`tel:${item.e164}`} className="site-footer-link">
-                  {item.display}
-                </a>
-                <span className="site-footer-phone-label"> {item.label}</span>
-              </li>
-            ))}
+            <li>
+              <a href={`tel:${supportPhoneE164(content.supportPhone)}`} className="site-footer-link">
+                {formatSupportPhoneDisplay(content.supportPhone)}
+              </a>
+            </li>
             <li>
               <a href={`mailto:${SUPPORT_EMAIL}`} className="site-footer-link">
                 {SUPPORT_EMAIL}
               </a>
               <span className="site-footer-phone-label"> Sales</span>
             </li>
+            {content.supportAddress ? (
+              <li>
+                <address className="site-footer-address">{content.supportAddress}</address>
+              </li>
+            ) : null}
           </ul>
         </div>
         <nav className="site-footer-links" aria-label="Footer">

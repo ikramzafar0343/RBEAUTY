@@ -5,7 +5,7 @@ import { pageMetadata } from "@/lib/seo/metadata";
 
 export const metadata: Metadata = pageMetadata({
   title: "Gear Guide",
-  description: "Find your size across coats, shirts, trousers and shoes.",
+  description: "How to check blade, size and specification details before you order.",
   path: "/size-guide",
 });
 

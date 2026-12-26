@@ -46,7 +46,7 @@ function FaqItem({
       >
         <span>{item.question}</span>
         <span className="home-faq-toggle" aria-hidden="true">
-          {open ? "−" : "+"}
+          +
         </span>
       </button>
       <AnimatePresence initial={false}>
@@ -70,29 +70,30 @@ function FaqItem({
   );
 }
 
-/** M10 — Motion height/opacity FAQ disclosures. */
-export function HomeFaq({ content }: { content: StorefrontContent }) {
+/** M10 — Motion height/opacity FAQ disclosures. `standalone` is the /faq page itself. */
+export function HomeFaq({ content, standalone = false }: { content: StorefrontContent; standalone?: boolean }) {
+  const Heading = standalone ? "h1" : "h2";
   const [openId, setOpenId] = useState<string | null>(content.faqItems[0]?.id ?? null);
   const reduced = useReducedMotion() ?? false;
 
   return (
-    <section className="home-faq" aria-labelledby="home-faq-title">
+    <section className={standalone ? "home-faq home-faq--page" : "home-faq"} aria-labelledby="home-faq-title">
       <div className="home-faq-inner">
         <div className="home-faq-intro">
-          <h2 id="home-faq-title" className="home-faq-title">
+          <Heading id="home-faq-title" className="home-faq-title">
             Frequently Asked{" "}
             <span className="home-faq-title-mark">
               Questions
               <span className="home-faq-dot" aria-hidden="true" />
               <TackAccent className="home-faq-underline vd-tack-accent" />
             </span>
-          </h2>
+          </Heading>
           <p className="home-faq-lead">
             Everything you need to know about {brandName} gear, orders and delivery. We&apos;re here to make
             shopping simple.
           </p>
-          <Link href="/faq" className="home-faq-cta">
-            <span>See all questions</span>
+          <Link href={standalone ? "/contact" : "/faq"} className="home-faq-cta">
+            <span>{standalone ? "Contact us" : "See all questions"}</span>
             <span className="home-faq-cta-icon">
               <FaqArrow />
             </span>

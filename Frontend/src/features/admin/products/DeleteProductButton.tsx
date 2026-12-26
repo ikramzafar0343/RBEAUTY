@@ -6,7 +6,9 @@ import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/features/admin/ui/Button";
+import { callAction, CHECK_FIRST } from "@/features/admin/ui/callAction";
 import { ConfirmDialog } from "@/features/admin/ui/Dialog";
+import { notifyFailure } from "@/features/admin/ui/notifyFailure";
 
 import { deleteProductAction } from "./actions";
 
@@ -14,10 +16,13 @@ export function DeleteProductButton({
   productId,
   title,
   compact = false,
+  returnTo,
 }: {
   productId: string;
   title: string;
   compact?: boolean;
+  /** Where to go afterwards; without it the current (list) page stays open and refreshes. */
+  returnTo?: string | undefined;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -25,14 +30,16 @@ export function DeleteProductButton({
 
   const confirm = () => {
     startTransition(async () => {
-      const result = await deleteProductAction(productId);
+      const result = await callAction(() => deleteProductAction(productId), CHECK_FIRST);
       if (!result.ok) {
-        toast.error(result.error);
+        notifyFailure(result);
         return;
       }
       toast.success(`“${title}” deleted`);
       setOpen(false);
-      router.replace("/admin/inventory");
+      if (returnTo) {
+        router.replace(returnTo);
+      }
       router.refresh();
     });
   };

@@ -15,7 +15,7 @@ const pool = new pg.Pool({
 });
 
 const RETURN_POLICY =
-  "Unused items may be exchanged within 14 days of delivery across Pakistan.\nShipping and return terms follow the published store policies.\nPayment is cash on delivery unless otherwise shown at checkout.";
+  "Unused items may be returned or exchanged within 30 days of delivery.\nShipping and return terms follow the published store policies.\nPayment options are shown at checkout.";
 
 const PRODUCTS = [
   {

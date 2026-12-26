@@ -154,7 +154,6 @@
 .collection-sort-link:focus-visible {
   color: var(--color-brand-primary);
   background: color-mix(in srgb, var(--color-brand-primary) 6%, transparent);
-  outline: none;
 }
 
 .collection-sort-active {
@@ -166,7 +165,6 @@
 .collection-sort-active:hover,
 .collection-sort-active:focus-visible {
   color: #fff;
-  outline: none;
 }
 
 .collection-pager {

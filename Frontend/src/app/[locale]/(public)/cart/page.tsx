@@ -15,6 +15,8 @@ import { moveCartItemToWishlistAction, removeFromCartAction } from "@/features/c
 import { CartLineHiddenFields } from "@/features/cart/cart-line-fields";
 import { QuantityStepper } from "@/features/cart/quantity-stepper";
 import { orderService } from "@/lib/api/orders";
+import { paymentService } from "@/lib/api/payments";
+import { paymentSentence } from "@/lib/payment-text";
 import { resolvePublicAssetSrc } from "@/lib/public-assets";
 import { resolveCart } from "@/lib/resolve-cart";
 import { pageMetadata } from "@/lib/seo/metadata";
@@ -29,7 +31,12 @@ export const metadata: Metadata = pageMetadata({
 const UPDATE_FAILED = "We could not update your bag. Check your connection and try again.";
 
 export default async function CartPage({ searchParams }: { searchParams: Promise<{ unavailable?: string | string[] }> }) {
-  const [{ unavailable }, cart, commerce] = await Promise.all([searchParams, resolveCart(), orderService.getCommerceSettings()]);
+  const [{ unavailable }, cart, commerce, payments] = await Promise.all([
+    searchParams,
+    resolveCart(),
+    orderService.getCommerceSettings(),
+    paymentService.config(),
+  ]);
   const onSale = new Set(cart.items);
   const lines = cart.lines.map(({ item, product, problem, limit }) => ({
     ...item,
@@ -57,7 +64,7 @@ export default async function CartPage({ searchParams }: { searchParams: Promise
             <span className="section-intro-eyebrow">Shopping Bag</span>
             <h1 className="cart-empty-title">Your Bag Is Empty</h1>
             <p className="cart-empty-description">
-              Discover coats, blazers, formal shirts, trousers, footwear and matching sets — then add your favourites to begin checkout.
+              Browse clippers, shears, styling products and barber kits, then add what you need to start checkout.
             </p>
             <div className="cart-empty-actions">
               <Link href="/collections/all" className="luxury-button-solid">
@@ -168,7 +175,7 @@ export default async function CartPage({ searchParams }: { searchParams: Promise
                   currency={commerce.currency}
                 />
                 <p className="checkout-note">{getFreeShippingNote(commerce)}</p>
-                <p className="checkout-note">Cash on delivery at checkout.</p>
+                <p className="checkout-note">{paymentSentence(payments)}</p>
                 <div className="cart-summary-actions">
                   {hasProblem ? (
                     <p className="cart-item-problem" role="status">

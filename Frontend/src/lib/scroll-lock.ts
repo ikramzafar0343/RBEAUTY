@@ -29,6 +29,8 @@ function applyLock(): void {
   document.body.style.width = "100%";
   document.body.style.overflow = "hidden";
   document.documentElement.style.overflow = "hidden";
+  /* Floating UI (chat button) steps aside while a menu, search or bag covers the page. */
+  document.documentElement.dataset.scrollLocked = "true";
   notify(true);
 }
 
@@ -38,6 +40,7 @@ function releaseLock(): void {
   document.body.style.width = previousBodyWidth;
   document.body.style.overflow = previousBodyOverflow;
   document.documentElement.style.overflow = previousHtmlOverflow;
+  delete document.documentElement.dataset.scrollLocked;
   window.scrollTo(0, savedScrollY);
   notify(false);
 }

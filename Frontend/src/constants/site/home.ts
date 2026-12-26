@@ -12,7 +12,7 @@ export const NAV_ITEMS = [
 export const SHOP_RANGE_EYEBROW = "EXPLORE RBEAUTY";
 export const SHOP_RANGE_TITLE = "Gear Up. Groom Better.";
 export const SHOP_RANGE_SUPPORT =
-  "Pro clippers, shears, styling products and station kits for barbers across Pakistan.";
+  "Pro clippers, shears, styling products and station kits for barbers across the United States.";
 export const SHOP_RANGE_SIGNATURE = "Barber shop essentials. Built for the chair.";
 
 export const SHOP_RANGE_CATEGORIES = [
@@ -76,7 +76,7 @@ export const SHOP_RANGE_CATEGORIES = [
 export const SHOP_RANGE_TRUST = [
   { id: "natural", title: "Pro-Ready Gear", detail: "Tools and products built for real chair work.", icon: "leather" },
   { id: "cruelty", title: "Barber Kits", detail: "Station-ready sets, curated together.", icon: "stitch" },
-  { id: "tested", title: "Cash on Delivery", detail: "Pay when your order arrives.", icon: "shield" },
+  { id: "tested", title: "Easy Checkout", detail: "Every payment option is shown before you order.", icon: "shield" },
   { id: "sustain", title: "Clear Specs", detail: "Materials, care and what's included on every page.", icon: "balance" },
 ] as const;
 
@@ -178,7 +178,7 @@ export const FEATURES = [
   },
   {
     title: "Shop with Confidence",
-    description: "Clear product specs, cash on delivery, and delivery across Pakistan.",
+    description: "Clear product specs, simple checkout, and delivery across the United States.",
     icon: "shield",
   },
 ] as const;
@@ -193,19 +193,19 @@ export const HOME_FAQ = [
     id: "what-sells",
     question: `What does ${brandName} sell?`,
     answer:
-      "RBEAUTY offers clippers and trimmers, shears and scissors, styling products, tools and accessories, and curated barber kits for professionals and serious groomers in Pakistan.",
+      "RBEAUTY offers clippers and trimmers, shears and scissors, styling products, tools and accessories, and curated barber kits for professionals and serious groomers.",
   },
   {
     id: "delivery",
-    question: "Do you deliver across Pakistan?",
+    question: "Where do you deliver?",
     answer:
-      "Yes. We deliver across Pakistan. Delivery charges and any free-delivery threshold are shown at checkout. Typical delivery is a few working days depending on your city.",
+      "We deliver across the United States: all 50 states and Washington, DC. Delivery charges and any free-delivery threshold are shown at checkout.",
   },
   {
     id: "payment",
     question: "How do I pay?",
     answer:
-      "Payment is cash on delivery. Please keep the order total ready when your parcel arrives.",
+      "Choose any payment method shown at checkout. The full total, including delivery, is shown before you place your order.",
   },
   {
     id: "contact",

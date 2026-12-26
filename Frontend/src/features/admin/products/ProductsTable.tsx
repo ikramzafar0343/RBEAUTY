@@ -3,6 +3,7 @@ import { ImageOff, Pencil } from "lucide-react";
 import { CmsImage } from "@/components/media/cms-image";
 import { CATEGORY_LABELS } from "@/constants/catalog";
 import { formatMoney } from "@/constants/commerce";
+import { withListQuery } from "@/features/admin/model/returnPath";
 import { ButtonLink } from "@/features/admin/ui/Button";
 import { ProductStatusBadge, StockBadge } from "@/features/admin/ui/StatusBadge";
 import { RowLink, Table, Td, Th, Tr } from "@/features/admin/ui/Table";
@@ -34,11 +35,14 @@ export function ProductsTable({
   currency,
   canEditStock,
   canDelete = false,
+  listQuery = "",
 }: {
   products: readonly SerializedProduct[];
   currency: string;
   canEditStock: boolean;
   canDelete?: boolean;
+  /** Query string of this list, so the product page can lead back to it. */
+  listQuery?: string | undefined;
 }) {
   return (
     <Table label="Products">
@@ -54,6 +58,7 @@ export function ProductsTable({
       </thead>
       <tbody>
         {products.map((product) => {
+          const href = withListQuery(`/admin/products/${product.id}`, listQuery);
           const low = isLowStock(product);
           const onSale = product.effectivePrice < product.price;
           return (
@@ -62,7 +67,7 @@ export function ProductsTable({
                 <div className="flex min-w-0 items-center gap-3">
                   <Thumbnail product={product} />
                   <div className="min-w-0">
-                    <RowLink href={`/admin/products/${product.id}`} className="line-clamp-2 sm:line-clamp-1">
+                    <RowLink href={href} className="line-clamp-2 sm:line-clamp-1">
                       {product.title}
                     </RowLink>
                     <p className="truncate text-[12px] text-(--a-fg-3)">{product.sku}</p>
@@ -80,7 +85,7 @@ export function ProductsTable({
               </Td>
               <Td>
                 {product.variants.length > 0 ? (
-                  <VariantStockCell product={product} href={canEditStock ? `/admin/products/${product.id}` : null} />
+                  <VariantStockCell product={product} href={canEditStock ? href : null} />
                 ) : canEditStock ? (
                   <StockCell
                     productId={product.id}
@@ -112,9 +117,10 @@ export function ProductsTable({
               <Td className="text-right">
                 <div className="inline-flex items-center justify-end gap-1">
                   <ButtonLink
-                    href={`/admin/products/${product.id}`}
+                    href={href}
                     variant="ghost"
                     size="icon"
+                    className="hidden sm:inline-flex"
                     aria-label={`Edit ${product.title}`}
                   >
                     <Pencil aria-hidden="true" />

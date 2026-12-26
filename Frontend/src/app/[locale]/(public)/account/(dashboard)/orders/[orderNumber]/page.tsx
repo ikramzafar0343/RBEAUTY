@@ -7,7 +7,7 @@ import { OrderTotals } from "@/components/commerce/order-totals";
 import { CmsImage } from "@/components/media/cms-image";
 import { ActionForm } from "@/components/ui/action-form";
 import { DELIVERY_COUNTRY, formatCityLine } from "@/constants/address";
-import { formatOrderDate, PAYMENT_STATUS_LABELS, type PaymentStatus } from "@/constants/order-status";
+import { formatOrderDate, paymentStatusLabel } from "@/constants/order-status";
 import { formatMoney } from "@/constants/storefront";
 import { buyAgainAction } from "@/features/account/account-actions";
 import { OrderProgress, OrderStatusBadge } from "@/features/account/order-parts";
@@ -37,9 +37,7 @@ export default async function AccountOrderPage({ params }: Props) {
   const order = await loadOrder(orderNumber);
   const currency = order.currency;
   const payment =
-    order.paymentMethod === "online"
-      ? (PAYMENT_STATUS_LABELS[order.paymentStatus as PaymentStatus] ?? "Card payment")
-      : "Cash on delivery";
+    paymentStatusLabel(order);
 
   return (
     <div className="account-stack print-receipt">

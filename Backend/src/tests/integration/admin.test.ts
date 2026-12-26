@@ -5,6 +5,7 @@ import { after, beforeEach, describe, it } from "node:test";
 import { closePool, pool } from "@/server/database/pool";
 import { checkout } from "@/server/services/orders/checkout.service";
 import { orderService } from "@/server/services/orders/order.service";
+import { orderCancelService } from "@/server/services/orders/order-cancel.service";
 import { productService } from "@/server/services/products/product.service";
 import { storefrontService } from "@/server/services/storefront/storefront.service";
 import { storefrontDraftService } from "@/server/services/storefront/storefront-draft.service";
@@ -25,10 +26,10 @@ describe("admin mutations (real PostgreSQL)", () => {
 
   it("rejects a product update carrying a stale version (409 VERSION_CONFLICT) and audits the winner", async () => {
     const productId = await insertProduct({ stock: 5 });
-    const updated = await productService.update(TEST_ACTOR, productId, { version: 1, stock: 8 });
+    const updated = await productService.update(TEST_ACTOR, productId, { version: 1, stock: 8, expectedStock: 5 });
     assert.equal(updated.version, 2);
     const error = await expectAppError(
-      () => productService.update(TEST_ACTOR, productId, { version: 1, stock: 99 }),
+      () => productService.update(TEST_ACTOR, productId, { version: 1, stock: 99, expectedStock: 8 }),
       ERROR_CODES.VERSION_CONFLICT,
     );
     assert.equal(error.statusCode, 409);
@@ -69,15 +70,15 @@ describe("admin mutations (real PostgreSQL)", () => {
     assert.deepEqual(updated.sizes, []);
     assert.deepEqual(updated.colors, colors);
     // Saving again (no colour change) keeps photos and order.
-    const again = await productService.update(TEST_ACTOR, productId, { version: updated.version, stock: 9 });
+    const again = await productService.update(TEST_ACTOR, productId, { version: updated.version, stock: 9, expectedStock: 4 });
     assert.deepEqual(again.colors, colors);
   });
 
   it("lets only one of two concurrent same-version product updates win", async () => {
     const productId = await insertProduct({ stock: 5 });
     const results = await Promise.allSettled([
-      productService.update(TEST_ACTOR, productId, { version: 1, stock: 11 }),
-      productService.update(TEST_ACTOR, productId, { version: 1, stock: 12 }),
+      productService.update(TEST_ACTOR, productId, { version: 1, stock: 11, expectedStock: 5 }),
+      productService.update(TEST_ACTOR, productId, { version: 1, stock: 12, expectedStock: 5 }),
     ]);
     assert.equal(results.filter((result) => result.status === "fulfilled").length, 1);
     const version = await pool.query<{ version: number }>("SELECT version FROM product WHERE id = $1", [productId]);
@@ -88,7 +89,7 @@ describe("admin mutations (real PostgreSQL)", () => {
     const productId = await insertProduct({ stock: 10 });
     const { order } = await checkout(checkoutInput([{ productId, quantity: 3 }]), null, randomUUID());
     assert.equal(await productStock(productId), 7);
-    await Promise.all(Array.from({ length: 5 }, () => orderService.updateStatus(TEST_ACTOR, order.id, "cancelled")));
+    await Promise.all(Array.from({ length: 5 }, () => orderCancelService.cancel(TEST_ACTOR, order.id)));
     assert.equal(await productStock(productId), 10);
     await orderService.remove(TEST_ACTOR, order.id);
     assert.equal(await productStock(productId), 10);
@@ -109,9 +110,20 @@ describe("admin mutations (real PostgreSQL)", () => {
 
   it("keeps the audit log append-only", async () => {
     const productId = await insertProduct({ stock: 1 });
-    await productService.update(TEST_ACTOR, productId, { version: 1, stock: 2 });
+    await productService.update(TEST_ACTOR, productId, { version: 1, stock: 2, expectedStock: 1 });
     await assert.rejects(pool.query("UPDATE admin_audit_log SET actor_email = 'x@example.com'"));
     await assert.rejects(pool.query("DELETE FROM admin_audit_log"));
+  });
+
+  it("publishes shipping and tax exactly as saved", async () => {
+    const start = await storefrontDraftService.getDraft();
+    const live = (await storefrontService.getFull()).commerce;
+    const commerce = { ...start.commerce, currency: "USD", standardShippingFee: 15, freeShippingThreshold: 150, taxEnabled: true, taxRate: 6 };
+    const saved = await storefrontDraftService.saveDraft(TEST_ACTOR, { content: start.content, commerce, version: start.version });
+    const published = await storefrontDraftService.publish(TEST_ACTOR, saved.version);
+    assert.deepEqual((await storefrontService.getFull()).commerce, commerce);
+    const restored = await storefrontDraftService.saveDraft(TEST_ACTOR, { content: start.content, commerce: live, version: published.version });
+    await storefrontDraftService.publish(TEST_ACTOR, restored.version);
   });
 
   it("saves, publishes and discards the storefront draft with version checks", async () => {

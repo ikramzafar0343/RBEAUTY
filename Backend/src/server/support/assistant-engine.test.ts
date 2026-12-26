@@ -10,7 +10,7 @@ import {
 } from "@/server/support/assistant-engine";
 
 const deps: AssistantDeps = {
-  faq: [{ question: "Can I return an item?", phrasings: ["send it back", "exchange"], answer: "Returns are accepted within 14 days." }],
+  faq: [{ question: "Can I return an item?", phrasings: ["send it back", "exchange"], answer: "Returns are accepted within 30 days." }],
   searchProducts: async (query) =>
     query.includes("clipper") ? [{ id: "p1", title: "Pro Clipper", price: 89, currency: "USD", image: null, inStock: true }] : [],
   listCategories: async () => [
@@ -45,7 +45,7 @@ describe("support assistant (Layer 1)", () => {
 
   it("answers FAQ phrasings, delivery, payment and tolerates typos", async () => {
     const faq = await answerCustomer("can I send it back?", deps);
-    assert.ok(faq.kind === "answer" && faq.body.includes("14 days"));
+    assert.ok(faq.kind === "answer" && faq.body.includes("30 days"));
     const delivery = await answerCustomer("how much is delivery", deps);
     assert.ok(delivery.kind === "answer" && delivery.body === "Delivery costs $10.");
     const typo = await answerCustomer("what about shiping", deps);

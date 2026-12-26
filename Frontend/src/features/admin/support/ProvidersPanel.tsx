@@ -5,8 +5,11 @@ import { toast } from "sonner";
 
 import { Badge } from "@/features/admin/ui/Badge";
 import { Button } from "@/features/admin/ui/Button";
+import { callAction, checkListFirst } from "@/features/admin/ui/callAction";
 import { Card, CardBody, CardHeader } from "@/features/admin/ui/Card";
+import { ConfirmButton } from "@/features/admin/ui/ConfirmButton";
 import { Field, Input, Select } from "@/features/admin/ui/Field";
+import { notifyFailure } from "@/features/admin/ui/notifyFailure";
 import type { AiProvider } from "@/lib/api/support-config";
 
 import { deleteProviderAction, saveProviderAction, testProviderAction } from "./actions";
@@ -40,14 +43,14 @@ export function ProvidersPanel({ providers }: { providers: AiProvider[] }) {
   const save = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     startTransition(async () => {
-      const result = await saveProviderAction({
+      const result = await callAction(() => saveProviderAction({
         ...form,
         baseUrl: form.baseUrl.trim() || undefined,
         apiKey: form.apiKey.trim() || undefined,
-      });
+      }), editing ? undefined : checkListFirst("the provider list"));
       if (!result.ok) {
         setErrors(result.fields ?? {});
-        toast.error(result.error);
+        notifyFailure(result);
         return;
       }
       setErrors({});
@@ -58,23 +61,13 @@ export function ProvidersPanel({ providers }: { providers: AiProvider[] }) {
 
   const test = (providerId: string) =>
     startTransition(async () => {
-      const result = await testProviderAction(providerId);
+      const result = await callAction(() => testProviderAction(providerId));
       if (!result.ok) {
-        toast.error(result.error);
+        notifyFailure(result);
       } else if (result.data.ok) {
         toast.success(`Working · replied in ${result.data.latencyMs} ms`);
       } else {
         toast.error(`Provider error: ${result.data.error ?? "unknown"}`);
-      }
-    });
-
-  const remove = (providerId: string) =>
-    startTransition(async () => {
-      const result = await deleteProviderAction(providerId);
-      if (result.ok) {
-        toast.success("Provider removed");
-      } else {
-        toast.error(result.error);
       }
     });
 
@@ -116,9 +109,17 @@ export function ProvidersPanel({ providers }: { providers: AiProvider[] }) {
                   }>
                   Edit
                 </Button>
-                <Button size="sm" variant="dangerGhost" disabled={pending} onClick={() => remove(provider.id)}>
+                <ConfirmButton
+                  action={() => deleteProviderAction(provider.id)}
+                  title={`Remove ${provider.name}?`}
+                  description="Its saved API key is deleted and the assistant stops using it. You need the key again to add it back."
+                  confirmLabel="Remove provider"
+                  success="Provider removed"
+                  disabled={pending}
+                  aria-label={`Remove ${provider.name}`}
+                >
                   Remove
-                </Button>
+                </ConfirmButton>
               </li>
             ))}
           </ul>

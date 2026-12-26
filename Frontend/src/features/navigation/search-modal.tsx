@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { type FormEvent, useCallback, useEffect, useId, useRef, useState } from "react";
 
 import { IconClose, IconSearch } from "@/components/icons/icons";
 import { formatMoney } from "@/constants/storefront";
@@ -35,6 +36,7 @@ export function SearchModal({ open, onClose }: { open: boolean; onClose: () => v
   const [hasSearched, setHasSearched] = useState(false);
   const [searchError, setSearchError] = useState<string | null>(null);
   const requestIdRef = useRef(0);
+  const router = useRouter();
 
   const handleClose = useCallback(() => {
     requestIdRef.current += 1;
@@ -136,6 +138,14 @@ export function SearchModal({ open, onClose }: { open: boolean; onClose: () => v
   }, [open, query]);
 
   const tooShort = query.trim().length < MIN_QUERY;
+  const resultsHref = `/search?q=${encodeURIComponent(query.trim())}`;
+  const openResults = (event: FormEvent) => {
+    event.preventDefault();
+    if (!tooShort) {
+      router.push(resultsHref);
+      handleClose();
+    }
+  };
   const visibleResults = tooShort ? [] : results;
 
   if (!open) {
@@ -156,7 +166,7 @@ export function SearchModal({ open, onClose }: { open: boolean; onClose: () => v
           <h2 id={titleId} className="sr-only">
             Search products
           </h2>
-          <form className="search-modal-form" onSubmit={(event) => event.preventDefault()}>
+          <form className="search-modal-form" role="search" onSubmit={openResults}>
             <IconSearch />
             <input
               ref={inputRef}
@@ -164,7 +174,10 @@ export function SearchModal({ open, onClose }: { open: boolean; onClose: () => v
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               className="search-modal-input"
-              placeholder="Search coats, shirts, SKU..."
+              aria-label="Search products"
+              maxLength={80}
+              enterKeyHint="search"
+              placeholder="Search products"
               autoComplete="off"
               spellCheck={false}
             />
@@ -173,6 +186,11 @@ export function SearchModal({ open, onClose }: { open: boolean; onClose: () => v
             </button>
           </form>
           <div className="search-modal-body">
+            <p className="sr-only" role="status">
+              {!tooShort && !loading && hasSearched && !searchError
+                ? `${visibleResults.length} suggestion${visibleResults.length === 1 ? "" : "s"} shown`
+                : ""}
+            </p>
             {tooShort ? <p className="search-modal-hint">Type at least 2 characters to search.</p> : null}
             {!tooShort && loading ? <p className="search-modal-status">Searching...</p> : null}
             {!tooShort && !loading && searchError ? (
@@ -211,6 +229,11 @@ export function SearchModal({ open, onClose }: { open: boolean; onClose: () => v
                   </li>
                 ))}
               </ul>
+            ) : null}
+            {!tooShort && !loading && visibleResults.length > 0 ? (
+              <Link href={resultsHref} className="search-modal-all" onClick={handleClose}>
+                See all results for “{query.trim()}”
+              </Link>
             ) : null}
           </div>
         </div>

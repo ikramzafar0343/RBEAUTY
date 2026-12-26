@@ -6,7 +6,7 @@
   }
 
   .checkout-input {
-    @apply w-full border border-brand-border bg-brand-white px-4 py-3 text-sm text-brand-primary outline-none transition-colors placeholder:text-text-muted/70 focus:border-brand-primary;
+    @apply w-full border border-brand-border bg-brand-white px-4 py-3 text-sm text-brand-primary outline-none transition-colors placeholder:text-text-muted focus:border-brand-primary;
     font-family: var(--font-body);
   }
 
@@ -137,7 +137,7 @@
   }
 
   .checkout-note-link {
-    @apply text-brand-primary underline-offset-4 transition-colors hover:text-brand-accent hover:underline;
+    @apply text-brand-primary underline underline-offset-4 transition-colors hover:text-accent-text;
   }
 
   .order-confirmation-page {
@@ -149,7 +149,7 @@
   }
 
   .order-confirmation-eyebrow {
-    @apply mb-4 block text-xs font-medium uppercase tracking-[0.32em] text-brand-accent md:text-sm;
+    @apply mb-4 block text-xs font-medium uppercase tracking-[0.32em] text-accent-text md:text-sm;
     font-family: var(--font-ui);
   }
 
@@ -191,7 +191,7 @@
   }
 
   .order-confirmation-assurance-item svg {
-    @apply shrink-0 text-brand-accent;
+    @apply shrink-0 text-accent-text;
   }
 
   .order-confirmation-actions {

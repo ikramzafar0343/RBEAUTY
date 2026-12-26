@@ -1,9 +1,11 @@
 "use client";
 
 import { Eye, EyeOff, Lock } from "lucide-react";
-import { useState, useTransition } from "react";
+import { type FormEvent, useState, useTransition } from "react";
 
+import type { ActionFailure } from "@/features/admin/model/actionResult";
 import { Button } from "@/features/admin/ui/Button";
+import { callAction } from "@/features/admin/ui/callAction";
 import { Field, Input } from "@/features/admin/ui/Field";
 
 import { adminLoginAction, adminVerifyAction } from "./actions";
@@ -11,17 +13,21 @@ import { PasscodeDialog } from "./PasscodeDialog";
 
 type Challenge = { id: string; attempt: number; error: string | undefined };
 
-export function AdminLoginForm() {
+/** `next` is the admin page to open after signing in. */
+export function AdminLoginForm({ next }: { next: string }) {
   const [loginError, setLoginError] = useState<string | undefined>();
   const [challenge, setChallenge] = useState<Challenge | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [loginPending, startLogin] = useTransition();
   const [verifyPending, startVerify] = useTransition();
 
-  function handleLogin(formData: FormData) {
+  /** `onSubmit`, not a form action: React empties the fields after an action, also when it failed. */
+  function handleLogin(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
     setLoginError(undefined);
     startLogin(async () => {
-      const result = await adminLoginAction(formData);
+      const result = await callAction(() => adminLoginAction(formData));
       if (result.ok) {
         setChallenge({ id: result.challengeId, attempt: 0, error: undefined });
       } else {
@@ -37,13 +43,17 @@ export function AdminLoginForm() {
     const formData = new FormData();
     formData.set("challengeId", challenge.id);
     formData.set("otp", passcode);
+    formData.set("next", next);
     startVerify(async () => {
-      // A successful verify redirects to /admin, so only failures come back here.
-      const result: Awaited<ReturnType<typeof adminVerifyAction>> | undefined = await adminVerifyAction(formData);
+      // A successful verify redirects into the admin, so only failures come back here.
+      const result: Awaited<ReturnType<typeof adminVerifyAction>> | ActionFailure | undefined = await callAction(
+        () => adminVerifyAction(formData),
+        "No connection. Try again.",
+      );
       if (!result) {
         return;
       }
-      if (result.restart) {
+      if ("restart" in result && result.restart) {
         setChallenge(null);
         setLoginError(result.error);
         return;
@@ -56,7 +66,7 @@ export function AdminLoginForm() {
 
   return (
     <>
-      <form action={handleLogin} className="flex flex-col gap-4" noValidate>
+      <form onSubmit={handleLogin} method="post" className="flex flex-col gap-4" noValidate>
         <Field label="Email" htmlFor="admin-email">
           <Input
             id="admin-email"

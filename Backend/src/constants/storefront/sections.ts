@@ -1,4 +1,4 @@
-import { asAssetSrc, asBool, asBrandText, asHex, asIcon, asPath, asRecord, asStoredText, asText } from "@/constants/storefront/coerce";
+import { asAssetSrc, asBool, asHex, asIcon, asPath, asRecord, asStoredText, asText } from "@/constants/storefront/coerce";
 import {
   DEFAULT_CUSTOM_TACK,
   DEFAULT_DISCIPLINES_SECTION,
@@ -34,10 +34,7 @@ export function asNavLinks(value: unknown): StorefrontNavLink[] {
     const record = asRecord(item);
     const fallback = DEFAULT_NAV_LINKS[index] ?? { id: `nav-${index + 1}`, label: "Shop", path: "/collections/all", hidden: false };
     const id = asText(record.id, fallback.id);
-    let label = asText(record.label, fallback.label);
-    if (id === "navPairs" && /\bpairs?\b/i.test(label)) {
-      label = fallback.label;
-    }
+    const label = asText(record.label, fallback.label);
     return {
       id,
       label,
@@ -50,17 +47,14 @@ export function asNavLinks(value: unknown): StorefrontNavLink[] {
     return DEFAULT_NAV_LINKS;
   }
 
-  const looksEquestrian = links.some((link) =>
-    /\b(saddle|bridle|tack|discipline)\b/i.test(`${link.label} ${link.path}`),
-  );
   const hasShop = links.some((link) => link.id === "navShop");
   const isFlatApparel =
     !hasShop &&
     links.some((link) =>
-      ["navCoats", "navShirts", "navTrousers", "navShoes", "navPairs", "navNew"].includes(link.id),
+      ["navCoats", "navShirts", "navTrousers", "navShoes"].includes(link.id),
     );
   const onlyStale = links.every((link) => STALE_NAV_IDS.has(link.id));
-  if (looksEquestrian || isFlatApparel || onlyStale) {
+  if (isFlatApparel || onlyStale) {
     return DEFAULT_NAV_LINKS;
   }
 
@@ -78,22 +72,15 @@ export function asMegaMenus(value: unknown): Record<MegaMenuId, StorefrontMegaMe
       next[id] = fallback;
       continue;
     }
-    const merged = {
-      headline: asBrandText(section.headline, fallback.headline),
+    next[id] = {
+      headline: asStoredText(section.headline, fallback.headline),
       cards: fallback.cards.map((card, index) => {
         const rawById = incomingCards.find((item) => asStoredText(item.id, "") === card.id);
         const raw =
           rawById ??
           (incomingCards.length === fallback.cards.length ? incomingCards[index] : undefined) ??
           {};
-        let label = asStoredText(raw.label, card.label);
-        if (
-          (/\bpairs?\b/i.test(label) && /matching-pairs/.test(card.href)) ||
-          (/^shoes$/i.test(label.trim()) && /\/shoes/.test(card.href)) ||
-          (/^shirts$/i.test(label.trim()) && /\/shirts/.test(card.href))
-        ) {
-          label = card.label;
-        }
+        const label = asStoredText(raw.label, card.label);
         const storedImage = asStoredText(raw.image, card.image) || card.image;
         // Mega cards are solid plate photos — drop legacy category cutout PNGs.
         const image = /rbeauty-(?:clippers-trimmers|shears-scissors|styling-products|tools-accessories|barber-kits|new-arrivals|collection|highlights)\.png(?:$|\?)/i.test(
@@ -109,12 +96,6 @@ export function asMegaMenus(value: unknown): Record<MegaMenuId, StorefrontMegaMe
         };
       }),
     };
-    const blob = `${merged.headline} ${merged.cards.map((card) => `${card.label} ${card.href}`).join(" ")}`;
-    if (/\b(saddle|bridle|halter|tack|discipline|engraved|western-saddles)\b/i.test(blob)) {
-      next[id] = fallback;
-      continue;
-    }
-    next[id] = merged;
   }
   return next;
 }
@@ -144,9 +125,7 @@ export function asRiderGallery(value: unknown): StorefrontRiderGallery {
   const record = asRecord(value);
   const fallback = DEFAULT_RIDER_GALLERY;
   const incoming = Array.isArray(record.items) ? record.items.map((item) => asRecord(item)) : [];
-  const rawBlob = `${asStoredText(record.title, "")} ${asStoredText(record.titleMark, "")} ${asStoredText(record.lead, "")}`;
-  const staleCopy = /\b(saddle|arena|trail|oak\s*&\s*rein|horse|bridle|tack|rider|seen in the)\b/i.test(rawBlob);
-  if (staleCopy || incoming.length === 0) {
+  if (incoming.length === 0) {
     return {
       ...fallback,
       items: fallback.items.map((item) => ({
@@ -157,9 +136,9 @@ export function asRiderGallery(value: unknown): StorefrontRiderGallery {
     };
   }
   return {
-    title: asBrandText(record.title, fallback.title),
-    titleMark: asBrandText(record.titleMark, fallback.titleMark),
-    lead: asBrandText(record.lead, fallback.lead),
+    title: asStoredText(record.title, fallback.title),
+    titleMark: asStoredText(record.titleMark, fallback.titleMark),
+    lead: asStoredText(record.lead, fallback.lead),
     ctaLabel: asStoredText(record.ctaLabel, fallback.ctaLabel) || fallback.ctaLabel,
     ctaHref: asPath(record.ctaHref, fallback.ctaHref),
     items: fallback.items.map((item, index) => {
@@ -170,8 +149,8 @@ export function asRiderGallery(value: unknown): StorefrontRiderGallery {
         id: asStoredText(raw.id, item.id) || item.id,
         src: resolvePublicAssetSrc(staleSrc ? item.src : srcRaw),
         poster: resolvePublicAssetSrc(asStoredText(raw.poster, item.poster ?? "")),
-        alt: asBrandText(raw.alt, item.alt),
-        label: asBrandText(raw.label, item.label),
+        alt: asStoredText(raw.alt, item.alt),
+        label: asStoredText(raw.label, item.label),
         href: asPath(raw.href, item.href),
         tone: asRiderTone(raw.tone, item.tone),
       };
@@ -218,15 +197,11 @@ export function asShopCategories(
         ? images[id] || images[fallback.id] || fallback.image
         : String(imageRaw).trim() || fallback.image,
     );
-    const title = asBrandText(record.title, fallback.title);
-    const description = asBrandText(record.description, fallback.description);
-    const staleTitle =
-      (fallback.id === "matching-pairs" && /\bpairs?\b/i.test(title)) ||
-      (fallback.id === "shoes" && /^shoes$/i.test(title.trim())) ||
-      (fallback.id === "shirts" && /^shirts$/i.test(title.trim()));
+    const title = asStoredText(record.title, fallback.title);
+    const description = asStoredText(record.description, fallback.description);
     return {
       id,
-      title: staleTitle ? fallback.title : title,
+      title,
       description,
       href: asPath(record.href, fallback.href),
       image,
@@ -253,9 +228,9 @@ export function asCollectionSeo(value: unknown): Record<string, StorefrontCollec
     const current = fallback[key];
     if (!current) continue;
     next[key] = {
-      intro: asBrandText(item.intro, current.intro),
-      metaTitle: asBrandText(item.metaTitle, current.metaTitle),
-      metaDescription: asBrandText(item.metaDescription, current.metaDescription),
+      intro: asStoredText(item.intro, current.intro),
+      metaTitle: asStoredText(item.metaTitle, current.metaTitle),
+      metaDescription: asStoredText(item.metaDescription, current.metaDescription),
     };
   }
   return next;

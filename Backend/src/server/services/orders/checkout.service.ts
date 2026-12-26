@@ -49,8 +49,9 @@ const MIN_CARD_TOTAL_MINOR = 50;
 /** Unpaid card orders hold their stock this long before the reconcile job cancels them. */
 export const CARD_PAYMENT_WINDOW_MS = 30 * 60 * 1000;
 
+/** Holds the settings row, so a Stripe key change sees every card order placed before it. */
 async function assertPaymentMethodAvailable(card: boolean, client: PoolClient): Promise<void> {
-  const settings = await paymentSettingsRepository.get(client);
+  const settings = await paymentSettingsRepository.get(client, { lock: "share" });
   if (card ? !settings.stripe_enabled : !settings.cod_enabled) {
     throw AppError.validation([
       {

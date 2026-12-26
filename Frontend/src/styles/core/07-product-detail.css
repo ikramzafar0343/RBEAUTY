@@ -249,7 +249,7 @@
   }
 
   .product-qty-btn {
-    @apply p-2.5 text-brand-primary transition-colors hover:text-brand-accent;
+    @apply p-2.5 text-brand-primary transition-colors hover:text-accent-text;
   }
 
   .product-qty-value {

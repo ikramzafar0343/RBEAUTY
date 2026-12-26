@@ -144,10 +144,11 @@ export class AccountRepository {
     await query(`UPDATE account SET password_hash = $2 WHERE id = $1 AND deleted_at IS NULL`, [id, passwordHash], client);
   }
 
-  async updateProfile(id: string, input: { name: string; email: string }): Promise<AccountRow | null> {
+  async updateProfile(id: string, input: { name: string; email: string }, client?: PoolClient): Promise<AccountRow | null> {
     const result = await query<AccountRow>(
       `UPDATE account SET name = $2, email = $3 WHERE id = $1 AND deleted_at IS NULL RETURNING ${ACCOUNT_COLUMNS}`,
       [id, input.name, input.email],
+      client,
     );
     return result.rows[0] ?? null;
   }

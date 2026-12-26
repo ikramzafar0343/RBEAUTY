@@ -45,6 +45,10 @@ const FIXED_POLICIES = {
   /** Checking a promo code before ordering; low, so codes cannot be guessed. */
   promoQuote: perWindow(20, 300),
   orderLookup: perWindow(10, 600),
+  /** Opening (or reloading) the card payment step. */
+  cardSession: perWindow(20, 600),
+  /** Confirmation page, every 3 s while a payment is being confirmed; several shoppers may share an IP. */
+  paymentStatus: perWindow(120, 120),
   /** Leaving the card payment step (cancels the unpaid order). */
   cardCancel: perWindow(10, 600),
   /** Storefront product search / suggestions (typed queries): 60/min sustained, burst 30. */

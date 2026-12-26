@@ -23,6 +23,7 @@ import * as accountBagGet from "@/server/api/account/bag-get";
 import * as accountBagPut from "@/server/api/account/bag-put";
 import * as accountPassword from "@/server/api/account/password";
 import * as accountProfile from "@/server/api/account/profile";
+import * as adminAlerts from "@/server/api/admin/alerts";
 import * as adminCategoriesCreate from "@/server/api/admin/categories/create";
 import * as adminCategoriesDelete from "@/server/api/admin/categories/delete";
 import * as adminCategoriesList from "@/server/api/admin/categories/list";
@@ -30,7 +31,11 @@ import * as adminCategoriesUpdate from "@/server/api/admin/categories/update";
 import * as adminContactDelete from "@/server/api/admin/contact/delete";
 import * as adminContactList from "@/server/api/admin/contact/list";
 import * as adminContactUpdate from "@/server/api/admin/contact/update";
+import * as adminNewsletterDelete from "@/server/api/admin/newsletter/delete";
+import * as adminNewsletterExport from "@/server/api/admin/newsletter/export";
+import * as adminNewsletterList from "@/server/api/admin/newsletter/list";
 import * as adminOrdersDelete from "@/server/api/admin/orders/delete";
+import * as adminOrdersExport from "@/server/api/admin/orders/export";
 import * as adminOrdersList from "@/server/api/admin/orders/list";
 import * as adminOrdersRefundsCreate from "@/server/api/admin/orders/refunds-create";
 import * as adminOrdersRefundsList from "@/server/api/admin/orders/refunds-list";
@@ -98,6 +103,7 @@ import * as ordersLookup from "@/server/api/orders/lookup";
 import * as paymentsCardCancel from "@/server/api/payments/card-cancel";
 import * as paymentsCardSession from "@/server/api/payments/card-session";
 import * as paymentsConfig from "@/server/api/payments/config";
+import * as paymentsStatus from "@/server/api/payments/status";
 import * as productsBestSellers from "@/server/api/products/best-sellers";
 import * as productsByIds from "@/server/api/products/by-ids";
 import * as productsBySkus from "@/server/api/products/by-skus";
@@ -174,7 +180,8 @@ export const ROUTES: readonly RegisteredRoute[] = [
 
   // Payments (Stripe webhooks arrive at /webhooks/stripe, handled before routing)
   registerRoute(paymentsConfig),
-  registerRoute(paymentsCardSession, { rateLimit: "orderLookup" }),
+  registerRoute(paymentsCardSession, { rateLimit: "cardSession" }),
+  registerRoute(paymentsStatus, { rateLimit: "paymentStatus" }),
   registerRoute(paymentsCardCancel, { rateLimit: "cardCancel" }),
 
   // Support chat (visitor token travels in X-Support-Token, set by the BFF)
@@ -198,7 +205,9 @@ export const ROUTES: readonly RegisteredRoute[] = [
   registerRoute(shopCustomLogo, { rateLimit: "customLogo", successStatus: 201, maxBodyBytes: CUSTOM_LOGO_BODY_BYTES }),
 
   // Admin
+  registerRoute(adminAlerts),
   registerRoute(adminOrdersList),
+  registerRoute(adminOrdersExport),
   registerRoute(adminOrdersSummary),
   registerRoute(adminOrdersUpdate),
   registerRoute(adminOrdersTracking),
@@ -218,6 +227,9 @@ export const ROUTES: readonly RegisteredRoute[] = [
   registerRoute(adminContactList),
   registerRoute(adminContactUpdate),
   registerRoute(adminContactDelete),
+  registerRoute(adminNewsletterList),
+  registerRoute(adminNewsletterExport),
+  registerRoute(adminNewsletterDelete),
   registerRoute(adminPromosList),
   registerRoute(adminPromosCreate, { successStatus: 201 }),
   registerRoute(adminPromosToggle),

@@ -57,9 +57,9 @@ export const MAIN_NAV: MainNavItem[] = [
         id: "shop-apparel",
         label: "Barber Gear",
         links: [
-          { id: "shop-coats", label: "Clippers & Trimmers", href: "/collections/clippers-trimmers" },
+          { id: "shop-clippers", label: "Clippers & Trimmers", href: "/collections/clippers-trimmers" },
           { id: "shop-shirts", label: "Shears & Scissors", href: "/collections/shears-scissors" },
-          { id: "shop-trousers", label: "Styling Products", href: "/collections/styling-products" },
+          { id: "shop-styling", label: "Styling Products", href: "/collections/styling-products" },
           { id: "shop-shoes", label: "Tools & Accessories", href: "/collections/tools-accessories" },
         ],
       },
@@ -104,7 +104,7 @@ export const MEGA_FEATURED: Record<string, MegaFeaturedSection> = {
         imageKey: "new",
       },
       {
-        id: "mega-shop-coats",
+        id: "mega-shop-clippers",
         label: "Clippers & Trimmers",
         href: "/collections/clippers-trimmers",
         imageKey: "clippers-trimmers",
@@ -116,7 +116,7 @@ export const MEGA_FEATURED: Record<string, MegaFeaturedSection> = {
         imageKey: "shears-scissors",
       },
       {
-        id: "mega-shop-trousers",
+        id: "mega-shop-styling",
         label: "Styling Products",
         href: "/collections/styling-products",
         imageKey: "styling-products",
@@ -178,7 +178,7 @@ export const HUB_PAGES: Record<string, HubPageContent> = {
     title: "Gear That Earns Its Place on the Station.",
     lead: "Sharp clippers, precise shears, styling products and kits you can trust every day.",
     body: [
-      `At ${brandName}, every cut deserves tools with a real edge. Explore clippers, shears, styling products, accessories and barber kits chosen for professionals across Pakistan.`,
+      `At ${brandName}, every cut deserves tools with a real edge. Explore clippers, shears, styling products, accessories and barber kits chosen for professionals across the United States.`,
     ],
     links: [
       { label: `About ${brandName}`, href: "/about-us" },

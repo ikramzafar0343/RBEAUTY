@@ -75,6 +75,7 @@ export function proxy(request: NextRequest): NextResponse {
   requestHeaders.set("Content-Security-Policy", csp);
   // The account pages send signed-out visitors to sign-in and back to the page they asked for.
   requestHeaders.set("x-request-path", pathname);
+  requestHeaders.set("x-request-search", request.nextUrl.search);
 
   if (isPassthrough(pathname)) {
     return withSecurityHeaders(NextResponse.next({ request: { headers: requestHeaders } }), csp);

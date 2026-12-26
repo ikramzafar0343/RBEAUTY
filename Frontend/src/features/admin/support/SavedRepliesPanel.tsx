@@ -4,8 +4,11 @@ import { type FormEvent, useId, useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/features/admin/ui/Button";
+import { callAction, checkListFirst } from "@/features/admin/ui/callAction";
 import { Card, CardBody, CardHeader } from "@/features/admin/ui/Card";
+import { ConfirmButton } from "@/features/admin/ui/ConfirmButton";
 import { Field, Input, Textarea } from "@/features/admin/ui/Field";
+import { notifyFailure } from "@/features/admin/ui/notifyFailure";
 import type { SavedReply } from "@/lib/api/support-config";
 
 import { addSavedReplyAction, deleteSavedReplyAction } from "./actions";
@@ -20,9 +23,9 @@ export function SavedRepliesPanel({ replies }: { replies: SavedReply[] }) {
   const add = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     startTransition(async () => {
-      const result = await addSavedReplyAction({ title, body });
+      const result = await callAction(() => addSavedReplyAction({ title, body }), checkListFirst("the saved replies"));
       if (!result.ok) {
-        toast.error(result.error);
+        notifyFailure(result);
         return;
       }
       setTitle("");
@@ -43,21 +46,17 @@ export function SavedRepliesPanel({ replies }: { replies: SavedReply[] }) {
                   <p className="font-medium">{reply.title}</p>
                   <p className="line-clamp-2 text-(--a-fg-2)">{reply.body}</p>
                 </div>
-                <Button
-                  size="sm"
-                  variant="dangerGhost"
+                <ConfirmButton
+                  action={() => deleteSavedReplyAction(reply.id)}
+                  title={`Delete “${reply.title}”?`}
+                  description="The saved reply disappears from the reply box for everyone on your team."
+                  confirmLabel="Delete saved reply"
+                  success="Saved reply deleted"
                   disabled={pending}
-                  onClick={() =>
-                    startTransition(async () => {
-                      const result = await deleteSavedReplyAction(reply.id);
-                      if (!result.ok) {
-                        toast.error(result.error);
-                      }
-                    })
-                  }
+                  aria-label={`Delete saved reply ${reply.title}`}
                 >
                   Delete
-                </Button>
+                </ConfirmButton>
               </li>
             ))}
           </ul>

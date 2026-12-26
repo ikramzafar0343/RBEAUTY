@@ -2,12 +2,11 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { after, beforeEach, describe, it } from "node:test";
 
-import { ORDER_STATUS } from "@/constants/order-status";
 import { sealSecret } from "@/lib/secret-box";
 import { type PromoInput, promoInputSchema, promoQuoteSchema } from "@/schemas/promo";
 import { closePool, pool } from "@/server/database/pool";
 import { checkout } from "@/server/services/orders/checkout.service";
-import { orderService } from "@/server/services/orders/order.service";
+import { orderCancelService } from "@/server/services/orders/order-cancel.service";
 import { cardPaymentService } from "@/server/services/payments/card-payment.service";
 import { promoService } from "@/server/services/promo/promo.service";
 import { promoCheckoutService } from "@/server/services/promo/promo-checkout.service";
@@ -111,7 +110,7 @@ describe("promo codes (real PostgreSQL)", () => {
     await promoService.create(TEST_ACTOR, promoInput({ maxUses: 1 }));
     const { order } = await place(productId);
     assert.match(await refusal(() => place(productId)), /used up/);
-    await orderService.updateStatus(TEST_ACTOR, order.id, ORDER_STATUS.CANCELLED);
+    await orderCancelService.cancel(TEST_ACTOR, order.id);
     await enableCardPayments();
     await pool.query("UPDATE payment_settings SET stripe_secret_key_enc = $1 WHERE id = 1", [sealSecret("sk_test_integration0000")]);
     await place(productId, "card@example.com", "online");

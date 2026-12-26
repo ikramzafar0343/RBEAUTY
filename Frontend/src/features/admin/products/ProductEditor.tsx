@@ -1,20 +1,25 @@
 "use client";
 
-import { ExternalLink, RotateCw } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useMemo, useState, useTransition } from "react";
 import { toast } from "sonner";
 
+import type { ActionFailure } from "@/features/admin/model/actionResult";
 import { Button, ButtonLink } from "@/features/admin/ui/Button";
+import { callAction, checkListFirst } from "@/features/admin/ui/callAction";
 import { ContextualSaveBar } from "@/features/admin/ui/ContextualSaveBar";
+import { notifyFailure } from "@/features/admin/ui/notifyFailure";
 import { PageHeader } from "@/features/admin/ui/Page";
 import { ProductStatusBadge } from "@/features/admin/ui/StatusBadge";
 import { UnsavedChangesGuard } from "@/features/admin/ui/UnsavedChangesGuard";
 import type { SerializedProduct } from "@/types/product";
 
-import { createProductAction, updateProductAction } from "./actions";
+import { createProductAction, loadProductAction, updateProductAction } from "./actions";
 import { DeleteProductButton } from "./DeleteProductButton";
+import { mergeDraft } from "./model/mergeDraft";
 import {
+  type CategoryOption,
   draftFromProduct,
   draftToPayload,
   type ProductDraft,
@@ -23,6 +28,8 @@ import {
   type UpdateDraft,
   validateDraft,
 } from "./model/productDraft";
+import { editedStockMoved, withSavedKeys } from "./model/variantDraft";
+import { ProductConflictNotice } from "./ProductConflictNotice";
 import { DetailsSection } from "./sections/DetailsSection";
 import { InventorySection } from "./sections/InventorySection";
 import { MediaSection } from "./sections/MediaSection";
@@ -60,25 +67,31 @@ function focusFirstError(errors: ProductDraftErrors) {
 }
 
 export function ProductEditor({
-  product,
+  product: loaded,
   currency,
   canDelete,
   categoryOptions = [],
+  returnTo = "/admin/inventory",
 }: {
   product: SerializedProduct | null;
   currency: string;
   canDelete: boolean;
-  categoryOptions?: readonly { slug: string; label: string }[] | undefined;
+  categoryOptions?: readonly CategoryOption[] | undefined;
+  /** The product list this page was opened from, filters included. */
+  returnTo?: string | undefined;
 }) {
   const router = useRouter();
-  const initial = useMemo(() => draftFromProduct(product), [product]);
-  const [baseline, setBaseline] = useState(initial);
-  const [draft, setDraft] = useState<ProductDraft>(initial);
+  /** The server copy the draft started from: loaded, last saved, or fetched after a conflict. */
+  const [product, setProduct] = useState(loaded);
+  const baseline = useMemo(() => draftFromProduct(product), [product]);
+  const [draft, setDraft] = useState<ProductDraft>(baseline);
   const [errors, setErrors] = useState<ProductDraftErrors>({});
-  const [conflict, setConflict] = useState(false);
+  const [clashes, setClashes] = useState<readonly string[] | null>(null);
+  const [uploads, setUploads] = useState(0);
   const [saving, startSaving] = useTransition();
   const dirty = useMemo(() => JSON.stringify(draft) !== JSON.stringify(baseline), [draft, baseline]);
   const isNew = product === null;
+  const uploading = uploads > 0;
 
   const update = useCallback<UpdateDraft>((field, value) => {
     setDraft((current) => ({
@@ -95,7 +108,16 @@ export function ProductEditor({
     });
   }, []);
 
+  const showFailure = (failure: ActionFailure) => {
+    const serverErrors = Object.fromEntries(Object.entries(failure.fields ?? {}).filter(([field]) => DRAFT_FIELDS.has(field)));
+    setErrors(serverErrors as ProductDraftErrors);
+    notifyFailure(failure);
+  };
+
   const save = () => {
+    if (uploading) {
+      return;
+    }
     const found = validateDraft(draft);
     setErrors(found);
     if (Object.keys(found).length > 0) {
@@ -105,32 +127,39 @@ export function ProductEditor({
     }
     const payload = draftToPayload(draft, product);
     startSaving(async () => {
-      const result = product
-        ? await updateProductAction(product.id, payload, product.version)
-        : await createProductAction(payload);
-      if (result.ok) {
-        // The saved copy arrives with the action's response; typed stock numbers are part of it now.
-        const saved = {
-          ...draft,
-          colors: draft.colors.map((color) => ({ ...color, key: color.name.trim() })),
-          variantStock: { ...draft.variantStock, edits: {}, returnsHandled: false },
-        };
-        setBaseline(saved);
-        setDraft(saved);
-        toast.success(isNew ? "Product created" : "Product saved");
-        if ("id" in result.data) {
-          router.replace(`/admin/products/${result.data.id}`);
+      if (!product) {
+        const created = await callAction(() => createProductAction(payload), checkListFirst("the product list"));
+        if (!created.ok) {
+          showFailure(created);
+          return;
         }
+        toast.success("Product created");
+        router.replace(`/admin/products/${created.data.id}`);
         return;
       }
-      if (result.kind === "conflict" && product) {
-        setConflict(true);
+      const base = { version: product.version, stock: product.stock };
+      const result = await callAction(() => updateProductAction(product.id, payload, base, draft.stock !== baseline.stock));
+      if (result.ok) {
+        // Keep anything typed (or uploaded) while the save was running.
+        setDraft((current) => mergeDraft(withSavedKeys(draft, draft), withSavedKeys(current, draft), draftFromProduct(result.data)).draft);
+        setProduct(result.data);
+        setClashes(null);
+        toast.success("Product saved");
+        return;
       }
-      const serverErrors = Object.fromEntries(
-        Object.entries(result.fields ?? {}).filter(([field]) => DRAFT_FIELDS.has(field)),
-      ) as ProductDraftErrors;
-      setErrors(serverErrors);
-      toast.error(result.error);
+      if (result.kind === "conflict") {
+        const latest = await callAction(() => loadProductAction(product.id));
+        if (latest.ok) {
+          const theirs = draftFromProduct(latest.data);
+          const { clashes: changed } = mergeDraft(baseline, draft, theirs);
+          setClashes(editedStockMoved(draft, product, latest.data) ? [...changed, "Stock per size and colour"] : changed);
+          setDraft((current) => mergeDraft(baseline, current, theirs).draft);
+          setProduct(latest.data);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          return;
+        }
+      }
+      showFailure(result);
     });
   };
 
@@ -140,20 +169,25 @@ export function ProductEditor({
   };
 
   const sectionProps = { draft, errors, update, categoryOptions };
+  const uploadTracker = {
+    onUploadStart: (count: number) => setUploads((current) => current + count),
+    onUploadEnd: () => setUploads((current) => current - 1),
+  };
   const storeHref = product && product.status === "published" ? `/product/${product.id}` : null;
 
   return (
     <>
-      <UnsavedChangesGuard when={dirty && !saving} />
+      <UnsavedChangesGuard when={(dirty || uploading) && !saving} />
       <ContextualSaveBar
-        visible={dirty || saving}
-        message={isNew ? "Unsaved product" : "Unsaved changes"}
+        visible={dirty || saving || uploading}
+        message={uploading ? "Uploading photos, then you can save" : isNew ? "Unsaved product" : "Unsaved changes"}
         saving={saving}
+        blocked={uploading}
         onSave={save}
         onDiscard={discard}
       />
       <PageHeader
-        back={{ href: "/admin/inventory", label: "Products" }}
+        back={{ href: returnTo, label: "Products" }}
         title={isNew ? "Add product" : product.title}
         meta={product ? <ProductStatusBadge status={product.status} /> : null}
         description={product ? `SKU ${product.sku}` : "Fill in the details, add photos, then save."}
@@ -166,28 +200,14 @@ export function ProductEditor({
           ) : null
         }
       />
-      {conflict ? (
-        <div
-          role="alert"
-          className="mb-5 flex flex-col gap-3 rounded-[12px] border border-(--a-warning) bg-(--a-warning-soft) px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between"
-        >
-          <p className="text-[13.5px]">
-            <strong className="font-semibold">Someone else changed this product.</strong> Reload to get the latest
-            version — your unsaved edits on this page will be replaced.
-          </p>
-          <Button variant="secondary" size="sm" onClick={() => router.refresh()}>
-            <RotateCw aria-hidden="true" />
-            Reload product
-          </Button>
-        </div>
-      ) : null}
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
+      {clashes ? <ProductConflictNotice clashes={clashes} onDismiss={() => setClashes(null)} /> : null}
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px]" inert={isNew && saving}>
         <div className="flex min-w-0 flex-col gap-5">
           <DetailsSection {...sectionProps} />
-          <MediaSection {...sectionProps} />
+          <MediaSection {...sectionProps} {...uploadTracker} />
           <PricingSection {...sectionProps} currency={currency} />
           <InventorySection {...sectionProps} sku={product?.sku ?? null} product={product} />
-          <VariantsSection {...sectionProps} product={product} />
+          <VariantsSection {...sectionProps} {...uploadTracker} product={product} />
           <VariantStockSection {...sectionProps} product={product} />
           <SpecsSection {...sectionProps} />
         </div>
@@ -197,9 +217,9 @@ export function ProductEditor({
         </div>
       </div>
       <div className="mt-6 flex flex-col-reverse gap-3 border-t border-(--a-border) pt-5 sm:flex-row sm:items-center sm:justify-between">
-        <div>{product && canDelete ? <DeleteProductButton productId={product.id} title={product.title} /> : null}</div>
-        <Button variant="primary" onClick={save} disabled={saving || (!dirty && !isNew)} aria-busy={saving || undefined}>
-          {saving ? "Saving…" : isNew ? "Save product" : "Save"}
+        <div>{product && canDelete ? <DeleteProductButton productId={product.id} title={product.title} returnTo={returnTo} /> : null}</div>
+        <Button variant="primary" onClick={save} disabled={saving || uploading || (!dirty && !isNew)} aria-busy={saving || undefined}>
+          {saving ? "Saving…" : uploading ? "Uploading photos…" : isNew ? "Save product" : "Save"}
         </Button>
       </div>
     </>

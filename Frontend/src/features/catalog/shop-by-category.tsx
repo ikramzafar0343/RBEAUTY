@@ -40,7 +40,7 @@ function RangeBotanical({ className }: { className: string }) {
 
 const CATEGORY_CTA_LABEL = "Explore All";
 
-export function ShopByCategory({ categories }: { categories: StorefrontShopCategory[] }) {
+export function ShopByCategory({ categories, payment }: { categories: StorefrontShopCategory[]; payment: string }) {
   return (
     <section className="shop-range" aria-labelledby="shop-range-title">
       <ProgressCurve from="white" to="cream" />
@@ -122,7 +122,7 @@ export function ShopByCategory({ categories }: { categories: StorefrontShopCateg
                 </span>
                 <span className="shop-range-trust-copy">
                   <span className="shop-range-trust-title">{item.title}</span>
-                  <span className="shop-range-trust-detail">{item.detail}</span>
+                  <span className="shop-range-trust-detail">{item.id === "tested" ? `${payment}.` : item.detail}</span>
                 </span>
               </li>
             );

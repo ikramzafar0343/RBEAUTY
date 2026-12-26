@@ -3,6 +3,7 @@ import "server-only";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
+import { toPublicPath } from "@/lib/public-path";
 import { getShopperUser } from "@/lib/session";
 
 /**
@@ -12,7 +13,7 @@ import { getShopperUser } from "@/lib/session";
 export async function requireCustomer(fallback = "/account") {
   const user = await getShopperUser();
   if (!user) {
-    const requested = (await headers()).get("x-request-path") ?? "";
+    const requested = toPublicPath((await headers()).get("x-request-path") ?? "");
     const returnTo = requested === "/account" || requested.startsWith("/account/") ? requested : fallback;
     redirect(`/account/login?next=${encodeURIComponent(returnTo)}`);
   }

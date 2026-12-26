@@ -2,6 +2,8 @@ import "server-only";
 
 import { calculateOrderTotals, getFreeShippingNote } from "@/constants/commerce";
 import { orderService } from "@/lib/api/orders";
+import { paymentService } from "@/lib/api/payments";
+import { paymentSentence } from "@/lib/payment-text";
 import { resolveCart } from "@/lib/resolve-cart";
 import type { LineCustomization } from "@/schemas/order";
 
@@ -27,12 +29,17 @@ export type MiniCartSnapshot = {
   taxLabel: string;
   total: number;
   freeShippingNote: string;
+  paymentNote: string;
   currency: string;
 };
 
 /** Read-only view of the visitor's bag; never rewrites the cart cookie. */
 export async function buildMiniCartSnapshot(): Promise<MiniCartSnapshot> {
-  const [cart, commerce] = await Promise.all([resolveCart(), orderService.getCommerceSettings()]);
+  const [cart, commerce, payments] = await Promise.all([
+    resolveCart(),
+    orderService.getCommerceSettings(),
+    paymentService.config(),
+  ]);
   const onSale = new Set(cart.items);
   const lines = cart.lines.map(({ item, product, problem }): MiniCartLine => ({
     productId: item.productId,
@@ -51,6 +58,7 @@ export async function buildMiniCartSnapshot(): Promise<MiniCartSnapshot> {
     count: cart.count,
     ...calculateOrderTotals(subtotal, commerce),
     freeShippingNote: getFreeShippingNote(commerce),
+    paymentNote: paymentSentence(payments),
     currency: commerce.currency,
   };
 }

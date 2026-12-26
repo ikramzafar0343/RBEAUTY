@@ -138,7 +138,11 @@ export const createProductSchema = productFields.refine(percentageWithinBounds, 
 /** Contract #4: `version` is the product version the admin form was loaded with. */
 export const updateProductSchema = productFields
   .partial()
-  .extend({ version: z.number().int().min(1) })
+  .extend({
+    version: z.number().int().min(1),
+    /** Stock the admin saw when typing a new one; a sale in between makes the save conflict. */
+    expectedStock: z.number().int().min(0).optional(),
+  })
   .refine(percentageWithinBounds, percentageIssue);
 
 export type CreateProductInput = z.infer<typeof createProductSchema>;

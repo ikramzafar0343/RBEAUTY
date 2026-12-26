@@ -15,7 +15,13 @@ import { saveAddressSchema } from "@/schemas/address";
 import { changePasswordSchema, updateProfileSchema } from "@/schemas/auth";
 import { CHECKOUT_LIMITS } from "@/schemas/order";
 
-export type AccountFormState = { ok?: boolean; error?: string; fields?: Partial<Record<string, string>> };
+export type AccountFormState = {
+  ok?: boolean;
+  error?: string;
+  fields?: Partial<Record<string, string>>;
+  /** What was typed (never passwords), so a failed save keeps the form filled. */
+  values?: Partial<Record<string, string>>;
+};
 
 function text(formData: FormData, name: string): string {
   return String(formData.get(name) ?? "");
@@ -34,9 +40,10 @@ function signedOut(error: unknown): boolean {
 }
 
 export async function updateProfileAction(_prev: AccountFormState, formData: FormData): Promise<AccountFormState> {
-  const parsed = updateProfileSchema.safeParse({ name: text(formData, "name"), email: text(formData, "email") });
+  const values = { name: text(formData, "name"), email: text(formData, "email") };
+  const parsed = updateProfileSchema.safeParse({ ...values, currentPassword: text(formData, "currentPassword") || undefined });
   if (!parsed.success) {
-    return { fields: fieldErrors(parsed.error.issues) };
+    return { values, fields: fieldErrors(parsed.error.issues) };
   }
   try {
     await accountApi.updateProfile(parsed.data);
@@ -45,10 +52,10 @@ export async function updateProfileAction(_prev: AccountFormState, formData: For
     if (signedOut(error)) {
       redirect("/account/login?next=/account/settings");
     }
-    if (error instanceof AppError && error.statusCode === 409) {
-      return { fields: { email: "Another account already uses this email." } };
+    if (error instanceof AppError && error.fields.length > 0) {
+      return { values, fields: fieldErrors(error.fields.map((item) => ({ path: [item.field], message: item.message }))) };
     }
-    return { error: toUserErrorMessage(error, "account.profile") };
+    return { values, error: toUserErrorMessage(error, "account.profile") };
   }
   revalidatePath("/account", "layout");
   return { ok: true };

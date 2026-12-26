@@ -1,11 +1,12 @@
 "use client";
 
-import { unstable_rethrow, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useRef, useState, useTransition } from "react";
 
 import { IconArrowLeft } from "@/components/icons/icons";
 import { leaveCardPaymentAction } from "@/features/checkout/leave-card-payment-action";
 import { loadStripe, type StripeElements, type StripeInstance } from "@/features/checkout/stripe-js";
+import { actionFailureMessage } from "@/lib/action-failure";
 
 type Status = "loading" | "ready" | "paying" | "error";
 
@@ -103,8 +104,7 @@ export function CardPaymentForm({
       try {
         setMessage((await leaveCardPaymentAction(orderNumber, destination)).error);
       } catch (error) {
-        unstable_rethrow(error);
-        setMessage("We could not cancel the order. Check your connection and try again.");
+        setMessage(actionFailureMessage(error, "We could not cancel the order. Check your connection and try again."));
       }
     });
   };

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { brandName } from "@/constants/brand";
 import { toCatalogProduct } from "@/features/catalog/map-product";
 import { ProductGrid } from "@/features/catalog/product-grid";
 import { productService } from "@/lib/api/products";
@@ -11,7 +10,7 @@ import { readWishlist } from "@/lib/wishlist-cookie";
 
 export const metadata: Metadata = pageMetadata({
   title: "Wishlist",
-  description: "Pieces you saved to come back to.",
+  description: "Products you saved to come back to.",
   path: "/wishlist",
   index: false,
 });
@@ -32,11 +31,10 @@ export default async function WishlistPage() {
       <div className="mx-auto max-w-[1600px] px-6 md:px-20">
         {empty ? (
           <div className="wishlist-empty">
-            <span className="wishlist-eyebrow">Your Collection</span>
-            <h1 className="wishlist-title">Saved Pieces You Love</h1>
+            <span className="wishlist-eyebrow">Wishlist</span>
+            <h1 className="wishlist-title">Your Wishlist Is Empty</h1>
             <p className="wishlist-description">
-              Keep the {brandName} pieces you want to return to — coats, shirts, trousers, shoes and more — in one calm
-              favorites list.
+              Tap the heart on any product to keep it here, ready for when you restock your station.
             </p>
             <div className="wishlist-actions">
               <Link href="/collections/all" className="luxury-button-solid">
@@ -50,8 +48,8 @@ export default async function WishlistPage() {
         ) : (
           <>
             <div className="wishlist-header">
-              <span className="wishlist-eyebrow">Your Collection</span>
-              <h1 className="wishlist-title wishlist-title--compact">Saved Pieces You Love</h1>
+              <span className="wishlist-eyebrow">Wishlist</span>
+              <h1 className="wishlist-title wishlist-title--compact">Your Saved Gear</h1>
               <p className="wishlist-description">
                 {products.length} {products.length === 1 ? "product" : "products"} saved to your wishlist.
               </p>

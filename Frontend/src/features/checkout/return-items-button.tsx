@@ -1,9 +1,9 @@
 "use client";
 
-import { unstable_rethrow } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import { leaveCardPaymentAction } from "@/features/checkout/leave-card-payment-action";
+import { actionFailureMessage } from "@/lib/action-failure";
 
 /** Puts a cancelled card order's items back into the bag. */
 export function ReturnItemsButton({ orderNumber }: { orderNumber: string }) {
@@ -14,8 +14,7 @@ export function ReturnItemsButton({ orderNumber }: { orderNumber: string }) {
       try {
         setError((await leaveCardPaymentAction(orderNumber, "cancelled")).error);
       } catch (cause) {
-        unstable_rethrow(cause);
-        setError("We could not return your items. Check your connection and try again.");
+        setError(actionFailureMessage(cause, "We could not return your items. Check your connection and try again."));
       }
     });
   return (

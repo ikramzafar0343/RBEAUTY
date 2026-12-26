@@ -1,11 +1,12 @@
 "use client";
 
-import { useId, useState } from "react";
-import { toast } from "sonner";
+import { useId, useRef, useState } from "react";
 
-import { ChatComposer } from "@/components/support/chat-composer";
+import { ChatComposer, type ComposerInsertion } from "@/components/support/chat-composer";
 import type { ChatAttachment, StagedFile } from "@/components/support/chat-types";
+import { callAction } from "@/features/admin/ui/callAction";
 import { Select } from "@/features/admin/ui/Field";
+import { notifyFailure } from "@/features/admin/ui/notifyFailure";
 import { cn } from "@/lib/cn";
 
 import { replyAction } from "./actions";
@@ -24,8 +25,9 @@ export function ReplyBox({
   const [internal, setInternal] = useState(false);
   const [staged, setStaged] = useState<StagedFile[]>([]);
   const [sending, setSending] = useState(false);
-  const [composerKey, setComposerKey] = useState(0);
-  const [prefill, setPrefill] = useState("");
+  const [insertion, setInsertion] = useState<ComposerInsertion | null>(null);
+  /** Message id of the last attempt: retrying the same reply reuses it, so it can never be sent twice. */
+  const attempt = useRef<{ content: string; clientMessageId: string } | null>(null);
 
   const addFiles = (files: File[]) => {
     for (const file of files.slice(0, 5)) {
@@ -49,19 +51,26 @@ export function ReplyBox({
     }
   };
 
-  const send = async (text: string) => {
+  const send = async (text: string): Promise<boolean> => {
     const attachmentIds = staged.flatMap((file) => (file.attachment ? [file.attachment.id] : []));
+    const message = { body: text.trim(), internal, attachmentIds };
+    const content = JSON.stringify(message);
+    if (attempt.current?.content !== content) {
+      attempt.current = { content, clientMessageId: crypto.randomUUID() };
+    }
     setSending(true);
-    const result = await replyAction(conversationId, { clientMessageId: crypto.randomUUID(), body: text.trim(), internal, attachmentIds });
+    const { clientMessageId } = attempt.current;
+    const result = await callAction(() => replyAction(conversationId, { ...message, clientMessageId }));
     setSending(false);
     if (!result.ok) {
-      toast.error(result.error);
-      return;
+      notifyFailure(result);
+      return false;
     }
+    attempt.current = null;
     staged.forEach((file) => file.previewUrl && URL.revokeObjectURL(file.previewUrl));
     setStaged([]);
-    setPrefill("");
     onSent(result.data);
+    return true;
   };
 
   return (
@@ -87,8 +96,7 @@ export function ReplyBox({
               onChange={(event) => {
                 const reply = savedReplies.find((item) => item.id === event.target.value);
                 if (reply) {
-                  setPrefill(reply.body);
-                  setComposerKey((value) => value + 1);
+                  setInsertion((current) => ({ id: (current?.id ?? 0) + 1, text: reply.body }));
                 }
               }}
             >
@@ -103,11 +111,10 @@ export function ReplyBox({
         ) : null}
       </div>
       <ChatComposer
-        key={composerKey}
-        initialText={prefill}
+        insertion={insertion}
         staged={staged}
         disabled={sending}
-        onSend={(text) => void send(text)}
+        onSend={send}
         onFiles={addFiles}
         onRemoveFile={(key) => setStaged((current) => current.filter((item) => item.key !== key))}
       />

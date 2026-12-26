@@ -72,7 +72,12 @@ Prefer Compose: `docker compose -f deploy/docker-compose.yml --env-file deploy/.
 3. Turn **Card payments** on. Customers are charged in USD.
 4. Test with card `4242 4242 4242 4242`, 3-D Secure card `4000 0027 6000 3184`, and decline `4000 0000 0000 0002`.
 5. Going live: paste the live keys, test again, set up the webhook again (live mode has its own endpoint).
+   Saving a different secret key always clears the saved webhook and switches cards off until both steps are done.
+6. After a release that adds webhook events (last: `charge.dispute.closed`), press **Recreate webhook** once: an
+   existing endpoint keeps its old list of events. Refunds made in the Stripe Dashboard, disputes, wrong amounts
+   and payments for cancelled orders are shown in admin and emailed to `SUPPORT_EMAIL`.
 
 How it stays safe: an order becomes **Paid** only from a verified Stripe event or a direct Stripe lookup; unpaid
 card orders hold stock for 30 minutes, then the worker cancels the PaymentIntent and returns the stock. Refunds
-are reserved in PostgreSQL before Stripe is called, so they can never exceed the amount paid.
+are reserved in PostgreSQL before Stripe is called, so they can never exceed the amount paid. A refund without an
+answer stays pending; the worker looks it up at Stripe every minute and never starts a second one.

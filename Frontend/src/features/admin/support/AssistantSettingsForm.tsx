@@ -4,8 +4,10 @@ import { type FormEvent, useId, useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/features/admin/ui/Button";
+import { callAction } from "@/features/admin/ui/callAction";
 import { Card, CardBody, CardHeader } from "@/features/admin/ui/Card";
 import { Field, Input, Select, Textarea } from "@/features/admin/ui/Field";
+import { notifyFailure } from "@/features/admin/ui/notifyFailure";
 import { Switch } from "@/features/admin/ui/Switch";
 import type { AiProvider, SupportSettings } from "@/lib/api/support-config";
 
@@ -24,10 +26,10 @@ export function AssistantSettingsForm({ initial, providers, canEdit }: { initial
   const save = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     startTransition(async () => {
-      const result = await saveSupportSettingsAction({ ...draft, version: settings.version });
+      const result = await callAction(() => saveSupportSettingsAction({ ...draft, version: settings.version }));
       if (!result.ok) {
         setErrors(result.fields ?? {});
-        toast.error(result.error);
+        notifyFailure(result);
         return;
       }
       setErrors({});

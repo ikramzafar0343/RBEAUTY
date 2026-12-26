@@ -1,5 +1,6 @@
 import { PRODUCT_STATUS_LABELS, type ProductStatus } from "@/constants/catalog";
-import { ORDER_STATUS_LABELS, type OrderStatus } from "@/constants/order-status";
+import { ORDER_STATUS_LABELS, type OrderStatus, type PaymentStatus, paymentStatusLabel } from "@/constants/order-status";
+import type { OrderRecord } from "@/types/order";
 
 import { Badge, type BadgeTone } from "./Badge";
 
@@ -9,6 +10,17 @@ const ORDER_TONES: Record<OrderStatus, BadgeTone> = {
   shipped: "brand",
   delivered: "success",
   cancelled: "neutral",
+};
+
+const PAYMENT_TONES: Record<PaymentStatus, BadgeTone> = {
+  not_required: "neutral",
+  awaiting_payment: "warning",
+  processing: "warning",
+  paid: "success",
+  partially_refunded: "info",
+  refunded: "neutral",
+  canceled: "neutral",
+  disputed: "danger",
 };
 
 const PRODUCT_TONES: Record<ProductStatus, BadgeTone> = {
@@ -30,6 +42,16 @@ export function OrderStatusBadge({ status }: { status: string }) {
     return <Badge>{status}</Badge>;
   }
   return <Badge tone={ORDER_TONES[status]}>{ORDER_STATUS_LABELS[status]}</Badge>;
+}
+
+function isPaymentStatus(value: string): value is PaymentStatus {
+  return Object.prototype.hasOwnProperty.call(PAYMENT_TONES, value);
+}
+
+/** Payment state of an order ("Cash on delivery" for cash orders). */
+export function PaymentStatusBadge({ order }: { order: OrderRecord }) {
+  const status = order.paymentStatus;
+  return <Badge tone={isPaymentStatus(status) ? PAYMENT_TONES[status] : undefined}>{paymentStatusLabel(order)}</Badge>;
 }
 
 export function ProductStatusBadge({ status }: { status: string }) {

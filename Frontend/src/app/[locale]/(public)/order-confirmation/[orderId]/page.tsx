@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 
 import { IconShield, IconTruck } from "@/components/icons/icons";
 import { brandName } from "@/constants/brand";
-import { formatSupportContactsLine, SUPPORT_CONTACTS, SUPPORT_EMAIL } from "@/constants/site";
+import { isPaymentOpen } from "@/constants/order-status";
+import { formatSupportPhoneDisplay, SUPPORT_EMAIL, supportWhatsAppUrlFromPhone } from "@/constants/site";
 import { ReturnItemsButton } from "@/features/checkout/return-items-button";
 import { OrderSummary } from "@/features/orders/order-summary";
 import { PaymentStatusPoller } from "@/features/orders/payment-status-poller";
@@ -14,6 +15,7 @@ import { paymentService } from "@/lib/api/payments";
 import { AppError } from "@/lib/app-error";
 import { readCart } from "@/lib/cart-cookie";
 import { sameCartLine } from "@/lib/cart-line";
+import { reportError } from "@/lib/errors/action-error";
 import { readOrderReceipt } from "@/lib/order-receipt-cookie";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { getStorefront } from "@/lib/storefront";
@@ -26,37 +28,69 @@ export const metadata: Metadata = pageMetadata({
   index: false,
 });
 
+/** The order can't be read right now (busy limit, slow or unavailable service). */
+function isTemporary(error: unknown): boolean {
+  return error instanceof AppError && (error.statusCode === 429 || error.statusCode >= 500);
+}
+
 /**
  * The receipt cookie written at checkout proves this browser placed the order. Without it (or for
- * another order number) the page is a genuine 404; upstream failures go to the error boundary.
+ * another order number) the page is a genuine 404. "unavailable" keeps the customer on a page that
+ * tries again instead of an error right after paying.
  */
-async function loadReceiptOrder(orderNumber: string): Promise<OrderRecord | null> {
+async function loadReceiptOrder(orderNumber: string): Promise<OrderRecord | "unavailable" | null> {
   const receipt = await readOrderReceipt();
   if (!receipt || receipt.orderNumber !== orderNumber.toUpperCase()) {
     return null;
   }
+  let order: OrderRecord;
   try {
-    const order = await orderService.lookupGuest(receipt.orderNumber, receipt.email);
-    if (order.paymentMethod === "online" && (order.paymentStatus === "awaiting_payment" || order.paymentStatus === "processing")) {
-      // Asks Stripe directly (covers a webhook that has not arrived yet), then re-reads the order.
-      // If Stripe is slow, the page shows "confirming" and the poller asks again.
-      try {
-        await paymentService.cardSession(receipt.orderNumber, receipt.email);
-      } catch (error) {
-        if (!(error instanceof AppError && error.statusCode >= 500)) {
-          throw error;
-        }
-        return order;
-      }
-      return await orderService.lookupGuest(receipt.orderNumber, receipt.email);
-    }
-    return order;
+    order = await orderService.lookupGuest(receipt.orderNumber, receipt.email);
   } catch (error) {
     if (error instanceof AppError && error.statusCode === 404) {
       return null;
     }
+    if (isTemporary(error)) {
+      reportError(error, "orders.confirmation");
+      return "unavailable";
+    }
     throw error;
   }
+  if (!isPaymentOpen(order)) {
+    return order;
+  }
+  // Asks Stripe directly (covers a webhook that has not arrived yet). Without an answer the page
+  // shows "confirming" and the poller asks again.
+  try {
+    const { open } = await paymentService.status(receipt.orderNumber, receipt.email);
+    return open ? order : await orderService.lookupGuest(receipt.orderNumber, receipt.email);
+  } catch (error) {
+    if (isTemporary(error)) {
+      return order;
+    }
+    throw error;
+  }
+}
+
+/** Shown when the order was placed but can't be read right now; the poller re-renders the page. */
+function OrderUnavailable({ orderNumber }: { orderNumber: string }) {
+  return (
+    <div className="order-confirmation-page">
+      <div className="mx-auto max-w-[42rem] px-6 md:px-20">
+        <header className="order-confirmation-hero">
+          <span className="order-confirmation-eyebrow">Order Received</span>
+          <h1 className="order-confirmation-title">Thank You For Your Order</h1>
+          <p className="order-confirmation-lead">
+            Your order number is <span className="order-confirmation-email">{orderNumber}</span>. Please do not order or pay again.
+          </p>
+          <PaymentStatusPoller
+            waiting="Loading your order details…"
+            gaveUp="Your order details can't be shown right now. Your order is saved; reload this page in a few minutes."
+          />
+        </header>
+      </div>
+    </div>
+  );
 }
 
 export default async function OrderConfirmationPage({ params }: { params: Promise<{ orderId: string }> }) {
@@ -68,6 +102,9 @@ export default async function OrderConfirmationPage({ params }: { params: Promis
   if (!order) {
     notFound();
   }
+  if (order === "unavailable") {
+    return <OrderUnavailable orderNumber={orderNumber.data.toUpperCase()} />;
+  }
 
   const storefront = await getStorefront();
   const card = order.paymentMethod === "online";
@@ -75,13 +112,14 @@ export default async function OrderConfirmationPage({ params }: { params: Promis
   const cancelled = order.paymentStatus === "canceled";
   const bag = cancelled ? (await readCart()).items : [];
   const itemsInBag = cancelled && order.items.every((item) => bag.some((line) => sameCartLine(line, item)));
-  const pending = order.paymentStatus === "awaiting_payment" || order.paymentStatus === "processing";
-  const supportDisplay = formatSupportContactsLine();
-  const whatsappHref = `https://wa.me/${SUPPORT_CONTACTS[0]!.digits}?text=${encodeURIComponent(
+  const pending = isPaymentOpen(order);
+  const supportDisplay = formatSupportPhoneDisplay(storefront.content.supportPhone);
+  const whatsappHref = supportWhatsAppUrlFromPhone(
+    storefront.content.supportPhone,
     cancelled
-      ? `Assalam o Alaikum ${brandName}, I have a question about my cancelled order ${order.orderNumber}.`
-      : `Assalam o Alaikum ${brandName}, I just placed order ${order.orderNumber}. Please confirm.`,
-  )}`;
+      ? `Hello ${brandName}, I have a question about my cancelled order ${order.orderNumber}.`
+      : `Hello ${brandName}, I just placed order ${order.orderNumber}. Please confirm.`,
+  );
   return (
     <div className="order-confirmation-page">
       <div className="mx-auto max-w-[42rem] px-6 md:px-20">

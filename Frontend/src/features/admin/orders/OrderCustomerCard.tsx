@@ -43,7 +43,7 @@ export function OrderCustomerCard({ order, whatsappUrl }: { order: OrderRecord; 
           {whatsappUrl ? (
             <ContactRow icon={<MessageCircle />}>
               <a href={whatsappUrl} target="_blank" rel="noreferrer" className={linkClass}>
-                Send order confirmation on WhatsApp
+                Send order update on WhatsApp
               </a>
             </ContactRow>
           ) : null}

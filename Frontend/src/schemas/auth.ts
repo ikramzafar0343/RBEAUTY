@@ -46,6 +46,8 @@ export const newsletterSchema = z.object({
 export const updateProfileSchema = z.object({
   name: z.string().trim().min(2).max(120),
   email: emailSchema,
+  /** Required by the server only when the email changes. */
+  currentPassword: z.string().max(128).optional(),
 });
 
 export const changePasswordSchema = z

@@ -1,5 +1,5 @@
 import { formatMoney } from "@/constants/commerce";
-import { ORDER_STATUS_LABELS, type OrderStatus, PAYMENT_STATUS_LABELS, type PaymentStatus } from "@/constants/order-status";
+import { ORDER_STATUS_LABELS, type OrderStatus, paymentStatusLabel } from "@/constants/order-status";
 import { logger } from "@/lib/logger";
 import { openSecret } from "@/lib/secret-box";
 import { orderQueries } from "@/server/database/repositories/order/order.queries";
@@ -72,7 +72,7 @@ async function deliveryText(): Promise<string> {
   const free = commerce.freeShippingEnabled
     ? ` Delivery is free on orders of ${formatMoney(commerce.freeShippingThreshold, commerce.currency)} or more.`
     : "";
-  return `Standard delivery is ${fee}.${free} Most orders arrive within a few working days, and you get a tracking link once your order ships.`;
+  return `Standard delivery is ${fee}.${free} You get a tracking link once your order ships.`;
 }
 
 async function paymentText(): Promise<string> {
@@ -87,7 +87,7 @@ async function lookupOrder(orderNumber: string, email: string) {
     ? {
         orderNumber: order.orderNumber,
         status: ORDER_STATUS_LABELS[order.status as OrderStatus] ?? order.status,
-        paymentStatus: PAYMENT_STATUS_LABELS[order.paymentStatus as PaymentStatus] ?? order.paymentStatus,
+        paymentStatus: paymentStatusLabel(order),
         trackingNumber: order.trackingNumber,
         trackingUrl: order.trackingUrl,
       }

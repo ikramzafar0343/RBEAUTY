@@ -7,7 +7,7 @@ import { pathSegment } from "@/lib/api/path";
 import { orderSchema } from "@/lib/api/schemas";
 
 /** The API may ask Stripe up to three times (read, cancel, re-read) before it answers. */
-const CARD_CANCEL_TIMEOUT_MS = 25_000;
+export const STRIPE_WRITE_TIMEOUT_MS = 25_000;
 
 export const paymentConfigSchema = z.object({
   codEnabled: z.boolean(),
@@ -42,15 +42,22 @@ export const paymentSettingsSchema = z.object({
   verifiedAt: z.string().nullable(),
   version: z.number(),
   chargesEnabled: z.boolean().optional(),
+  /** What saving a different secret key switched off or on. */
+  notices: z.array(z.string()).optional(),
 });
 
 export type PaymentSettings = z.infer<typeof paymentSettingsSchema>;
 
-const refundSchema = z.object({
+/** `open`: Stripe has not decided about the payment yet. */
+const paymentStateSchema = z.object({ paymentStatus: z.string(), open: z.boolean() });
+
+export const refundSchema = z.object({
   id: z.string(),
   amount: z.number(),
   reason: z.string(),
   status: z.string(),
+  /** admin | stripe (made in the Stripe Dashboard) | dispute (lost) */
+  source: z.string(),
   error: z.string().nullable(),
   createdAt: z.string(),
 });
@@ -64,20 +71,31 @@ export const paymentService = {
   config: async (): Promise<PaymentConfig> => publicApiRead("/payments/config", paymentConfigSchema),
   cardSession: async (orderNumber: string, email: string): Promise<CardSession> =>
     apiRequest("POST", "/payments/card-session", { schema: cardSessionSchema, body: { orderNumber, email } }),
+  /** Payment state for the confirmation page (its own, larger request limit). */
+  status: async (orderNumber: string, email: string) =>
+    apiRequest("POST", "/payments/status", { schema: paymentStateSchema, body: { orderNumber, email } }),
   /** Cancels an unpaid card order; a paid one comes back unchanged. */
   cancelCardOrder: async (orderNumber: string, email: string) =>
-    apiRequest("POST", "/payments/card-cancel", { schema: orderSchema, body: { orderNumber, email }, timeoutMs: CARD_CANCEL_TIMEOUT_MS }),
+    apiRequest("POST", "/payments/card-cancel", { schema: orderSchema, body: { orderNumber, email }, timeoutMs: STRIPE_WRITE_TIMEOUT_MS }),
   settings: async () => apiRequest("GET", "/admin/payments/settings", { schema: paymentSettingsSchema }),
-  saveKeys: async (body: { publishableKey?: string; secretKey?: string; webhookSecret?: string; version: number }) =>
-    apiRequest("PUT", "/admin/payments/keys", { schema: paymentSettingsSchema, body }),
+  saveKeys: async (body: { publishableKey?: string; secretKey?: string; webhookSecret?: string; confirmOpenPayments: boolean; version: number }) =>
+    apiRequest("PUT", "/admin/payments/keys", { schema: paymentSettingsSchema, body, timeoutMs: STRIPE_WRITE_TIMEOUT_MS }),
   testConnection: async (version: number) =>
     apiRequest("POST", "/admin/payments/test", { schema: paymentSettingsSchema, body: { version } }),
   setupWebhook: async (version: number) =>
-    apiRequest("POST", "/admin/payments/webhook", { schema: paymentSettingsSchema, body: { version } }),
+    apiRequest("POST", "/admin/payments/webhook", {
+      schema: paymentSettingsSchema,
+      body: { version },
+      timeoutMs: STRIPE_WRITE_TIMEOUT_MS,
+    }),
   setMethods: async (body: { codEnabled: boolean; cardEnabled: boolean; version: number }) =>
     apiRequest("PUT", "/admin/payments/methods", { schema: paymentSettingsSchema, body }),
   refunds: async (orderId: string) =>
     apiRequest("GET", `/admin/orders/${pathSegment(orderId, orderIdSchema)}/refunds`, { schema: z.array(refundSchema) }),
   refund: async (orderId: string, body: { amount: number; reason: string; requestKey: string }) =>
-    apiRequest("POST", `/admin/orders/${pathSegment(orderId, orderIdSchema)}/refunds`, { schema: refundSchema, body }),
+    apiRequest("POST", `/admin/orders/${pathSegment(orderId, orderIdSchema)}/refunds`, {
+      schema: refundSchema,
+      body,
+      timeoutMs: STRIPE_WRITE_TIMEOUT_MS,
+    }),
 };

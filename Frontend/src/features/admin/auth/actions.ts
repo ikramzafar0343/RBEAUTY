@@ -4,6 +4,7 @@ import { cookies, draftMode } from "next/headers";
 import { redirect, unstable_rethrow } from "next/navigation";
 
 import { sessionCookieName } from "@/constants/cookies";
+import { safeAdminPath } from "@/features/admin/model/returnPath";
 import { authApi } from "@/lib/api/auth";
 import { AppError } from "@/lib/app-error";
 import { reportError, toUserErrorMessage } from "@/lib/errors/action-error";
@@ -79,7 +80,7 @@ export async function adminVerifyAction(formData: FormData): Promise<AdminVerify
     }
     return { ok: false, restart: false, error: toUserErrorMessage(error, "admin.verify") };
   }
-  redirect("/admin");
+  redirect(safeAdminPath(String(formData.get("next") ?? "")) ?? "/admin");
 }
 
 /** Sign out of admin; also leaves storefront preview (Draft Mode) so drafts never linger in this browser. */

@@ -1,3 +1,5 @@
+import type { PoolClient } from "pg";
+
 import { asGlowOverride, type GlowMode } from "@/constants/card-glow";
 import { AppError } from "@/lib/app-error";
 import { assertGlowColor, type CreateCategoryInput, type UpdateCategoryInput } from "@/schemas/category";
@@ -81,13 +83,14 @@ export class CategoryService {
     return (await categoryRepository.listAdmin()).map((row) => toDto(row));
   }
 
-  async assertActiveSlugs(slugs: readonly string[]): Promise<void> {
+  /** `alreadyAssigned` slugs pass even when their collection is inactive (unchanged assignments). */
+  async assertActiveSlugs(slugs: readonly string[], alreadyAssigned: readonly string[] = [], client?: PoolClient): Promise<void> {
     const unique = [...new Set(slugs.map((slug) => slug.trim().toLowerCase()).filter(Boolean))];
     if (unique.length === 0) {
       throw AppError.validation([{ field: "categories", message: "Pick at least one collection" }]);
     }
-    const found = await categoryRepository.findActiveBySlugs(unique);
-    const foundSet = new Set(found.map((row) => row.slug));
+    const found = await categoryRepository.findActiveBySlugs(unique, client);
+    const foundSet = new Set([...found.map((row) => row.slug), ...alreadyAssigned]);
     const missing = unique.filter((slug) => !foundSet.has(slug));
     if (missing.length > 0) {
       throw AppError.validation([

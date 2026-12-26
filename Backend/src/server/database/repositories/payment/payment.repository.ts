@@ -2,6 +2,7 @@ import type { PoolClient } from "pg";
 
 import { minorToDecimal } from "@/constants/money";
 import { query } from "@/server/database/query";
+import { REFUND_COLUMNS, type RefundRow } from "@/server/database/repositories/payment/refund.repository";
 
 export type PaymentAttemptRow = {
   id: string;
@@ -11,31 +12,35 @@ export type PaymentAttemptRow = {
   currency: string;
   status: string;
   last_error: string | null;
+  /** Set when Stripe received a different amount than the order; the order is then not marked paid. */
+  mismatch_received_minor: string | null;
   expires_at: Date;
-  created_at: Date;
-};
-
-export type RefundRow = {
-  id: string;
-  sales_order_id: string;
-  payment_attempt_id: string;
-  request_key: string;
-  provider_refund_id: string | null;
-  amount_minor: string;
-  reason: string;
-  status: string;
-  last_error: string | null;
   created_at: Date;
 };
 
 /** Marks an attempt that needs a person: Stripe charged a different amount than the order. */
 export const AMOUNT_MISMATCH_ERROR = "Amount mismatch with Stripe";
 
-const ATTEMPT_COLUMNS = `id, sales_order_id, provider_intent_id, amount_minor, currency, status, last_error, expires_at, created_at`;
-const REFUND_COLUMNS = `id, sales_order_id, payment_attempt_id, request_key, provider_refund_id, amount_minor, reason, status,
-  last_error, created_at`;
+/** Marks a closed attempt the saved key could not find at Stripe. Nobody knows yet whether it was paid. */
+export const NOT_FOUND_ERROR = "Not found at Stripe with the saved key";
 
-/** Payment attempts, refunds and the order's payment columns. Every write runs on the caller's transaction. */
+/** Such attempts are looked up again every hour for a week after they ended or the key changed. */
+const RECHECK_DUE = `status = 'canceled' AND last_error = '${NOT_FOUND_ERROR}'
+  AND expires_at > now() - interval '7 days' AND updated_at <= now() - interval '1 hour'`;
+
+const ATTEMPT_COLUMNS = `id, sales_order_id, provider_intent_id, amount_minor, currency, status, last_error,
+  mismatch_received_minor, expires_at, created_at`;
+
+/**
+ * A payment that can still go through at Stripe: its order waits for it, and it has a PaymentIntent or
+ * may be getting one right now (creation stops with the window; the extra minute covers a late answer).
+ */
+const OPEN_AT_STRIPE = `(provider_intent_id IS NOT NULL OR expires_at > now() - interval '1 minute') AND mismatch_received_minor IS NULL
+  AND status IN ('created', 'requires_action', 'processing', 'failed')
+  AND EXISTS (SELECT 1 FROM sales_order o
+    WHERE o.id = payment_attempt.sales_order_id AND o.payment_status IN ('awaiting_payment', 'processing'))`;
+
+/** Payment attempts and the order's payment columns. Every write runs on the caller's transaction. */
 export class PaymentRepository {
   async insertAttempt(
     input: { orderId: string; amountMinor: number; currency: string; expiresAt: Date },
@@ -63,9 +68,9 @@ export class PaymentRepository {
     return result.rows[0] ?? null;
   }
 
-  async findAttemptByIntent(intentId: string, client: PoolClient): Promise<PaymentAttemptRow | null> {
+  async findAttemptByIntent(intentId: string, client: PoolClient, options: { forUpdate?: boolean } = {}): Promise<PaymentAttemptRow | null> {
     const result = await query<PaymentAttemptRow>(
-      `SELECT ${ATTEMPT_COLUMNS} FROM payment_attempt WHERE provider_intent_id = $1 FOR UPDATE`,
+      `SELECT ${ATTEMPT_COLUMNS} FROM payment_attempt WHERE provider_intent_id = $1${options.forUpdate ? " FOR UPDATE" : ""}`,
       [intentId],
       client,
     );
@@ -93,9 +98,37 @@ export class PaymentRepository {
     );
   }
 
+  async markMismatch(attemptId: string, receivedMinor: number, client: PoolClient): Promise<void> {
+    await query(
+      `UPDATE payment_attempt SET status = 'failed', last_error = $2, mismatch_received_minor = $3, updated_at = now() WHERE id = $1`,
+      [attemptId, AMOUNT_MISMATCH_ERROR, receivedMinor],
+      client,
+    );
+  }
+
+  /** Amount (minor) Stripe holds per order for payments that did not match the order total. */
+  async unsettledMismatches(orderIds: readonly string[], client?: PoolClient): Promise<Map<string, number>> {
+    if (orderIds.length === 0) {
+      return new Map();
+    }
+    const result = await query<{ sales_order_id: string; held: string }>(
+      `SELECT a.sales_order_id, (a.mismatch_received_minor - coalesce(sum(r.amount_minor), 0))::text AS held
+       FROM payment_attempt a
+       LEFT JOIN payment_refund r ON r.payment_attempt_id = a.id AND r.status = 'succeeded'
+       WHERE a.sales_order_id = ANY($1::uuid[]) AND a.mismatch_received_minor IS NOT NULL
+       GROUP BY a.id
+       HAVING a.mismatch_received_minor > coalesce(sum(r.amount_minor), 0)`,
+      [orderIds],
+      client,
+    );
+    return new Map(result.rows.map((row) => [row.sales_order_id, Number(row.held)]));
+  }
+
   /**
    * Open attempts that need a server-side look (abandoned, or no webhook arrived yet). A declined card
-   * ("failed") stays open: the customer can try again until the payment window ends.
+   * ("failed") stays open: the customer can try again until the payment window ends. Least recently
+   * checked first, so rows that keep failing never hold up the others (see touchAttempt). Attempts
+   * closed without knowing whether they were paid come back too (RECHECK_DUE).
    */
   async listAttemptsToReconcile(olderThan: Date, limit: number, client?: PoolClient): Promise<PaymentAttemptRow[]> {
     const result = await query<PaymentAttemptRow>(
@@ -105,11 +138,44 @@ export class PaymentRepository {
              SELECT 1 FROM sales_order o
              WHERE o.id = payment_attempt.sales_order_id AND o.payment_status IN ('awaiting_payment', 'processing'))))
          AND (expires_at <= now() OR created_at <= $1)
-       ORDER BY created_at ASC LIMIT $2`,
+          OR (${RECHECK_DUE})
+       ORDER BY updated_at ASC, id LIMIT $2`,
       [olderThan, limit, AMOUNT_MISMATCH_ERROR],
       client,
     );
     return result.rows;
+  }
+
+  async touchAttempt(attemptId: string): Promise<void> {
+    await query(`UPDATE payment_attempt SET updated_at = now() WHERE id = $1`, [attemptId]);
+  }
+
+  /** A new key may find what the old one could not: checks those attempts now and for another week. */
+  async recheckNotFound(client: PoolClient): Promise<void> {
+    await query(
+      `UPDATE payment_attempt SET expires_at = now(), updated_at = now() - interval '1 hour' WHERE status = 'canceled' AND last_error = $1`,
+      [NOT_FOUND_ERROR],
+      client,
+    );
+  }
+
+  /** Open payments and pending refunds that only the current Stripe key can settle. */
+  async listUnsettled(limit: number): Promise<{ attempts: PaymentAttemptRow[]; refunds: RefundRow[] }> {
+    const [attempts, refunds] = await Promise.all([
+      query<PaymentAttemptRow>(`SELECT ${ATTEMPT_COLUMNS} FROM payment_attempt WHERE ${OPEN_AT_STRIPE} ORDER BY expires_at LIMIT $1`, [limit]),
+      query<RefundRow>(`SELECT ${REFUND_COLUMNS} FROM payment_refund WHERE status = 'pending' ORDER BY updated_at LIMIT $1`, [limit]),
+    ]);
+    return { attempts: attempts.rows, refunds: refunds.rows };
+  }
+
+  async countUnsettled(exceptIds: readonly string[], client?: PoolClient): Promise<{ attempts: number; refunds: number }> {
+    const result = await query<{ attempts: string; refunds: string }>(
+      `SELECT (SELECT count(*) FROM payment_attempt WHERE ${OPEN_AT_STRIPE} AND id <> ALL($1::uuid[]))::text AS attempts,
+              (SELECT count(*) FROM payment_refund WHERE status = 'pending' AND id <> ALL($1::uuid[]))::text AS refunds`,
+      [exceptIds],
+      client,
+    );
+    return { attempts: Number(result.rows[0]?.attempts ?? 0), refunds: Number(result.rows[0]?.refunds ?? 0) };
   }
 
   async setOrderPaymentStatus(
@@ -127,73 +193,6 @@ export class PaymentRepository {
       [orderId, input.paymentStatus, decimal(input.amountPaidMinor), decimal(input.amountRefundedMinor)],
       client,
     );
-  }
-
-  async insertRefund(
-    input: { orderId: string; attemptId: string; requestKey: string; amountMinor: number; reason: string; createdBy: string },
-    client: PoolClient,
-  ): Promise<RefundRow | null> {
-    const result = await query<RefundRow>(
-      `INSERT INTO payment_refund (sales_order_id, payment_attempt_id, request_key, amount_minor, reason, created_by)
-       VALUES ($1, $2, $3, $4, $5, $6)
-       ON CONFLICT (request_key) DO NOTHING
-       RETURNING ${REFUND_COLUMNS}`,
-      [input.orderId, input.attemptId, input.requestKey, input.amountMinor, input.reason, input.createdBy],
-      client,
-    );
-    return result.rows[0] ?? null;
-  }
-
-  async findRefundByKey(requestKey: string, client: PoolClient): Promise<RefundRow | null> {
-    const result = await query<RefundRow>(`SELECT ${REFUND_COLUMNS} FROM payment_refund WHERE request_key = $1`, [requestKey], client);
-    return result.rows[0] ?? null;
-  }
-
-  async findRefund(id: string, client: PoolClient): Promise<RefundRow | null> {
-    const result = await query<RefundRow>(`SELECT ${REFUND_COLUMNS} FROM payment_refund WHERE id = $1 FOR UPDATE`, [id], client);
-    return result.rows[0] ?? null;
-  }
-
-  /** Sum of refunds that are pending or succeeded (reserved against the paid amount). */
-  async reservedRefundMinor(orderId: string, client: PoolClient): Promise<number> {
-    const result = await query<{ total: string }>(
-      `SELECT coalesce(sum(amount_minor), 0)::text AS total FROM payment_refund
-       WHERE sales_order_id = $1 AND status IN ('pending', 'succeeded')`,
-      [orderId],
-      client,
-    );
-    return Number(result.rows[0]?.total ?? "0");
-  }
-
-  async succeededRefundMinor(orderId: string, client: PoolClient): Promise<number> {
-    const result = await query<{ total: string }>(
-      `SELECT coalesce(sum(amount_minor), 0)::text AS total FROM payment_refund WHERE sales_order_id = $1 AND status = 'succeeded'`,
-      [orderId],
-      client,
-    );
-    return Number(result.rows[0]?.total ?? "0");
-  }
-
-  async setRefundResult(
-    id: string,
-    input: { status: "pending" | "succeeded" | "failed"; providerRefundId?: string | undefined; lastError?: string | null | undefined },
-    client: PoolClient,
-  ): Promise<void> {
-    await query(
-      `UPDATE payment_refund SET status = $2, provider_refund_id = coalesce($3, provider_refund_id),
-         last_error = $4, updated_at = now() WHERE id = $1`,
-      [id, input.status, input.providerRefundId ?? null, input.lastError ?? null],
-      client,
-    );
-  }
-
-  async listRefunds(orderId: string, client?: PoolClient): Promise<RefundRow[]> {
-    const result = await query<RefundRow>(
-      `SELECT ${REFUND_COLUMNS} FROM payment_refund WHERE sales_order_id = $1 ORDER BY created_at DESC LIMIT 50`,
-      [orderId],
-      client,
-    );
-    return result.rows;
   }
 }
 

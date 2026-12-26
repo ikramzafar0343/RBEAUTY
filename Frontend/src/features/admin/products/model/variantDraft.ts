@@ -98,6 +98,28 @@ export function withOptions<T extends StockDraft>(draft: T, saved: Saved, next: 
   };
 }
 
+/** After a save: colours are known by the name that was `sent`, also in edits typed while it was running. */
+export function withSavedKeys<T extends StockDraft>(draft: T, sent: Options): T {
+  const savedKey = new Map(sent.colors.map((color) => [color.key, color.name.trim()]));
+  const colors = draft.colors.map((color) => ({ ...color, key: savedKey.get(color.key) ?? color.key }));
+  const edits = Object.fromEntries(
+    Object.entries(draft.variantStock.edits).map(([key, text]) => {
+      const [size = "", colorKey = ""] = JSON.parse(key) as string[];
+      return [cellKey(size, savedKey.get(colorKey) ?? colorKey), text];
+    }),
+  );
+  return { ...draft, colors, variantStock: { ...draft.variantStock, edits } };
+}
+
+/** Whether a number typed here was changed (sold, returned, edited) on the server in the meantime. */
+export function editedStockMoved(draft: StockDraft, before: Saved, latest: Saved): boolean {
+  return stockCells(draft).some(
+    ({ key, size, color }) =>
+      draft.variantStock.edits[key] !== undefined &&
+      savedVariant(before, size, color.key)?.stock !== savedVariant(latest, size, color.key)?.stock,
+  );
+}
+
 /** What the API needs to apply typed numbers without undoing sales made since the page was loaded. */
 export function variantPayload(
   draft: StockDraft,

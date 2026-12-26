@@ -65,7 +65,7 @@ export const COLLECTION_HEROES: Record<
     tone: "mint",
     intro:
       "Discover clippers, shears, styling products, tools and barber kits — gear up and groom better.",
-    metaTitle: `Shop Barber Tools & Products in Pakistan | ${brandName}`,
+    metaTitle: `Shop Barber Tools & Products | ${brandName}`,
     metaDescription: `Shop barber shop essentials at ${brandName}. Explore clippers, shears, styling products, tools and kits.`,
   },
   new: {
@@ -76,7 +76,7 @@ export const COLLECTION_HEROES: Record<
     tone: "olive",
     intro: "Explore the latest tools and products added to the RBEAUTY station lineup.",
     metaTitle: `New Arrivals | ${brandName}`,
-    metaDescription: `Shop new barber gear at ${brandName}. Fresh clippers, shears, styling products and kits in Pakistan.`,
+    metaDescription: `Shop new barber gear at ${brandName}. Fresh clippers, shears, styling products and kits.`,
   },
   "clippers-trimmers": {
     first: "Clippers &",
@@ -86,9 +86,9 @@ export const COLLECTION_HEROES: Record<
     tone: "olive",
     intro:
       "Power through fades, bulk removal and detail work. Explore RBEAUTY clippers and trimmers built for the chair.",
-    metaTitle: `Clippers & Trimmers in Pakistan | ${brandName}`,
+    metaTitle: `Clippers & Trimmers | ${brandName}`,
     metaDescription:
-      "Shop RBEAUTY clippers and trimmers in Pakistan. Pro power tools for barbers and serious groomers.",
+      "Shop RBEAUTY clippers and trimmers. Pro power tools for barbers and serious groomers.",
   },
   "shears-scissors": {
     first: "Shears &",
@@ -98,9 +98,9 @@ export const COLLECTION_HEROES: Record<
     tone: "mint",
     intro:
       "Cut with control. Explore cutting shears, thinning shears and razors ready for precision work.",
-    metaTitle: `Shears & Scissors in Pakistan | ${brandName}`,
+    metaTitle: `Shears & Scissors | ${brandName}`,
     metaDescription:
-      "Shop shears and scissors from RBEAUTY in Pakistan. Precision cutting tools for barbers.",
+      "Shop shears and scissors from RBEAUTY. Precision cutting tools for barbers.",
   },
   "styling-products": {
     first: "Styling",
@@ -112,7 +112,7 @@ export const COLLECTION_HEROES: Record<
       "Finish every cut with hold and texture. Discover pomades, gels, powders, sprays and clays.",
     metaTitle: `Styling Products for Barbers | ${brandName}`,
     metaDescription:
-      "Shop styling products at RBEAUTY in Pakistan. Pomades, gels, powders and sprays for the finish.",
+      "Shop styling products at RBEAUTY. Pomades, gels, powders and sprays for the finish.",
   },
   "tools-accessories": {
     first: "Tools &",
@@ -124,7 +124,7 @@ export const COLLECTION_HEROES: Record<
       "Stock the station. Combs, brushes, capes, bottles and sanitizers that keep every cut clean.",
     metaTitle: `Barber Tools & Accessories | ${brandName}`,
     metaDescription:
-      "Discover barber tools and accessories at RBEAUTY in Pakistan. Capes, combs, brushes and more.",
+      "Discover barber tools and accessories at RBEAUTY. Capes, combs, brushes and more.",
   },
   "barber-kits": {
     first: "Barber",
@@ -136,7 +136,7 @@ export const COLLECTION_HEROES: Record<
       "Gear up in one go. Browse curated RBEAUTY kits that bundle tools and products for the station.",
     metaTitle: `Barber Kits & Station Sets | ${brandName}`,
     metaDescription:
-      "Discover curated barber kits at RBEAUTY in Pakistan. Station-ready sets for pros and apprentices.",
+      "Discover curated barber kits at RBEAUTY. Station-ready sets for pros and apprentices.",
   },
 };
 

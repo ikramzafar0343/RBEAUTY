@@ -6,8 +6,11 @@ import { toast } from "sonner";
 
 import { ChatBubble } from "@/components/support/chat-message";
 import type { ChatMessage } from "@/components/support/chat-types";
+import type { ActionResult } from "@/features/admin/model/actionResult";
 import { Badge } from "@/features/admin/ui/Badge";
 import { Button } from "@/features/admin/ui/Button";
+import { callAction, CHECK_FIRST } from "@/features/admin/ui/callAction";
+import { notifyFailure } from "@/features/admin/ui/notifyFailure";
 
 import { claimAction, markReadAction, setStatusAction } from "./actions";
 import { ReplyBox } from "./ReplyBox";
@@ -93,16 +96,16 @@ export function ConversationView({
   useEffect(() => {
     if (count > 0) {
       log.current?.scrollTo({ top: log.current.scrollHeight });
-      void markReadAction(id).then(() => onChanged());
+      void callAction(() => markReadAction(id)).then(() => onChanged());
     }
   }, [count, id, onChanged]);
 
-  const run = async (work: () => Promise<{ ok: true; data: State } | { ok: false; error: string }>, success: string) => {
+  const run = async (work: () => Promise<ActionResult<State>>, success: string) => {
     setBusy(true);
-    const result = await work();
+    const result = await callAction(work, CHECK_FIRST);
     setBusy(false);
     if (!result.ok) {
-      toast.error(result.error);
+      notifyFailure(result);
       return false;
     }
     lastId.current = undefined;

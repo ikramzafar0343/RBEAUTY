@@ -5,7 +5,7 @@ import { pageMetadata } from "@/lib/seo/metadata";
 
 export const metadata: Metadata = pageMetadata({
   title: "Craftsmanship",
-  description: "How our pieces are made.",
+  description: "How we choose clippers, shears, styling products and barber kits.",
   path: "/craftsmanship",
 });
 

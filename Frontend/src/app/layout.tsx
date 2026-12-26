@@ -52,7 +52,7 @@ export function generateMetadata(): Metadata {
     },
     description: brandDescription,
     applicationName: brandName,
-    openGraph: { siteName: brandName, locale: "en_PK", type: "website" },
+    openGraph: { siteName: brandName, locale: "en_US", type: "website" },
     formatDetection: { telephone: false, address: false, email: false },
     icons: {
       icon: [

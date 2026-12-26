@@ -1,14 +1,13 @@
-import { PAYMENT_STATUS } from "@/constants/order-status";
 import { AppError } from "@/lib/app-error";
 import { logger } from "@/lib/logger";
 import { withTransaction } from "@/server/database/query";
-import { paymentRepository } from "@/server/database/repositories/payment/payment.repository";
 import { webhookInboxRepository } from "@/server/database/repositories/payment/webhook-inbox.repository";
-import type { StripePaymentIntent, StripeRefund } from "@/server/payments/stripe-client";
+import type { StripeDispute, StripePaymentIntent, StripeRefund } from "@/server/payments/stripe-client";
 import { verifyStripeSignature } from "@/server/payments/stripe-signature";
-import { applyPaymentIntent } from "@/server/services/payments/card-payment.service";
+import { applyDispute } from "@/server/services/payments/apply-dispute";
+import { applyPaymentIntent } from "@/server/services/payments/apply-payment-intent";
+import { applyStripeRefund } from "@/server/services/payments/apply-stripe-refund";
 import { paymentSettingsService } from "@/server/services/payments/payment-settings.service";
-import { applyStripeRefund } from "@/server/services/payments/refund.service";
 import { ERROR_CODES } from "@/types/api";
 
 type StripeEvent = { id: string; type: string; data: { object: Record<string, unknown> } };
@@ -57,18 +56,8 @@ async function applyEvent(event: StripeEvent): Promise<void> {
     await applyStripeRefund(object as unknown as StripeRefund);
     return;
   }
-  if (event.type === "charge.dispute.created") {
-    const intentId = typeof object.payment_intent === "string" ? object.payment_intent : null;
-    if (!intentId) {
-      return;
-    }
-    await withTransaction(async (client) => {
-      const attempt = await paymentRepository.findAttemptByIntent(intentId, client);
-      if (attempt) {
-        await paymentRepository.setOrderPaymentStatus(attempt.sales_order_id, { paymentStatus: PAYMENT_STATUS.DISPUTED }, client);
-        logger.error({ orderId: attempt.sales_order_id, intentId }, "Card payment disputed (chargeback)");
-      }
-    });
+  if (event.type === "charge.dispute.created" || event.type === "charge.dispute.closed") {
+    await applyDispute(object as unknown as StripeDispute, event.type === "charge.dispute.closed");
   }
 }
 

@@ -5,7 +5,7 @@ import { after, beforeEach, describe, it } from "node:test";
 import { closePool, pool } from "@/server/database/pool";
 import type { StripePaymentIntent } from "@/server/payments/stripe-client";
 import { checkout } from "@/server/services/orders/checkout.service";
-import { applyPaymentIntent } from "@/server/services/payments/card-payment.service";
+import { applyPaymentIntent } from "@/server/services/payments/apply-payment-intent";
 import {
   checkoutInput,
   countRows,
@@ -84,7 +84,7 @@ describe("card payments (real PostgreSQL)", () => {
   });
 
   it("ignores PaymentIntents that are not this store's", async () => {
-    await applyPaymentIntent(intent(randomUUID(), { status: "succeeded", amount: 100, amount_received: 100 }));
+    await applyPaymentIntent(intent("", { status: "succeeded", amount: 100, amount_received: 100, metadata: {} }));
     assert.equal(await countRows("SELECT COUNT(*) FROM outbox"), 0);
   });
 });

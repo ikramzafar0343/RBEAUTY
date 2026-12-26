@@ -7,6 +7,8 @@ import { useState, useTransition } from "react";
 import { formatAdminDateTime } from "@/features/admin/model/dates";
 import { Badge } from "@/features/admin/ui/Badge";
 import { ButtonLink } from "@/features/admin/ui/Button";
+import { callAction } from "@/features/admin/ui/callAction";
+import { notifyFailure } from "@/features/admin/ui/notifyFailure";
 import { Table, Td, Th, Tr } from "@/features/admin/ui/Table";
 import type { ContactMessage } from "@/lib/api/contact";
 import { cn } from "@/lib/cn";
@@ -43,7 +45,11 @@ function MessageRow({ message }: { message: ContactMessage }) {
     setOpen(next);
     if (next && message.status === "new") {
       startTransition(async () => {
-        await setContactStatusAction(message.id, "read");
+        const result = await callAction(() => setContactStatusAction(message.id, "read"));
+        if (!result.ok) {
+          notifyFailure(result);
+          return;
+        }
         router.refresh();
       });
     }

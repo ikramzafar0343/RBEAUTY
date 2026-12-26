@@ -14,7 +14,8 @@
   --color-brand-border: rgba(17, 17, 17, 0.12);
   --color-text-main: #111111;
   --color-text-sub: rgba(17, 17, 17, 0.7);
-  --color-text-muted: rgba(17, 17, 17, 0.42);
+  --color-text-muted: rgba(17, 17, 17, 0.66);
+  --color-accent-text: #6b6b6b;
 }
 
 /*
@@ -24,6 +25,12 @@
  * next/font variables, which the layout declares on <html>.
  */
 :root {
+  /* Defaults of the colours derived from the saved theme (constants/storefront/theme.ts). */
+  --color-action: #111111;
+  --color-on-action: #ffffff;
+  --color-action-hover: #3c3c3c;
+  --focus-ring: #111111;
+
   /* Nourd — site-wide brand typeface (display, headings, nav, body, UI). */
   --font-brand: var(--font-nourd), "Nourd", sans-serif;
   --font-heading: var(--font-nourd), "Nourd", sans-serif;
@@ -119,8 +126,17 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-brand-accent);
+    outline: 2px solid var(--focus-ring);
     outline-offset: 3px;
+  }
+
+  /* Dark sections need a light focus ring. */
+  .site-footer,
+  .site-header--overlay,
+  .header-fullscreen-menu,
+  .home-hero-panel,
+  .collection-hero {
+    --focus-ring: #ffffff;
   }
 }
 

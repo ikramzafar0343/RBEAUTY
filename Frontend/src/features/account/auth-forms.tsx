@@ -18,7 +18,7 @@ export function AccountField({
     <label className="account-field">
       <span className="account-field-label">{label}</span>
       {children}
-      {error ? <span className="account-field-error">{error}</span> : null}
+      {error ? <span className="account-field-error" role="alert">{error}</span> : null}
     </label>
   );
 }
@@ -106,6 +106,8 @@ export function AuthPanel({ next, initialMode }: { next: string; initialMode: "s
         <button
           type="button"
           role="tab"
+          id="auth-tab-signin"
+          aria-controls="auth-panel"
           aria-selected={mode === "signin"}
           className="account-auth-tab"
           onClick={() => setMode("signin")}
@@ -115,6 +117,8 @@ export function AuthPanel({ next, initialMode }: { next: string; initialMode: "s
         <button
           type="button"
           role="tab"
+          id="auth-tab-register"
+          aria-controls="auth-panel"
           aria-selected={mode === "register"}
           className="account-auth-tab"
           onClick={() => setMode("register")}
@@ -122,7 +126,7 @@ export function AuthPanel({ next, initialMode }: { next: string; initialMode: "s
           Create account
         </button>
       </div>
-      <div role="tabpanel">{mode === "signin" ? <SignInForm next={next} /> : <SignUpForm next={next} />}</div>
+      <div role="tabpanel" id="auth-panel" aria-labelledby={`auth-tab-${mode}`}>{mode === "signin" ? <SignInForm next={next} /> : <SignUpForm next={next} />}</div>
       <p className="account-auth-note">
         {mode === "signin"
           ? "New here? Create an account to track orders and keep your bag on every device."

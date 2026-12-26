@@ -50,7 +50,7 @@
   }
 
   .product-trust-item svg {
-    @apply shrink-0 text-brand-accent/80;
+    @apply shrink-0 text-accent-text;
   }
 
   .product-tabs-wrap {
@@ -200,7 +200,7 @@
   }
 
   .section-intro-eyebrow {
-    @apply mb-4 block text-xs font-medium uppercase tracking-[0.32em] text-brand-accent md:text-sm;
+    @apply mb-4 block text-xs font-medium uppercase tracking-[0.32em] text-accent-text md:text-sm;
     font-family: var(--font-ui);
   }
 
@@ -211,7 +211,7 @@
   }
 
   .section-intro-description {
-    @apply mx-auto w-full max-w-[36rem] text-base leading-relaxed text-text-sub md:text-lg;
+    @apply w-full max-w-[36rem] text-base leading-relaxed text-text-sub md:text-lg;
     font-family: var(--font-ui);
   }
 
@@ -233,13 +233,17 @@
     }
   }
 
+  .cart-summary .checkout-note {
+    @apply mt-3;
+  }
+
   .cart-summary-label {
     @apply mb-4 text-sm font-semibold text-brand-primary;
     font-family: var(--font-ui);
   }
 
   .cart-summary-actions {
-    @apply mt-8 flex flex-col items-start gap-3;
+    @apply mt-8 flex flex-col items-stretch gap-3;
   }
 
   .cart-items-list {
@@ -247,7 +251,7 @@
   }
 
   .cart-item-card {
-    @apply grid gap-4 border border-brand-border bg-brand-white p-4 md:grid-cols-[7.5rem_minmax(0,1fr)] md:gap-5 md:p-5;
+    @apply grid grid-cols-[5.5rem_minmax(0,1fr)] items-start gap-4 border border-brand-border bg-brand-white p-4 md:grid-cols-[7.5rem_minmax(0,1fr)] md:gap-5 md:p-5;
   }
 
   .cart-item-media {

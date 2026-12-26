@@ -2,7 +2,6 @@
 
 import { useReducedMotion } from "motion/react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { type Ref, useId, useRef, useState } from "react";
 
 import { IconBag, IconClose, IconHeart, IconMenu, IconSearch, IconUser } from "@/components/icons/icons";
@@ -11,6 +10,7 @@ import { heroCtaHref, heroCtaLabel } from "@/constants/brand";
 import { DEFAULT_MEGA_MENUS, type MegaMenuId, type StorefrontMegaMenu, type StorefrontNavLink } from "@/constants/storefront";
 import { HeaderBrand } from "@/features/navigation/header-brand";
 import { HeaderMegaPanel } from "@/features/navigation/header-mega-panel";
+import { HeaderMenuExtras } from "@/features/navigation/header-menu-extras";
 import { HeaderMobileMenu } from "@/features/navigation/header-mobile-menu";
 import {
   formatBadge,
@@ -29,6 +29,7 @@ import { useHeaderScrollState } from "@/features/navigation/use-header-scroll-st
 import { useMobileMenuLock } from "@/features/navigation/use-mobile-menu-lock";
 import { notifyBagOpened } from "@/lib/bag-events";
 import { cn } from "@/lib/cn";
+import { usePublicPathname } from "@/lib/use-public-pathname";
 
 type SiteHeaderProps = {
   cartCount: number;
@@ -72,7 +73,7 @@ export function SiteHeader({
   megaMenus = DEFAULT_MEGA_MENUS,
   navLinks,
 }: SiteHeaderProps) {
-  const pathname = usePathname() ?? "/";
+  const pathname = usePublicPathname();
   const reduceMotion = useReducedMotion();
   const [open, setOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -263,6 +264,17 @@ export function SiteHeader({
         menuId={menuId}
         menuRef={menuRef}
         items={items}
+        extras={
+          <HeaderMenuExtras
+            signedIn={signedIn}
+            wishlistCount={wishlistCount}
+            onNavigate={() => setOpen(false)}
+            onSearch={() => {
+              setOpen(false);
+              setSearchOpen(true);
+            }}
+          />
+        }
         pathname={pathname}
         reduceMotion={reduceMotion}
         onClose={() => setOpen(false)}

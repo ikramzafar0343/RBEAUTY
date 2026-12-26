@@ -1,11 +1,11 @@
 {
-  "name": "MUSAFIR",
-  "short_name": "MUSAFIR",
-  "description": "MUSAFIR — contemporary menswear. Every Journey, Well Dressed.",
+  "name": "RBEAUTY",
+  "short_name": "RBEAUTY",
+  "description": "Clippers, shears, styling products and barber kits for professionals.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#F4F1EB",
-  "theme_color": "#69262B",
+  "background_color": "#FFFFFF",
+  "theme_color": "#111111",
   "icons": [
     {
       "src": "/favicon-192.png?v=4",

@@ -84,13 +84,13 @@
 
   /* Hero */
   .hero-eyebrow {
-    @apply text-[10px] sm:text-[11px] tracking-[0.38em] uppercase text-brand-accent whitespace-nowrap mb-3;
+    @apply text-[10px] sm:text-[11px] tracking-[0.38em] uppercase text-accent-text whitespace-nowrap mb-3;
     font-family: var(--font-body);
     font-weight: 400;
   }
 
   .hero-divider {
-    @apply w-12 sm:w-14 h-px bg-brand-accent block;
+    @apply w-12 sm:w-14 h-px bg-accent-text block;
   }
 
   .hero-brand-name {

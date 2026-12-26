@@ -1,12 +1,13 @@
 "use client";
 
 import { Search } from "lucide-react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
 import { Badge } from "@/features/admin/ui/Badge";
 import { Input } from "@/features/admin/ui/Field";
 import { cn } from "@/lib/cn";
+import { usePublicPathname } from "@/lib/use-public-pathname";
 
 import { ConversationView } from "./ConversationView";
 import { INBOX_TABS, type InboxTabId, REASON_LABEL, relativeTime, STATUS_LABEL } from "./support-model";
@@ -30,7 +31,7 @@ const LIST_POLL_MS = 5_000;
 /** Two-pane inbox: conversation list (tabs + search) and the open chat. Selection lives in `?c=`. */
 export function SupportInbox({ initial, savedReplies }: { initial: InboxRow[]; savedReplies: { id: string; title: string; body: string }[] }) {
   const router = useRouter();
-  const pathname = usePathname();
+  const pathname = usePublicPathname();
   const params = useSearchParams();
   const selected = params.get("c");
   const [shell, shellHeight] = useFillViewport<HTMLDivElement>();
@@ -74,9 +75,9 @@ export function SupportInbox({ initial, savedReplies }: { initial: InboxRow[]; s
     <div
       ref={shell}
       style={{ height: shellHeight ?? undefined }}
-      className="grid h-[calc(100dvh-14rem)] min-h-[360px] grid-rows-[minmax(0,1fr)] overflow-hidden rounded-[12px] border border-(--a-border) bg-(--a-surface) lg:grid-cols-[340px_1fr]"
+      className="grid h-[calc(100dvh-14rem)] min-h-[360px] grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden rounded-[12px] border border-(--a-border) bg-(--a-surface) lg:grid-cols-[340px_minmax(0,1fr)]"
     >
-      <aside className={cn("flex min-h-0 flex-col border-(--a-border) lg:border-r", selected && "hidden lg:flex")}>
+      <aside className={cn("flex min-h-0 min-w-0 flex-col border-(--a-border) lg:border-r", selected && "hidden lg:flex")}>
         <div className="flex flex-col gap-2 border-b border-(--a-border) p-3">
           <div className="relative">
             <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-(--a-fg-3)" />
@@ -136,7 +137,7 @@ export function SupportInbox({ initial, savedReplies }: { initial: InboxRow[]; s
                     </span>
                     <span className="text-[12px] text-(--a-fg-3)">{relativeTime(row.lastMessageAt)}</span>
                   </span>
-                  <span className="truncate text-[12.5px] text-(--a-fg-2)">{row.preview || "—"}</span>
+                  <span className="block max-w-full truncate text-[12.5px] text-(--a-fg-2)">{row.preview || "—"}</span>
                   <span className="flex flex-wrap items-center gap-1.5">
                     <Badge tone={status.tone}>{status.label}</Badge>
                     {row.handoffReason && row.status === "waiting" ? (
@@ -150,7 +151,7 @@ export function SupportInbox({ initial, savedReplies }: { initial: InboxRow[]; s
           })}
         </ul>
       </aside>
-      <section className={cn("flex min-h-0 flex-col", !selected && "hidden lg:flex")}>
+      <section className={cn("flex min-h-0 min-w-0 flex-col", !selected && "hidden lg:flex")}>
         {selected ? (
           <ConversationView key={selected} id={selected} savedReplies={savedReplies} onBack={() => select(null)} onChanged={refreshList} />
         ) : (

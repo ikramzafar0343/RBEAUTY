@@ -8,6 +8,7 @@ import { isMailConfigured } from "@/server/mail/mailer";
 import { configuredWhatsAppProvider } from "@/server/messaging/whatsapp";
 import { DEFAULT_OUTBOX_OPTIONS, processOutboxBatch } from "@/server/notifications/outbox-processor";
 import { cardPaymentService } from "@/server/services/payments/card-payment.service";
+import { refundService } from "@/server/services/payments/refund.service";
 import { processStripeInbox } from "@/server/services/payments/stripe-webhook.service";
 
 /**
@@ -48,7 +49,7 @@ async function outboxLoop(): Promise<void> {
   }
 }
 
-/** Stripe inbox every 2 s; open card payments reconciled (missed webhooks, expiry) every minute. */
+/** Stripe inbox every 2 s; open card payments and refunds without an answer every minute. */
 async function paymentsLoop(): Promise<void> {
   let lastReconcile = 0;
   while (!controller.signal.aborted) {
@@ -62,6 +63,10 @@ async function paymentsLoop(): Promise<void> {
         const reconciled = await cardPaymentService.reconcileOpenAttempts();
         if (reconciled.checked > 0) {
           logger.info(reconciled, "Card payments reconciled");
+        }
+        const refunds = await refundService.reconcilePending();
+        if (refunds.checked > 0) {
+          logger.info(refunds, "Refunds reconciled");
         }
       }
       await pause(OUTBOX_IDLE_MS);

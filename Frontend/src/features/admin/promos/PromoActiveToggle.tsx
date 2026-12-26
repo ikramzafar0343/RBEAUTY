@@ -4,7 +4,9 @@ import * as SwitchPrimitive from "@radix-ui/react-switch";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
+import { callAction } from "@/features/admin/ui/callAction";
 import { ConfirmDialog } from "@/features/admin/ui/Dialog";
+import { notifyFailure } from "@/features/admin/ui/notifyFailure";
 
 import { setPromoActiveAction } from "./actions";
 
@@ -15,12 +17,12 @@ export function PromoActiveToggle({ promoId, code, active }: { promoId: string; 
 
   const apply = (next: boolean) => {
     startTransition(async () => {
-      const result = await setPromoActiveAction(promoId, next);
+      const result = await callAction(() => setPromoActiveAction(promoId, next));
       if (result.ok) {
         toast.success(`${code} ${next ? "activated" : "deactivated"}`);
         setConfirming(false);
       } else {
-        toast.error(result.error);
+        notifyFailure(result);
       }
     });
   };

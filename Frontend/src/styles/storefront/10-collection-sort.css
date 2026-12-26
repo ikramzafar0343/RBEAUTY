@@ -3,7 +3,7 @@
   font-size: 0.82rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--color-brand-olive, #96976c);
+  color: var(--color-text-sub);
 }
 
 .product-stock--out {
@@ -85,21 +85,21 @@
   }
 }
 
-.confirm-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 80;
-  display: grid;
-  place-items: center;
-  padding: 1.5rem;
-  background: color-mix(in srgb, var(--color-brand-primary) 28%, transparent);
+.confirm-dialog::backdrop {
+  background: rgb(17 17 17 / 0.45);
 }
 
 .confirm-dialog {
-  width: min(28rem, 100%);
-  padding: 1.5rem;
+  width: min(28rem, calc(100vw - 2rem));
+  margin: auto;
+  padding: 0;
+  color: var(--color-text-main);
   background: var(--color-brand-bg);
   border: 1px solid var(--color-brand-border);
+}
+
+.confirm-dialog-body {
+  padding: 1.5rem;
 }
 
 .confirm-dialog-title {
@@ -128,11 +128,12 @@
   gap: 0.75rem;
 }
 
+/* Left on wide screens, because the chat button sits bottom right; full width on phones. */
 .cookie-banner {
   position: fixed;
-  right: 1rem;
-  bottom: 1rem;
-  z-index: 70;
+  left: max(1rem, env(safe-area-inset-left));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  z-index: 76;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -153,6 +154,8 @@
 
 .cookie-banner a {
   color: var(--color-brand-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .collection-look-banner {

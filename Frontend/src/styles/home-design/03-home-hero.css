@@ -218,7 +218,8 @@
 
   .home-flow .ritual-finder-submit {
     width: 100%;
-    justify-content: center;
+    justify-content: space-between;
+    padding-right: 1.25rem;
   }
 
   .home-flow .glow-stats {

@@ -213,6 +213,8 @@ export type StorefrontContent = {
   contactLead: string;
   /** Shop WhatsApp / contact phone (local or E.164). */
   supportPhone: string;
+  /** Postal address shown on the contact page and footer; empty hides the row. */
+  supportAddress: string;
   authLoginSrc: string;
   authRegisterSrc: string;
   authAdminSrc: string;

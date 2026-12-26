@@ -15,6 +15,8 @@ export const paymentKeysSchema = z
     publishableKey: secretText.optional(),
     secretKey: secretText.optional(),
     webhookSecret: secretText.optional(),
+    /** The admin accepts that open payments can't be settled, because Stripe rejects the old key. */
+    confirmOpenPayments: z.boolean().optional(),
     version,
   })
   .refine((value) => value.publishableKey ?? value.secretKey ?? value.webhookSecret, { message: "Provide at least one key" });
