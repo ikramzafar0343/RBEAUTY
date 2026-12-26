@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 
 import { signOutAction } from "@/features/account/auth-actions";
+import { usePublicPathname } from "@/lib/use-public-pathname";
 
 const LINKS = [
   { href: "/account", label: "Overview" },
@@ -17,7 +17,7 @@ function isActive(pathname: string, href: string): boolean {
 }
 
 export function AccountNav() {
-  const pathname = usePathname() ?? "/account";
+  const pathname = usePublicPathname();
   return (
     <nav className="account-nav" aria-label="Your account">
       <ul className="account-nav-list">
