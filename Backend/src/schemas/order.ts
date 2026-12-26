@@ -2,40 +2,8 @@ import { z } from "zod";
 
 import { isCustomSize } from "@/constants/catalog";
 import { ORDER_STATUS, PAYMENT_METHODS } from "@/constants/order-status";
+import { deliveryAddressFields } from "@/schemas/address";
 import { paginationSchema, uuidSchema } from "@/schemas/common";
-
-function cleanText(value: string): string {
-  // Strip C0 controls + DEL before checkout persistence.
-  // eslint-disable-next-line no-control-regex -- intentional control-character scrub
-  return value.replace(/[\u0000-\u001F\u007F]/g, "").replace(/[<>]/g, "").trim();
-}
-
-function isCheckoutPhone(value: string): boolean {
-  const digits = value.replace(/\D/g, "");
-  if (digits.startsWith("1") && digits.length === 11) {
-    return true;
-  }
-  if (digits.length === 10 && /^[2-9]/.test(digits)) {
-    return true;
-  }
-  if (digits.startsWith("92") && digits.length === 12 && digits[2] === "3") {
-    return true;
-  }
-  if (digits.startsWith("03") && digits.length === 11) {
-    return true;
-  }
-  return digits.length === 10 && digits.startsWith("3");
-}
-
-function isCheckoutPostal(value: string): boolean {
-  const next = value.toUpperCase().trim();
-  // Pakistan: 5-digit postal code (e.g. Lahore 54000).
-  if (/^\d{5}$/.test(next)) {
-    return true;
-  }
-  // Legacy US / Canadian formats still accepted.
-  return /^\d{5}(-\d{4})?$/.test(next) || /^[A-Z]\d[A-Z][ -]?\d[A-Z]\d$/.test(next);
-}
 
 const hexColor = z
   .string()
@@ -115,40 +83,7 @@ export const checkoutSchema = z.object({
     .min(1, "Enter your email address.")
     .max(254)
     .pipe(z.email("Enter a valid email address.")),
-  phone: z
-    .string()
-    .trim()
-    .min(7, "Enter a phone number.")
-    .max(24, "Phone number is too long.")
-    .refine(isCheckoutPhone, "Enter a valid US, Canadian, or Pakistani mobile number."),
-  fullName: z
-    .string()
-    .trim()
-    .min(2, "Enter your full name.")
-    .max(120)
-    .transform(cleanText)
-    .refine((value) => /^[\p{L}][\p{L}\s.'-]{1,119}$/u.test(value), "Use letters only in your name."),
-  address: z
-    .string()
-    .trim()
-    .min(8, "Enter a complete street address.")
-    .max(300)
-    .transform(cleanText)
-    .refine((value) => /[A-Za-z]/.test(value) && /\d/.test(value), "Include a street name and number."),
-  city: z
-    .string()
-    .trim()
-    .min(2, "Enter your city.")
-    .max(80)
-    .transform(cleanText)
-    .refine((value) => /^[\p{L}][\p{L}\s.'-]{1,79}$/u.test(value), "Enter a valid city name."),
-  postalCode: z
-    .string()
-    .trim()
-    .min(3, "Enter a postal or ZIP code.")
-    .max(12)
-    .transform((value) => value.toUpperCase().replace(/\s+/g, " ").trim())
-    .refine(isCheckoutPostal, "Enter a valid postal or ZIP code."),
+  ...deliveryAddressFields,
   paymentMethod: z.enum([PAYMENT_METHODS.COD, PAYMENT_METHODS.ONLINE]),
   items: z
     .array(
@@ -170,6 +105,8 @@ export const checkoutSchema = z.object({
     .max(40)
     .regex(/^[A-Za-z0-9_-]*$/, "Promo codes use letters and numbers only.")
     .optional(),
+  /** Total the shopper saw. A different price is refused instead of charged. */
+  expectedTotal: z.number().min(0).multipleOf(0.01).optional(),
 });
 
 export const myOrdersQuerySchema = paginationSchema.extend({

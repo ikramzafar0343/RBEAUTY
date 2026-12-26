@@ -16,3 +16,20 @@ export function calculatePromoDiscountMinor(subtotalMinor: number, rule: PromoRu
       : Math.max(0, rule.amountMinor);
   return Math.min(subtotal, discount);
 }
+
+/** Promo start and end dates are whole days in this zone, wherever the server or admin is. */
+export const PROMO_TIME_ZONE = "America/New_York";
+
+/** Today's date (YYYY-MM-DD) for promo validity. */
+export function promoToday(now: Date = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: PROMO_TIME_ZONE, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+}
+
+export type PromoWindow = { readonly startsOn: string | null; readonly endsOn: string | null };
+
+export function promoWindowState(window: PromoWindow, today: string): "scheduled" | "running" | "ended" {
+  if (window.startsOn && today < window.startsOn) {
+    return "scheduled";
+  }
+  return window.endsOn && today > window.endsOn ? "ended" : "running";
+}

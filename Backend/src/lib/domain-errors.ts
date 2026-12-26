@@ -24,10 +24,13 @@ export const domainErrors = {
       ERROR_CODES.VERSION_CONFLICT,
     );
   },
-  outOfStock(title: string): AppError {
-    return new AppError(`Insufficient stock for ${title}`, 409, ERROR_CODES.OUT_OF_STOCK, [
-      { field: "items", message: `Insufficient stock for ${title}` },
-    ]);
+  /** `stock` is what was left just before the attempt; a competing order may have taken more since. */
+  outOfStock(title: string, stock: number): AppError {
+    const message = stock < 1 ? `${title} is sold out.` : `There is not enough stock of ${title}. Lower the quantity in your bag.`;
+    return new AppError(message, 409, ERROR_CODES.OUT_OF_STOCK, [{ field: "items", message }]);
+  },
+  priceChanged(total: string): AppError {
+    return new AppError(`The total of this order is now ${total}.`, 409, ERROR_CODES.PRICE_CHANGED);
   },
   invalidTransition(from: string, to: string): AppError {
     return new AppError(

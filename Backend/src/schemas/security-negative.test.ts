@@ -11,15 +11,16 @@ describe("security negative inputs", () => {
   it("strips / rejects script tags in checkout name", () => {
     const parsed = checkoutSchema.safeParse({
       email: "safe@example.com",
-      phone: "03001234567",
+      phone: "301-555-0123",
       fullName: "<script>alert(1)</script>",
       address: "12 Test Road",
-      city: "Lahore",
-      postalCode: "54000",
+      city: "Germantown",
+      state: "MD",
+      postalCode: "20874",
       paymentMethod: PAYMENT_METHODS.COD,
       items: [{ productId, quantity: 1 }],
     });
-    assert.equal(parsed.success, false);
+    assert.deepEqual([...new Set(parsed.error?.issues.map((issue) => issue.path[0]))], ["fullName"]);
   });
 
   it("rejects oversized product title", () => {

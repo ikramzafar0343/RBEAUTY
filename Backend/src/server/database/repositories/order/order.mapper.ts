@@ -10,7 +10,9 @@ export type OrderSqlRow = {
   email: string;
   phone: string;
   shipping_address: string;
+  shipping_address2: string | null;
   shipping_city: string;
+  shipping_state: string | null;
   shipping_postal_code: string;
   payment_method: string;
   status: string;
@@ -51,8 +53,8 @@ export type OrderItemSqlRow = {
   customization: unknown;
 };
 
-export const ORDER_COLUMNS = `id, order_number, account_id, customer, email, phone, shipping_address, shipping_city,
-  shipping_postal_code, payment_method, status, payment_status, amount_paid, amount_refunded, subtotal, shipping_fee, tax_amount, tax_rate, tax_label, currency, total,
+export const ORDER_COLUMNS = `id, order_number, account_id, customer, email, phone, shipping_address, shipping_address2, shipping_city,
+  shipping_state, shipping_postal_code, payment_method, status, payment_status, amount_paid, amount_refunded, subtotal, shipping_fee, tax_amount, tax_rate, tax_label, currency, total,
   discount_amount, promo_code, tracking_number, tracking_url, notes, cancelled_at, cancellation_reason, version,
   created_at, created_at::text AS created_at_key, updated_at`;
 
@@ -90,7 +92,9 @@ export function toOrder(row: OrderSqlRow, items: readonly OrderItemRecord[]): Or
     phone: row.phone,
     shipping: {
       address: row.shipping_address,
+      address2: row.shipping_address2,
       city: row.shipping_city,
+      state: row.shipping_state,
       postalCode: row.shipping_postal_code,
     },
     paymentMethod: row.payment_method,

@@ -32,7 +32,9 @@ const SHARED = [
   "schemas/auth.ts",
   "schemas/common.ts",
   "schemas/content.ts",
+  "schemas/address.ts",
   "schemas/order.ts",
+  "schemas/promo.ts",
   "schemas/order.test.ts",
 ];
 

@@ -64,7 +64,7 @@ export class StorefrontService {
   }
 
   /** Checkout pricing source: read on the order transaction; a missing row is an outage, not a default. */
-  async getLiveForCheckout(client: PoolClient): Promise<{ commerce: CommerceSettings; supportPhone: string | null }> {
+  async getLiveForCheckout(client?: PoolClient): Promise<{ commerce: CommerceSettings; supportPhone: string | null }> {
     const row = await storefrontRepository.findLive(client);
     if (!row) {
       throw domainErrors.unavailable("Store settings are not configured");

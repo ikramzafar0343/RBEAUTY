@@ -12,6 +12,8 @@ export const US_STATES = {
 
 export type UsStateCode = keyof typeof US_STATES;
 
+export const DELIVERY_COUNTRY = "United States";
+
 export const US_STATE_CODES = Object.keys(US_STATES) as [UsStateCode, ...UsStateCode[]];
 
 export type AddressParts = {
@@ -24,8 +26,27 @@ export type AddressParts = {
   readonly postalCode: string;
 };
 
+/** The last address line, e.g. "Chicago, IL 60612". */
+export function formatCityLine(parts: Pick<AddressParts, "city" | "state" | "postalCode">): string {
+  const region = [parts.state, parts.postalCode].filter(Boolean).join(" ");
+  return [parts.city, region].filter(Boolean).join(", ");
+}
+
 /** One line, e.g. "1600 W Madison St, Apt 4, Chicago, IL 60612". */
 export function formatAddress(parts: AddressParts): string {
-  const region = [parts.state, parts.postalCode].filter(Boolean).join(" ");
-  return [parts.address, parts.address2, parts.city, region].filter(Boolean).join(", ");
+  return [parts.address, parts.address2, formatCityLine(parts)].filter(Boolean).join(", ");
+}
+
+const PHONE_EXTENSION = /\s*(?:,|;)?\s*(?:extension|ext\.?|x|#)\s*(\d{1,6})$/i;
+
+/** US number as "+1 301-555-0123", with " ext. 12" when there is an extension; null when it is not a US number. */
+export function normalizeUsPhone(value: string): string | null {
+  const trimmed = value.trim();
+  const extension = PHONE_EXTENSION.exec(trimmed)?.[1];
+  const main = trimmed.replace(PHONE_EXTENSION, "");
+  const match = /^1?([2-9]\d{2})([2-9]\d{2})(\d{4})$/.exec(main.replace(/\D/g, ""));
+  if (!match || !/^[\d\s().+-]+$/.test(main)) {
+    return null;
+  }
+  return `+1 ${match[1]}-${match[2]}-${match[3]}${extension ? ` ext. ${extension}` : ""}`;
 }

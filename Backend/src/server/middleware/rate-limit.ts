@@ -42,6 +42,8 @@ const FIXED_POLICIES = {
   contact: perWindow(5, 600),
   newsletter: perWindow(5, 600),
   checkout: perWindow(10, 600),
+  /** Checking a promo code before ordering; low, so codes cannot be guessed. */
+  promoQuote: perWindow(20, 300),
   orderLookup: perWindow(10, 600),
   /** Leaving the card payment step (cancels the unpaid order). */
   cardCancel: perWindow(10, 600),

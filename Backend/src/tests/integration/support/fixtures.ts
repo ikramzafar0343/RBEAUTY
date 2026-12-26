@@ -29,6 +29,7 @@ const TRANSACTIONAL_TABLES = [
   "product_image",
   "product_color",
   "product",
+  "promo_redemption",
   "promo_code",
 ];
 
@@ -59,8 +60,8 @@ export const TEST_ACTOR: AuditActor = {
 export async function insertProduct(options: { stock: number; price?: string; status?: string }): Promise<string> {
   const suffix = randomUUID().slice(0, 8).toUpperCase();
   const result = await pool.query<{ id: string }>(
-    `INSERT INTO product (title, slug, sku, category, categories, price, stock, status)
-     VALUES ($1, $2, $3, 'shirts', ARRAY['shirts'], $4, $5, $6) RETURNING id`,
+    `INSERT INTO product (title, slug, sku, category, categories, price, stock, status, sizes)
+     VALUES ($1, $2, $3, 'shirts', ARRAY['shirts'], $4, $5, $6, ARRAY['M']) RETURNING id`,
     [`Test Shirt ${suffix}`, `test-shirt-${suffix.toLowerCase()}`, `IT-${suffix}`, options.price ?? "2500.00", options.stock, options.status ?? "published"],
   );
   const id = result.rows[0]?.id;
@@ -88,16 +89,20 @@ export function checkoutInput(
   lines: ReadonlyArray<{ productId: string; quantity: number }>,
   email = "buyer@example.com",
   paymentMethod: "cod" | "online" = "cod",
+  overrides: Record<string, unknown> = {},
 ): CheckoutInput {
   return checkoutSchema.parse({
     email,
-    phone: "03001234567",
-    fullName: "Ayesha Khan",
-    address: "House 12, Street 4, Gulberg",
-    city: "Lahore",
-    postalCode: "54000",
+    phone: "(301) 555-0123",
+    fullName: "Dana O'Brien",
+    address: "1600 W Madison St",
+    address2: "Apt 4",
+    city: "Chicago",
+    state: "IL",
+    postalCode: "60612",
     paymentMethod,
     items: lines.map((line) => ({ productId: line.productId, quantity: line.quantity, size: "M" })),
+    ...overrides,
   });
 }
 

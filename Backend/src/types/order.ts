@@ -23,7 +23,10 @@ export type OrderRecord = {
   readonly phone: string;
   readonly shipping: {
     readonly address: string;
+    readonly address2: string | null;
     readonly city: string;
+    /** null on orders placed before the store asked for it. */
+    readonly state: string | null;
     readonly postalCode: string;
   };
   readonly paymentMethod: string;

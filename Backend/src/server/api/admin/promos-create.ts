@@ -1,5 +1,5 @@
 import { parseSchema } from "@/lib/parse-schema";
-import { createPromoSchema } from "@/schemas/promo";
+import { promoInputSchema } from "@/schemas/promo";
 import type { RouteDefinition } from "@/server/http/load-routes";
 import type { RequestContext } from "@/server/http/respond";
 import { requirePermission } from "@/server/middleware/authorize";
@@ -13,6 +13,6 @@ export const definition: RouteDefinition = {
 
 export async function handler(ctx: RequestContext) {
   const actor = requirePermission(await authService.getUserFromSession(ctx.sessionToken), "MANAGE_PRODUCTS");
-  const body = parseSchema(createPromoSchema, ctx.body);
+  const body = parseSchema(promoInputSchema, ctx.body);
   return promoService.create(actor, body);
 }

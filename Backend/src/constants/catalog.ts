@@ -131,6 +131,20 @@ export function isCustomSize(size: string | null | undefined): boolean {
   return (size ?? "").trim().toLowerCase() === "custom";
 }
 
+/** Why a size/colour cannot be bought for this product, or null when it can. */
+export function variantProblem(
+  product: { readonly sizes: readonly string[]; readonly colors: ReadonlyArray<{ readonly name: string }> },
+  choice: { readonly size?: string | null | undefined; readonly color?: string | null | undefined },
+): string | null {
+  if (choice.size ? !product.sizes.includes(choice.size) : product.sizes.length > 0) {
+    return choice.size ? `Size ${choice.size} is not available.` : "Choose a size.";
+  }
+  if (choice.color ? !product.colors.some((color) => color.name === choice.color) : product.colors.length > 0) {
+    return choice.color ? `${choice.color} is not available.` : "Choose a color.";
+  }
+  return null;
+}
+
 export const DEFAULT_RETURN_POLICY = `Unused items may be exchanged within 14 days of delivery across Pakistan.
 Shipping and return terms follow the published store policies.
 Payment is cash on delivery unless otherwise shown at checkout.`;

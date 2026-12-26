@@ -1,10 +1,8 @@
 import type { PoolClient } from "pg";
 
-import { PRODUCT_STATUS } from "@/constants/catalog";
-import { calculateOrderTotalsMinor, currencyFractionDigits } from "@/constants/commerce";
-import { decimalToMinor, MAX_MINOR } from "@/constants/money";
+import { calculateOrderTotalsMinor, currencyFractionDigits, formatMoney } from "@/constants/commerce";
+import { majorToMinor, minorToMajor } from "@/constants/money";
 import { ORDER_STATUS, PAYMENT_METHODS, PAYMENT_STATUS } from "@/constants/order-status";
-import { effectivePriceMinor } from "@/constants/pricing";
 import { AppError } from "@/lib/app-error";
 import { canonicalJson } from "@/lib/canonical-json";
 import { sha256Hex } from "@/lib/crypto";
@@ -15,15 +13,14 @@ import {
   IDEMPOTENCY_SCOPES,
   idempotencyRepository,
 } from "@/server/database/repositories/idempotency/idempotency.repository";
-import { type OrderItemWrite, orderRepository, type OrderWrite } from "@/server/database/repositories/order/order.repository";
+import { orderRepository, type OrderWrite } from "@/server/database/repositories/order/order.repository";
 import { outboxRepository } from "@/server/database/repositories/outbox/outbox.repository";
 import { paymentRepository } from "@/server/database/repositories/payment/payment.repository";
 import { paymentSettingsRepository } from "@/server/database/repositories/payment/payment-settings.repository";
-import { productQueries } from "@/server/database/repositories/product/product.queries";
-import { productRepository } from "@/server/database/repositories/product/product.repository";
 import { orderPlacedNotifications } from "@/server/notifications/order-notifications";
+import { reserveLines } from "@/server/services/orders/order-lines";
 import { generateOrderNumber } from "@/server/services/orders/order-number";
-import { promoService } from "@/server/services/promo/promo.service";
+import { promoCheckoutService } from "@/server/services/promo/promo-checkout.service";
 import { storefrontService } from "@/server/services/storefront/storefront.service";
 import type { OrderRecord } from "@/types/order";
 
@@ -38,10 +35,16 @@ const IDEMPOTENCY_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const ORDER_NUMBER_ATTEMPTS = 5;
 const FINGERPRINT_VERSION = 1;
 
-/** Fingerprint of the validated command + acting account, so a key never replays across principals. */
-export function checkoutFingerprint(input: CheckoutInput, accountId: string | null): string {
+/**
+ * Fingerprint of the validated command + acting account, so a key never replays across principals.
+ * `expectedTotal` is a guard, not part of the order: a retry with a refreshed price is the same order.
+ */
+export function checkoutFingerprint({ expectedTotal: _expectedTotal, ...input }: CheckoutInput, accountId: string | null): string {
   return sha256Hex(canonicalJson({ v: FINGERPRINT_VERSION, accountId, input }));
 }
+
+/** Stripe refuses USD charges below $0.50. */
+const MIN_CARD_TOTAL_MINOR = 50;
 
 /** Unpaid card orders hold their stock this long before the reconcile job cancels them. */
 export const CARD_PAYMENT_WINDOW_MS = 30 * 60 * 1000;
@@ -56,70 +59,6 @@ async function assertPaymentMethodAvailable(card: boolean, client: PoolClient): 
       },
     ]);
   }
-}
-
-type ReservedLines = { items: OrderItemWrite[]; subtotalMinor: number };
-
-/**
- * Locks and decrements stock product by product in ascending id order (deterministic lock order
- * prevents deadlocks between concurrent checkouts). Prices come from the locked rows.
- */
-async function reserveLines(input: CheckoutInput, fractionDigits: number, client: PoolClient): Promise<ReservedLines> {
-  const quantities = new Map<string, number>();
-  for (const item of input.items) {
-    quantities.set(item.productId, (quantities.get(item.productId) ?? 0) + item.quantity);
-  }
-  const ids = [...quantities.keys()].sort();
-  const products = new Map((await productQueries.findByIds(ids, client)).map((product) => [product.id, product]));
-  const locked = new Map<string, { name: string; sku: string; priceMinor: number; imageUrl: string | null }>();
-  for (const id of ids) {
-    const product = products.get(id);
-    if (!product) {
-      throw AppError.notFound(`Product not found: ${id}`);
-    }
-    if (product.status !== PRODUCT_STATUS.PUBLISHED) {
-      throw AppError.validation([{ field: "items", message: `${product.title} is not available` }]);
-    }
-    const reserved = await productRepository.reserveStock(id, quantities.get(id) ?? 0, client);
-    if (!reserved) {
-      throw domainErrors.outOfStock(product.title);
-    }
-    locked.set(id, {
-      name: reserved.title,
-      sku: reserved.sku,
-      priceMinor: effectivePriceMinor(
-        decimalToMinor(reserved.price),
-        decimalToMinor(reserved.discount),
-        reserved.discount_type,
-        fractionDigits,
-      ),
-      imageUrl: product.images[0]?.url ?? null,
-    });
-  }
-  let subtotalMinor = 0;
-  const items = input.items.map((item): OrderItemWrite => {
-    const product = locked.get(item.productId);
-    if (!product) {
-      throw new Error("Reserved product missing from lock map");
-    }
-    subtotalMinor += product.priceMinor * item.quantity;
-    return {
-      productId: item.productId,
-      name: product.name,
-      sku: product.sku,
-      quantity: item.quantity,
-      size: item.size ?? null,
-      color: item.color ?? null,
-      colorHex: item.colorHex ?? null,
-      priceMinor: product.priceMinor,
-      imageUrl: product.imageUrl,
-      customization: item.customization ?? null,
-    };
-  });
-  if (subtotalMinor > MAX_MINOR) {
-    throw AppError.validation([{ field: "items", message: "Order total is too large" }]);
-  }
-  return { items, subtotalMinor };
 }
 
 async function insertWithFreshNumber(write: Omit<OrderWrite, "orderNumber">, client: PoolClient): Promise<OrderRecord> {
@@ -161,18 +100,29 @@ export async function checkout(input: CheckoutInput, accountId: string | null, i
       const lines = await reserveLines(input, fractionDigits, client);
       const promoCode = input.promoCode?.trim();
       const promo = promoCode
-        ? await promoService.resolveForCheckout(promoCode, lines.subtotalMinor, commerce.currency, fractionDigits, client)
+        ? await promoCheckoutService.resolveForCheckout(
+            { code: promoCode, email: input.email, subtotalMinor: lines.subtotalMinor, currency: commerce.currency },
+            client,
+          )
         : null;
       const totals = calculateOrderTotalsMinor(lines.subtotalMinor, commerce, promo?.discountMinor ?? 0);
+      if (input.expectedTotal !== undefined && majorToMinor(input.expectedTotal) !== totals.total) {
+        throw domainErrors.priceChanged(formatMoney(minorToMajor(totals.total), commerce.currency));
+      }
+      if (card && totals.total < MIN_CARD_TOTAL_MINOR) {
+        throw AppError.validation([{ field: "paymentMethod", message: "This total is too small to pay by card." }]);
+      }
       const order = await insertWithFreshNumber(
         {
           accountId,
-          customer: input.fullName.trim(),
+          customer: input.fullName,
           email: input.email.toLowerCase().trim(),
-          phone: input.phone.trim(),
-          address: input.address.trim(),
-          city: input.city.trim(),
-          postalCode: input.postalCode.trim(),
+          phone: input.phone,
+          address: input.address,
+          address2: input.address2,
+          city: input.city,
+          state: input.state,
+          postalCode: input.postalCode,
           paymentMethod: card ? PAYMENT_METHODS.ONLINE : PAYMENT_METHODS.COD,
           status: ORDER_STATUS.PENDING,
           paymentStatus: card ? PAYMENT_STATUS.AWAITING_PAYMENT : PAYMENT_STATUS.NOT_REQUIRED,
@@ -190,6 +140,9 @@ export async function checkout(input: CheckoutInput, accountId: string | null, i
         },
         client,
       );
+      if (promo) {
+        await promoCheckoutService.recordUse(promo, order, client);
+      }
       await idempotencyRepository.complete({ scope, key: idempotencyKey, responseBody: order }, client);
       if (card) {
         // Notifications for a card order go out once Stripe confirms the payment (webhook/reconcile).

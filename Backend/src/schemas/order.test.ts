@@ -9,11 +9,12 @@ const productId = "11111111-1111-4111-8111-111111111111";
 function baseCheckout(overrides: Record<string, unknown> = {}) {
   return {
     email: "rider@example.com",
-    phone: "03001234567",
-    fullName: "Ali Khan",
-    address: "12 MM Alam Road",
-    city: "Lahore",
-    postalCode: "54000",
+    phone: "(301) 555-0123",
+    fullName: "Dana Smith",
+    address: "1 Elm St",
+    city: "Germantown",
+    state: "MD",
+    postalCode: "20874",
     paymentMethod: PAYMENT_METHODS.COD,
     items: [{ productId, quantity: 1 }],
     ...overrides,
@@ -21,7 +22,7 @@ function baseCheckout(overrides: Record<string, unknown> = {}) {
 }
 
 describe("checkoutSchema", () => {
-  it("accepts Pakistan COD checkout", () => {
+  it("accepts a US checkout", () => {
     const parsed = checkoutSchema.safeParse(baseCheckout());
     assert.equal(parsed.success, true);
   });
@@ -31,14 +32,11 @@ describe("checkoutSchema", () => {
     assert.equal(checkoutSchema.safeParse(baseCheckout({ paymentMethod: "bitcoin" })).success, false);
   });
 
-  it("rejects invalid Pakistan postal codes", () => {
-    const parsed = checkoutSchema.safeParse(baseCheckout({ postalCode: "NA" }));
-    assert.equal(parsed.success, false);
-  });
-
-  it("accepts 5-digit Pakistan postal codes", () => {
-    const parsed = checkoutSchema.safeParse(baseCheckout({ postalCode: "44000" }));
-    assert.equal(parsed.success, true);
+  it("requires a US state and keeps the optional apartment line", () => {
+    assert.equal(checkoutSchema.safeParse(baseCheckout({ state: "" })).error?.issues[0]?.message, "Choose your state.");
+    assert.equal(checkoutSchema.safeParse(baseCheckout({ state: "PB" })).success, false);
+    assert.equal(checkoutSchema.parse(baseCheckout()).address2, null);
+    assert.equal(checkoutSchema.parse(baseCheckout({ address2: " Apt 4 " })).address2, "Apt 4");
   });
 
   it("rejects XSS-like name characters via clean + refine", () => {

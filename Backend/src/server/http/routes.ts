@@ -44,8 +44,10 @@ import * as adminPaymentsTest from "@/server/api/admin/payments/test";
 import * as adminPaymentsWebhook from "@/server/api/admin/payments/webhook";
 import * as adminProductsGet from "@/server/api/admin/products-get";
 import * as adminPromosCreate from "@/server/api/admin/promos-create";
+import * as adminPromosDelete from "@/server/api/admin/promos-delete";
 import * as adminPromosList from "@/server/api/admin/promos-list";
 import * as adminPromosToggle from "@/server/api/admin/promos-toggle";
+import * as adminPromosUpdate from "@/server/api/admin/promos-update";
 import * as adminStorefrontDiscard from "@/server/api/admin/storefront-discard";
 import * as adminStorefrontDraftGet from "@/server/api/admin/storefront-draft-get";
 import * as adminStorefrontDraftSave from "@/server/api/admin/storefront-draft-save";
@@ -106,6 +108,7 @@ import * as productsList from "@/server/api/products/list";
 import * as productsSearch from "@/server/api/products/search";
 import * as productsSuggest from "@/server/api/products/suggest";
 import * as productsUpdate from "@/server/api/products/update";
+import * as promosQuote from "@/server/api/promos/quote";
 import * as shopCustomLogo from "@/server/api/shop/custom-logo";
 import * as storefrontGet from "@/server/api/storefront/get";
 import * as supportAttachmentsGet from "@/server/api/support/attachments-get";
@@ -164,6 +167,7 @@ export const ROUTES: readonly RegisteredRoute[] = [
 
   // Orders
   registerRoute(ordersCreate, { rateLimit: "checkout", successStatus: 201, checkoutMetric: true }),
+  registerRoute(promosQuote, { rateLimit: "promoQuote" }),
   registerRoute(ordersLookup, { rateLimit: "orderLookup" }),
   registerRoute(ordersList),
   registerRoute(ordersDetails),
@@ -217,6 +221,8 @@ export const ROUTES: readonly RegisteredRoute[] = [
   registerRoute(adminPromosList),
   registerRoute(adminPromosCreate, { successStatus: 201 }),
   registerRoute(adminPromosToggle),
+  registerRoute(adminPromosUpdate),
+  registerRoute(adminPromosDelete),
   registerRoute(adminStorefrontDraftGet),
   registerRoute(adminStorefrontDraftSave, { maxBodyBytes: STOREFRONT_BODY_BYTES }),
   registerRoute(adminStorefrontPublish),

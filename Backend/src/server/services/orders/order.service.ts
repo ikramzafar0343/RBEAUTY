@@ -9,6 +9,7 @@ import { adminAuditRepository, type AuditActor } from "@/server/database/reposit
 import { orderQueries } from "@/server/database/repositories/order/order.queries";
 import { orderRepository } from "@/server/database/repositories/order/order.repository";
 import { productRepository } from "@/server/database/repositories/product/product.repository";
+import { promoRepository } from "@/server/database/repositories/promo/promo.repository";
 import { storefrontService } from "@/server/services/storefront/storefront.service";
 import type { OrderRecord } from "@/types/order";
 
@@ -25,7 +26,10 @@ function orderAuditSummary(order: OrderRecord): Record<string, unknown> {
   };
 }
 
-/** Returns an order's units to stock, in ascending product-id order (same lock order as checkout). */
+/**
+ * Gives back what an order that will not be sent had reserved: its units (in ascending product-id
+ * order, the same lock order as checkout) and its use of a promo code.
+ */
 export async function releaseOrderStock(order: OrderRecord, client: PoolClient): Promise<void> {
   const quantities = new Map<string, number>();
   for (const item of order.items) {
@@ -34,6 +38,7 @@ export async function releaseOrderStock(order: OrderRecord, client: PoolClient):
   for (const productId of [...quantities.keys()].sort()) {
     await productRepository.releaseStock(productId, quantities.get(productId) ?? 0, client);
   }
+  await promoRepository.releaseUse(order.id, client);
 }
 
 async function lockOrder(id: string, client: PoolClient): Promise<OrderRecord> {

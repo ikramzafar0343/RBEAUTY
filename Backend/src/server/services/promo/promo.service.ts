@@ -1,94 +1,103 @@
 import type { PoolClient } from "pg";
 
-import { DISCOUNT_TYPES } from "@/constants/catalog";
-import { formatMoney } from "@/constants/commerce";
-import { decimalToMinor, majorToMinor, minorToDecimal, minorToMajor } from "@/constants/money";
-import { calculatePromoDiscountMinor, type PromoRule } from "@/constants/promo";
+import { majorToMinor, minorToDecimal } from "@/constants/money";
 import { AppError } from "@/lib/app-error";
+import type { PromoInput } from "@/schemas/promo";
 import { withTransaction } from "@/server/database/query";
 import { adminAuditRepository, type AuditActor } from "@/server/database/repositories/audit/admin-audit.repository";
-import { promoRepository, type PromoRow } from "@/server/database/repositories/promo/promo.repository";
-
-export type CheckoutPromo = {
-  code: string;
-  discountMinor: number;
-};
+import { promoRepository, type PromoRow, type PromoWrite } from "@/server/database/repositories/promo/promo.repository";
 
 function promoSummary(row: PromoRow): Record<string, unknown> {
-  return { code: row.code, discountType: row.discount_type, amount: row.amount, minSubtotal: row.min_subtotal, active: row.active };
+  return {
+    code: row.code,
+    discountType: row.discount_type,
+    amount: row.amount,
+    minSubtotal: row.min_subtotal,
+    active: row.active,
+    startsOn: row.starts_on,
+    endsOn: row.ends_on,
+    maxUses: row.max_uses,
+    maxUsesPerCustomer: row.max_uses_per_customer,
+  };
 }
 
-function ruleFor(row: PromoRow): PromoRule {
-  return row.discount_type === DISCOUNT_TYPES.PERCENTAGE
-    ? { kind: "percentage", percent: minorToMajor(decimalToMinor(row.amount)) }
-    : { kind: "fixed", amountMinor: decimalToMinor(row.amount) };
+function toWrite(input: PromoInput): PromoWrite {
+  return {
+    ...input,
+    amount: minorToDecimal(majorToMinor(input.amount)),
+    minSubtotal: minorToDecimal(majorToMinor(input.minSubtotal)),
+  };
 }
 
+async function lockPromo(id: string, client: PoolClient): Promise<PromoRow> {
+  const row = await promoRepository.lockById(id, client);
+  if (!row) {
+    throw AppError.notFound("Promo code not found");
+  }
+  return row;
+}
+
+async function audit(
+  actor: AuditActor,
+  action: string,
+  change: { id: string; before: PromoRow | null; after: PromoRow | null },
+  client: PoolClient,
+): Promise<void> {
+  await adminAuditRepository.record(
+    {
+      actor,
+      action,
+      entityType: "promo",
+      entityId: change.id,
+      before: change.before && promoSummary(change.before),
+      after: change.after && promoSummary(change.after),
+    },
+    client,
+  );
+}
+
+/** Admin side of promo codes; pricing and limits at checkout live in promo-checkout.service.ts. */
 export class PromoService {
   async list() {
     return promoRepository.list();
   }
 
-  async create(actor: AuditActor, input: { code: string; discountType: string; amount: number; minSubtotal: number }) {
+  async create(actor: AuditActor, input: PromoInput): Promise<PromoRow> {
     return withTransaction(async (client) => {
-      const row = await promoRepository.insert(
-        {
-          code: input.code,
-          discountType: input.discountType,
-          amount: minorToDecimal(majorToMinor(input.amount)),
-          minSubtotal: minorToDecimal(majorToMinor(input.minSubtotal)),
-          active: true,
-        },
-        client,
-      );
-      await adminAuditRepository.record(
-        { actor, action: "promo.created", entityType: "promo", entityId: row.id, before: null, after: promoSummary(row) },
-        client,
-      );
-      return row;
+      const after = await promoRepository.insert(toWrite(input), client);
+      await audit(actor, "promo.created", { id: after.id, before: null, after }, client);
+      return after;
     });
   }
 
-  async setActive(actor: AuditActor, id: string, active: boolean) {
+  /** Orders already placed keep the discount they were given. */
+  async update(actor: AuditActor, id: string, input: PromoInput): Promise<PromoRow> {
     return withTransaction(async (client) => {
-      const changed = await promoRepository.setActive(id, active, client);
-      if (!changed) {
-        throw AppError.notFound("Promo code not found");
+      const before = await lockPromo(id, client);
+      const after = await promoRepository.update(id, toWrite(input), client);
+      await audit(actor, "promo.updated", { id, before, after }, client);
+      return after;
+    });
+  }
+
+  async setActive(actor: AuditActor, id: string, active: boolean): Promise<PromoRow> {
+    return withTransaction(async (client) => {
+      const before = await lockPromo(id, client);
+      const after = await promoRepository.setActive(id, active, client);
+      await audit(actor, active ? "promo.activated" : "promo.deactivated", { id, before, after }, client);
+      return after;
+    });
+  }
+
+  /** Only a code that no order used can go; the others are switched off to keep order history. */
+  async remove(actor: AuditActor, id: string): Promise<void> {
+    await withTransaction(async (client) => {
+      const before = await lockPromo(id, client);
+      if (!(await promoRepository.removeUnused(id, client))) {
+        throw AppError.conflict(`${before.code} was used on an order, so it can't be deleted. Turn it off instead.`);
       }
-      await adminAuditRepository.record(
-        {
-          actor,
-          action: active ? "promo.activated" : "promo.deactivated",
-          entityType: "promo",
-          entityId: id,
-          before: promoSummary(changed.before),
-          after: promoSummary(changed.after),
-        },
-        client,
-      );
-      return changed.after;
+      await audit(actor, "promo.deleted", { id, before, after: null }, client);
     });
-  }
-
-  /** Validates a promo on the checkout transaction and prices it in minor units. */
-  async resolveForCheckout(
-    code: string,
-    subtotalMinor: number,
-    currency: string,
-    fractionDigits: number,
-    client: PoolClient,
-  ): Promise<CheckoutPromo> {
-    const row = await promoRepository.findActiveByCode(code, client);
-    if (!row) {
-      throw AppError.validation([{ field: "promoCode", message: "This code is not valid" }]);
-    }
-    const minimum = decimalToMinor(row.min_subtotal);
-    if (subtotalMinor < minimum) {
-      throw AppError.validation([
-        { field: "promoCode", message: `This code applies from ${formatMoney(minorToMajor(minimum), currency)}` },
-      ]);
-    }
-    return { code: row.code, discountMinor: calculatePromoDiscountMinor(subtotalMinor, ruleFor(row), fractionDigits) };
   }
 }
 

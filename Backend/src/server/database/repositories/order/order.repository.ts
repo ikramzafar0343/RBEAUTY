@@ -29,7 +29,9 @@ export type OrderWrite = {
   email: string;
   phone: string;
   address: string;
+  address2: string | null;
   city: string;
+  state: string;
   postalCode: string;
   paymentMethod: string;
   status: string;
@@ -58,8 +60,9 @@ export class OrderRepository {
       `INSERT INTO sales_order (
          order_number, account_id, customer, email, phone, shipping_address, shipping_city,
          shipping_postal_code, payment_method, status, subtotal, shipping_fee, tax_amount,
-         tax_rate, tax_label, currency, total, notes, discount_amount, promo_code, payment_status
-       ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21)
+         tax_rate, tax_label, currency, total, notes, discount_amount, promo_code, payment_status,
+         shipping_address2, shipping_state
+       ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23)
        ON CONFLICT (order_number) WHERE deleted_at IS NULL DO NOTHING
        RETURNING id`,
       [
@@ -84,6 +87,8 @@ export class OrderRepository {
         minorToDecimal(input.discountAmountMinor),
         input.promoCode,
         input.paymentStatus,
+        input.address2,
+        input.state,
       ],
       client,
     );
