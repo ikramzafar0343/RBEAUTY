@@ -5,6 +5,7 @@ import { toast } from "sonner";
 
 import { Badge } from "@/features/admin/ui/Badge";
 import { Button } from "@/features/admin/ui/Button";
+import { callAction, checkListFirst } from "@/features/admin/ui/callAction";
 import { Card, CardBody, CardHeader } from "@/features/admin/ui/Card";
 import { ConfirmButton } from "@/features/admin/ui/ConfirmButton";
 import { Field, Input, Select } from "@/features/admin/ui/Field";
@@ -42,11 +43,11 @@ export function ProvidersPanel({ providers }: { providers: AiProvider[] }) {
   const save = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     startTransition(async () => {
-      const result = await saveProviderAction({
+      const result = await callAction(() => saveProviderAction({
         ...form,
         baseUrl: form.baseUrl.trim() || undefined,
         apiKey: form.apiKey.trim() || undefined,
-      });
+      }), editing ? undefined : checkListFirst("the provider list"));
       if (!result.ok) {
         setErrors(result.fields ?? {});
         notifyFailure(result);
@@ -60,7 +61,7 @@ export function ProvidersPanel({ providers }: { providers: AiProvider[] }) {
 
   const test = (providerId: string) =>
     startTransition(async () => {
-      const result = await testProviderAction(providerId);
+      const result = await callAction(() => testProviderAction(providerId));
       if (!result.ok) {
         notifyFailure(result);
       } else if (result.data.ok) {

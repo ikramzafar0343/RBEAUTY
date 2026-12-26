@@ -6,8 +6,11 @@ import { toast } from "sonner";
 import { formatMoney } from "@/constants/commerce";
 import { refundOrderAction } from "@/features/admin/payments/actions";
 import { Button } from "@/features/admin/ui/Button";
+import { callAction, moneyOutcomeUnknown } from "@/features/admin/ui/callAction";
 import { ConfirmDialog } from "@/features/admin/ui/Dialog";
 import { Field, Input } from "@/features/admin/ui/Field";
+
+import { type RefundAttempt, refundAttemptFor } from "./refundKey";
 
 /** Dollars with at most 2 decimals; null for anything else. */
 function parseAmount(text: string): number | null {
@@ -24,7 +27,8 @@ export function RefundForm({ orderId, maxAmount, currency }: { orderId: string; 
   const id = useId();
   const [amount, setAmount] = useState(maxAmount.toFixed(2));
   const [reason, setReason] = useState("");
-  const [requestKey, setRequestKey] = useState(() => crypto.randomUUID());
+  /** Last try without a known outcome; null once Stripe refunded or refused. */
+  const [attempt, setAttempt] = useState<RefundAttempt | null>(null);
   const [error, setError] = useState<string | undefined>();
   const [confirming, setConfirming] = useState<number | null>(null);
   const [pending, startTransition] = useTransition();
@@ -44,17 +48,19 @@ export function RefundForm({ orderId, maxAmount, currency }: { orderId: string; 
     if (confirming === null) {
       return;
     }
+    const current = refundAttemptFor(attempt, confirming, () => crypto.randomUUID());
+    setAttempt(current);
     startTransition(async () => {
-      const result = await refundOrderAction({ orderId, amount: confirming, reason, requestKey });
+      const result = await callAction(() => refundOrderAction({ orderId, amount: confirming, reason, requestKey: current.key }), moneyOutcomeUnknown("refund"));
       setConfirming(null);
       if (!result.ok) {
         setError(result.fields?.amount ?? result.error);
         if (result.kind === "validation" || result.kind === "conflict") {
-          setRequestKey(crypto.randomUUID());
+          setAttempt(null);
         }
         return;
       }
-      setRequestKey(crypto.randomUUID());
+      setAttempt(null);
       const money = formatMoney(result.data.amount, currency);
       toast.success(result.data.status === "succeeded" ? `${money} refunded` : `Stripe has not confirmed the refund of ${money} yet. Reload this page in a few minutes to see the result.`);
     });
@@ -67,10 +73,7 @@ export function RefundForm({ orderId, maxAmount, currency }: { orderId: string; 
           id={`${id}-amount`}
           inputMode="decimal"
           value={amount}
-          onChange={(event) => {
-            setAmount(event.target.value);
-            setRequestKey(crypto.randomUUID());
-          }}
+          onChange={(event) => setAmount(event.target.value)}
         />
       </Field>
       <Field label="Reason (internal)" htmlFor={`${id}-reason`} optional>

@@ -1,10 +1,10 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
-import { toast } from "sonner";
 
 import { ChatComposer, type ComposerInsertion } from "@/components/support/chat-composer";
 import type { ChatAttachment, StagedFile } from "@/components/support/chat-types";
+import { callAction } from "@/features/admin/ui/callAction";
 import { Select } from "@/features/admin/ui/Field";
 import { notifyFailure } from "@/features/admin/ui/notifyFailure";
 import { cn } from "@/lib/cn";
@@ -59,15 +59,9 @@ export function ReplyBox({
       attempt.current = { content, clientMessageId: crypto.randomUUID() };
     }
     setSending(true);
-    let result: Awaited<ReturnType<typeof replyAction>>;
-    try {
-      result = await replyAction(conversationId, { ...message, clientMessageId: attempt.current.clientMessageId });
-    } catch {
-      toast.error("The reply was not sent: no connection. Your text is still here, try again.");
-      return false;
-    } finally {
-      setSending(false);
-    }
+    const { clientMessageId } = attempt.current;
+    const result = await callAction(() => replyAction(conversationId, { ...message, clientMessageId }));
+    setSending(false);
     if (!result.ok) {
       notifyFailure(result);
       return false;

@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import { CmsImage } from "@/components/media/cms-image";
 import { Button } from "@/features/admin/ui/Button";
+import { notifyUploadFailure } from "@/features/admin/ui/notifyFailure";
 import { cn } from "@/lib/cn";
 import { uploadAdminHeroVideo } from "@/lib/upload-client";
 
@@ -57,7 +58,7 @@ export function HeroVideoField({
     const result = await uploadAdminHeroVideo(file);
     setProcessing(false);
     if ("error" in result) {
-      toast.error(result.error);
+      notifyUploadFailure(result);
       return;
     }
     onChange(result);

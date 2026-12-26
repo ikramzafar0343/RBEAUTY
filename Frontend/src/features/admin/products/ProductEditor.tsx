@@ -7,6 +7,7 @@ import { toast } from "sonner";
 
 import type { ActionFailure } from "@/features/admin/model/actionResult";
 import { Button, ButtonLink } from "@/features/admin/ui/Button";
+import { callAction, checkListFirst } from "@/features/admin/ui/callAction";
 import { ContextualSaveBar } from "@/features/admin/ui/ContextualSaveBar";
 import { notifyFailure } from "@/features/admin/ui/notifyFailure";
 import { PageHeader } from "@/features/admin/ui/Page";
@@ -124,7 +125,7 @@ export function ProductEditor({
     const payload = draftToPayload(draft);
     startSaving(async () => {
       if (!product) {
-        const created = await createProductAction(payload);
+        const created = await callAction(() => createProductAction(payload), checkListFirst("the product list"));
         if (!created.ok) {
           showFailure(created);
           return;
@@ -134,7 +135,7 @@ export function ProductEditor({
         return;
       }
       const base = { version: product.version, stock: product.stock };
-      const result = await updateProductAction(product.id, payload, base, draft.stock !== baseline.stock);
+      const result = await callAction(() => updateProductAction(product.id, payload, base, draft.stock !== baseline.stock));
       if (result.ok) {
         // Keep anything typed (or uploaded) while the save was running.
         setDraft((current) => mergeDraft(draft, current, draftFromProduct(result.data)).draft);
@@ -144,7 +145,7 @@ export function ProductEditor({
         return;
       }
       if (result.kind === "conflict") {
-        const latest = await loadProductAction(product.id);
+        const latest = await callAction(() => loadProductAction(product.id));
         if (latest.ok) {
           const theirs = draftFromProduct(latest.data);
           setClashes(mergeDraft(baseline, draft, theirs).clashes);

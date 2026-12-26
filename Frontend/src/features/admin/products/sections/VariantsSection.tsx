@@ -2,13 +2,13 @@
 
 import { ImagePlus, Loader2, Plus, X } from "lucide-react";
 import { type ChangeEvent, useRef, useState } from "react";
-import { toast } from "sonner";
 
 import { CmsImage } from "@/components/media/cms-image";
 import { Button } from "@/features/admin/ui/Button";
 import { Card, CardBody, CardHeader } from "@/features/admin/ui/Card";
 import { ColorInput } from "@/features/admin/ui/ColorInput";
 import { Input } from "@/features/admin/ui/Field";
+import { notifyUploadFailure } from "@/features/admin/ui/notifyFailure";
 import { uploadAdminMedia } from "@/lib/upload-client";
 
 import { type ColorDraft, isReservedSize, type ProductSectionProps, type UploadTracker } from "../model/productDraft";
@@ -114,7 +114,7 @@ function ColorPhoto({
     onUploadStart(1);
     const result = await uploadAdminMedia(file, { raw: true });
     if ("error" in result) {
-      toast.error(`${file.name}: ${result.error}`);
+      notifyUploadFailure(result, file.name);
     } else {
       onChange(result.url);
     }

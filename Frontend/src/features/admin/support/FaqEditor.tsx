@@ -4,6 +4,7 @@ import { type FormEvent, useId, useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/features/admin/ui/Button";
+import { callAction, checkListFirst } from "@/features/admin/ui/callAction";
 import { Card, CardBody, CardHeader } from "@/features/admin/ui/Card";
 import { ConfirmButton } from "@/features/admin/ui/ConfirmButton";
 import { Field, Input, Textarea } from "@/features/admin/ui/Field";
@@ -26,7 +27,7 @@ export function FaqEditor({ entries, unmatched }: { entries: FaqEntry[]; unmatch
   const save = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     startTransition(async () => {
-      const result = await saveFaqAction({
+      const result = await callAction(() => saveFaqAction({
         ...(draft.id ? { id: draft.id } : {}),
         question: draft.question,
         phrasings: draft.phrasings
@@ -36,7 +37,7 @@ export function FaqEditor({ entries, unmatched }: { entries: FaqEntry[]; unmatch
         answer: draft.answer,
         active: draft.active,
         sortOrder: draft.sortOrder,
-      });
+      }), draft.id ? undefined : checkListFirst("the list of answers"));
       if (!result.ok) {
         setErrors(result.fields ?? {});
         notifyFailure(result);

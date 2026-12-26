@@ -3,7 +3,6 @@
 import { ArrowLeft, ArrowRight, ImagePlus, LoaderCircle, Trash2 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { type ChangeEvent, useId, useState } from "react";
-import { toast } from "sonner";
 
 import { CmsImage } from "@/components/media/cms-image";
 import { PRODUCT_CARD_COATS } from "@/constants/storefront";
@@ -11,6 +10,7 @@ import { Card, CardBody, CardHeader } from "@/features/admin/ui/Card";
 import { ColorInput } from "@/features/admin/ui/ColorInput";
 import { Field } from "@/features/admin/ui/Field";
 import { GlowOverrideField } from "@/features/admin/ui/GlowOverrideField";
+import { notifyUploadFailure } from "@/features/admin/ui/notifyFailure";
 import { Switch } from "@/features/admin/ui/Switch";
 import { uploadAdminMedia } from "@/lib/upload-client";
 
@@ -52,7 +52,7 @@ export function MediaSection({ draft, errors, update, onUploadStart, onUploadEnd
     for (const file of files) {
       const result = await uploadAdminMedia(file, { raw: !cutout });
       if ("error" in result) {
-        toast.error(`${file.name}: ${result.error}`);
+        notifyUploadFailure(result, file.name);
       } else {
         const { url } = result;
         update("images", (current) => [...current, { url, alt: "" }]);

@@ -5,6 +5,7 @@ import { type FormEvent, useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/features/admin/ui/Button";
+import { callAction } from "@/features/admin/ui/callAction";
 import { notifyFailure } from "@/features/admin/ui/notifyFailure";
 
 import { updateProductStockAction } from "./actions";
@@ -40,7 +41,7 @@ export function StockCell({
       return;
     }
     startTransition(async () => {
-      const result = await updateProductStockAction(productId, next, { version, stock });
+      const result = await callAction(() => updateProductStockAction(productId, next, { version, stock }));
       if (result.ok) {
         toast.success(`${title}: ${result.data.stock} in stock`);
         return;

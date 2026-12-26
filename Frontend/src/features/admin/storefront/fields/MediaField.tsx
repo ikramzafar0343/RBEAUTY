@@ -2,10 +2,10 @@
 
 import { ImageOff, LoaderCircle, Trash2, Upload } from "lucide-react";
 import { type ChangeEvent, useId, useState } from "react";
-import { toast } from "sonner";
 
 import { CmsImage } from "@/components/media/cms-image";
 import { Button } from "@/features/admin/ui/Button";
+import { notifyUploadFailure } from "@/features/admin/ui/notifyFailure";
 import { cn } from "@/lib/cn";
 import { asHexColorOrNull, readableTextOn } from "@/lib/hex-color";
 import { toMediaUrl } from "@/lib/media-src";
@@ -74,7 +74,7 @@ export function MediaField({
     const result = await uploadAdminMedia(file, { raw: !showCutoutToggle || !cutout });
     setUploading(false);
     if ("error" in result) {
-      toast.error(result.error);
+      notifyUploadFailure(result);
       return;
     }
     onChange(result.url, result.posterUrl ?? "");

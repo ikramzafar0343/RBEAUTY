@@ -9,6 +9,7 @@ import { PRODUCT_CARD_COATS } from "@/constants/storefront";
 import { MediaField } from "@/features/admin/storefront/fields/MediaField";
 import { ColorField } from "@/features/admin/storefront/fields/TextFields";
 import { Button } from "@/features/admin/ui/Button";
+import { callAction } from "@/features/admin/ui/callAction";
 import { Dialog } from "@/features/admin/ui/Dialog";
 import { Field, Input, Textarea } from "@/features/admin/ui/Field";
 import { GlowOverrideField } from "@/features/admin/ui/GlowOverrideField";
@@ -53,7 +54,7 @@ export function EditCategoryButton({ category }: { category: CategoryRow }) {
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     startTransition(async () => {
-      const result = await updateCategoryAction(category.id, {
+      const result = await callAction(() => updateCategoryAction(category.id, {
         label: label.trim(),
         slug: slug.trim().toLowerCase(),
         description: description.trim(),
@@ -63,7 +64,7 @@ export function EditCategoryButton({ category }: { category: CategoryRow }) {
         glowMode,
         glowColor: glowMode === "custom" ? glowColor : "",
         isActive,
-      });
+      }));
       if (!result.ok) {
         notifyFailure(result);
         return;

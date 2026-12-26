@@ -4,6 +4,7 @@ import { type FormEvent, useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/features/admin/ui/Button";
+import { callAction } from "@/features/admin/ui/callAction";
 import { Field, Input } from "@/features/admin/ui/Field";
 import { notifyFailure } from "@/features/admin/ui/notifyFailure";
 
@@ -26,7 +27,7 @@ export function TrackingForm({
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     startTransition(async () => {
-      const result = await updateOrderTrackingAction(orderId, values);
+      const result = await callAction(() => updateOrderTrackingAction(orderId, values));
       if (result.ok) {
         setErrors({});
         toast.success("Tracking details saved");

@@ -6,6 +6,7 @@ import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/features/admin/ui/Button";
+import { callAction, CHECK_FIRST } from "@/features/admin/ui/callAction";
 import { ConfirmDialog } from "@/features/admin/ui/Dialog";
 import { notifyFailure } from "@/features/admin/ui/notifyFailure";
 
@@ -29,7 +30,7 @@ export function DeleteProductButton({
 
   const confirm = () => {
     startTransition(async () => {
-      const result = await deleteProductAction(productId);
+      const result = await callAction(() => deleteProductAction(productId), CHECK_FIRST);
       if (!result.ok) {
         notifyFailure(result);
         return;

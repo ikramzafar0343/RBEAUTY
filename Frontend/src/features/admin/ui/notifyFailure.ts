@@ -1,6 +1,7 @@
 import { toast } from "sonner";
 
-import type { ActionFailure } from "@/features/admin/model/actionResult";
+import { type ActionFailure, SESSION_EXPIRED_MESSAGE } from "@/features/admin/model/actionResult";
+import type { UploadFailure } from "@/lib/upload-client";
 
 const SESSION_TOAST = "admin-session-expired";
 
@@ -24,5 +25,15 @@ export function notifyFailure(failure: ActionFailure): void {
     notifySessionExpired(failure.error);
     return;
   }
-  toast.error(failure.error);
+  // One toast however often an offline autosave or retry fails.
+  toast.error(failure.error, failure.kind === "unavailable" ? { id: "admin-unavailable" } : undefined);
+}
+
+/** Error toast for a failed upload; `fileName` when several files are uploaded at once. */
+export function notifyUploadFailure(failure: UploadFailure, fileName?: string): void {
+  if (failure.status === 401) {
+    notifySessionExpired(SESSION_EXPIRED_MESSAGE);
+    return;
+  }
+  toast.error(fileName ? `${fileName}: ${failure.error}` : failure.error);
 }
