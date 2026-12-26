@@ -48,15 +48,20 @@ describe("order messages", () => {
     }
   });
 
-  it("names the saved shop number and falls back to the default", () => {
+  it("names the saved shop number, the default when none was ever saved, and no number when it was cleared", () => {
     const texts = (phone: string | null) => [customerOrderMessage(order, phone), orderEmailText(order, "https://shop.example.com", phone), decodeURIComponent(shopOrderAlertEmail(order, phone))];
     for (const text of texts("(301) 555-0199")) {
       assert.match(text, /\+1 301 555 0199/);
       assert.doesNotMatch(text, new RegExp(SUPPORT_PHONE_DIGITS));
     }
     assert.match(orderEmailText(order, "https://shop.example.com", "(301) 555-0199"), /wa\.me\/13015550199/);
-    for (const text of texts("")) {
+    for (const text of texts(null)) {
       assert.ok(text.includes(SUPPORT_PHONE));
+    }
+    for (const text of texts("")) {
+      assert.match(text, /Questions\? Email /);
+      assert.doesNotMatch(text, /WhatsApp:? *(null|,|or\b|\(\))|\(\)/);
+      assert.ok(!text.includes(SUPPORT_PHONE));
     }
   });
 });

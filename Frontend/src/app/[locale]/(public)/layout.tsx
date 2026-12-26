@@ -48,8 +48,9 @@ export default async function PublicLayout({ children }: { children: ReactNode }
       <main id="main-content" className="flex-1">
         {children}
       </main>
-      <SiteFooter content={storefront.content} newsletter={<NewsletterForm />} />
+      {/* Before the footer: on the phone bag and checkout the button is a row at this place. */}
       <ChatWidgetLoader />
+      <SiteFooter content={storefront.content} newsletter={<NewsletterForm />} />
     </div>
   );
 }

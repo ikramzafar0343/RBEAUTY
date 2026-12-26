@@ -3,6 +3,7 @@
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import { useId } from "react";
 
+import { supportPhoneProblem } from "@/constants/site";
 import type { StorefrontRiderGalleryTone } from "@/constants/storefront";
 import { Button } from "@/features/admin/ui/Button";
 import { Field, Select } from "@/features/admin/ui/Field";
@@ -202,7 +203,8 @@ export function FooterSettings({ document, setContent }: SectionEditorProps) {
           type="tel"
           value={content.supportPhone}
           onChange={(v) => setContent("supportPhone", v)}
-          hint="Shown on the contact page, footer and order page. Include the country code, e.g. +1 555 010 0000."
+          error={supportPhoneProblem(content.supportPhone) ?? undefined}
+          hint="Shown on the contact page, footer and order page. Include the country code; leave it empty to hide the phone and WhatsApp."
         />
         <TextAreaField
           label="Store address"

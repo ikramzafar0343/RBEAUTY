@@ -16,7 +16,8 @@ const AUTOSAVE_DELAY_MS = 1_200;
 /** After a failed save, wait longer before retrying on its own. */
 const RETRY_DELAY_MS = 10_000;
 
-export type SaveState = "idle" | "saving" | "error" | "conflict";
+/** `invalid`: a field needs fixing; retrying the same text cannot succeed. */
+export type SaveState = "idle" | "saving" | "error" | "invalid" | "conflict";
 export type BusyAction = "publishing" | "discarding" | null;
 
 /**
@@ -35,6 +36,7 @@ export function useStorefrontDraft(initial: DraftSnapshot) {
   const documentRef = useRef(document);
   const savedJsonRef = useRef(savedJson);
   const versionRef = useRef(initial.version);
+  const rejectedJsonRef = useRef<string | null>(null);
   const inFlightRef = useRef<Promise<boolean> | null>(null);
 
   useEffect(() => {
@@ -70,7 +72,8 @@ export function useStorefrontDraft(initial: DraftSnapshot) {
         setSaveState("idle");
         return true;
       }
-      setSaveState(result.kind === "conflict" ? "conflict" : "error");
+      rejectedJsonRef.current = result.kind === "validation" ? json : null;
+      setSaveState(result.kind === "conflict" ? "conflict" : result.kind === "validation" ? "invalid" : "error");
       if (result.kind !== "conflict") {
         notifyFailure(result);
       }
@@ -87,7 +90,7 @@ export function useStorefrontDraft(initial: DraftSnapshot) {
   }, [markSaved]);
 
   useEffect(() => {
-    if (!dirty || saveState === "conflict" || busy) {
+    if (!dirty || saveState === "conflict" || busy || documentJson === rejectedJsonRef.current) {
       return undefined;
     }
     const timer = window.setTimeout(

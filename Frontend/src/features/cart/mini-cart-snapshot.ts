@@ -38,7 +38,7 @@ export async function buildMiniCartSnapshot(): Promise<MiniCartSnapshot> {
   const [cart, commerce, payments] = await Promise.all([
     resolveCart(),
     orderService.getCommerceSettings(),
-    paymentService.config(),
+    paymentService.displayOptions(),
   ]);
   const onSale = new Set(cart.items);
   const lines = cart.lines.map(({ item, product, problem }): MiniCartLine => ({

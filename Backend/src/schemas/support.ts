@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { emailSchema, uuidSchema } from "@/schemas/common";
+import { emailSchema, searchText, uuidSchema } from "@/schemas/common";
 
 /** Support chat contracts (backend-only; the BFF validates its own copies of the responses). */
 export const SUPPORT_UPLOAD_BODY_BYTES = 14 * 1024 * 1024;
@@ -44,7 +44,7 @@ export const supportIdParamSchema = z.object({ id: uuidSchema });
 
 export const supportInboxQuerySchema = z.object({
   tab: z.enum(["waiting", "mine", "open", "assistant", "resolved"]).default("open"),
-  search: z.string().trim().max(120).default(""),
+  search: z.string().transform((value) => searchText(value, 120)).default(""),
 });
 
 export const staffReplySchema = z

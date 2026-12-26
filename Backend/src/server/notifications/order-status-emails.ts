@@ -2,10 +2,9 @@ import { formatAddress } from "@/constants/address";
 import { brandName } from "@/constants/brand";
 import { formatMoney } from "@/constants/commerce";
 import { ORDER_STATUS, type OrderStatus, PAYMENT_METHODS } from "@/constants/order-status";
-import { formatSupportPhoneDisplay } from "@/constants/site";
 import { sha256Hex } from "@/lib/crypto";
 import { getEnv } from "@/lib/env";
-import { orderItemLines } from "@/server/notifications/order-messages";
+import { contactLine, orderItemLines } from "@/server/notifications/order-messages";
 import { OUTBOX_TOPICS, type OutboxEntry } from "@/server/notifications/outbox-messages";
 import type { OrderRecord } from "@/types/order";
 
@@ -25,7 +24,7 @@ function customerEmail(order: OrderRecord, supportPhone: string | null, input: {
         ...input.body,
         ``,
         `Order status: ${env.APP_URL.replace(/\/$/, "")}/orders/lookup (use this email and order number ${order.orderNumber})`,
-        `Questions? Reply to this email, or call or WhatsApp ${formatSupportPhoneDisplay(supportPhone)}.`,
+        contactLine(supportPhone),
         ``,
         brandName,
       ].join("\n"),

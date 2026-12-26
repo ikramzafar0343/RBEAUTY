@@ -36,6 +36,7 @@ export function TextField({
   placeholder,
   maxLength = 300,
   type = "text",
+  error,
 }: {
   label: string;
   value: string;
@@ -44,12 +45,15 @@ export function TextField({
   placeholder?: string | undefined;
   maxLength?: number | undefined;
   type?: "text" | "url" | "tel" | undefined;
+  error?: string | undefined;
 }) {
   const id = useId();
   return (
-    <Field label={label} htmlFor={id} hint={hint}>
+    <Field label={label} htmlFor={id} hint={hint} error={error}>
       <Input
         id={id}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? `${id}-error` : undefined}
         type={type}
         value={value}
         maxLength={maxLength}

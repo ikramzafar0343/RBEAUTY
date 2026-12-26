@@ -35,7 +35,7 @@ export default async function CartPage({ searchParams }: { searchParams: Promise
     searchParams,
     resolveCart(),
     orderService.getCommerceSettings(),
-    paymentService.config(),
+    paymentService.displayOptions(),
   ]);
   const onSale = new Set(cart.items);
   const lines = cart.lines.map(({ item, product, problem, limit }) => ({

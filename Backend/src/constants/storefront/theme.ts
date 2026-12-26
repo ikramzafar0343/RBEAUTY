@@ -1,5 +1,5 @@
 import { asHex, asRecord } from "@/constants/storefront/coerce";
-import { CONTROL_CONTRAST, firstReadable, readableOn, TEXT_CONTRAST } from "@/constants/storefront/contrast";
+import { CONTROL_CONTRAST, firstReadable, hoverOf, readableOn, TEXT_CONTRAST } from "@/constants/storefront/contrast";
 import { DEFAULT_STOREFRONT_THEME } from "@/constants/storefront/palette";
 import type { StorefrontTheme } from "@/constants/storefront/types";
 
@@ -57,7 +57,7 @@ function actionCss(theme: StorefrontTheme): string {
   const action = firstReadable([theme.accent, theme.primary], theme.bg, CONTROL_CONTRAST);
   const onAction = readableOn(action);
   const accentText = firstReadable([theme.accent, theme.secondary, theme.primary], theme.bg, TEXT_CONTRAST);
-  return `--color-action:${action};--color-on-action:${onAction};--color-action-hover:color-mix(in srgb,${action} 82%,${onAction});--color-accent-text:${accentText};--focus-ring:${action};`;
+  return `--color-action:${action};--color-on-action:${onAction};--color-action-hover:${hoverOf(action, onAction)};--color-accent-text:${accentText};--focus-ring:${action};`;
 }
 
 export function themeToCss(theme: StorefrontTheme): string {

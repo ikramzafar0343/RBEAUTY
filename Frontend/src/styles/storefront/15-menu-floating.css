@@ -70,9 +70,24 @@ html[data-scroll-locked] .support-chat:not(:has(.support-chat-panel)) {
   }
 }
 
+/* Narrow enough to leave the hero button free on tablets. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .cookie-banner {
+    max-width: 23rem;
+  }
+}
+
+/* The chat button shows its label again. */
+@media (min-width: 1700px) {
+  .cookie-banner {
+    right: calc(max(1rem, env(safe-area-inset-right)) + 7rem);
+  }
+}
+
 @media (max-width: 767px) {
   .cookie-banner {
     right: max(1rem, env(safe-area-inset-right));
+    left: max(1rem, env(safe-area-inset-left));
     max-width: none;
   }
 
@@ -86,22 +101,26 @@ html[data-scroll-locked] .support-chat:not(:has(.support-chat-panel)) {
 @media (max-width: 1023px) {
   /*
    * Bag and checkout keep totals and buttons at the right edge, where a floating button would hide
-   * them. There the closed launcher is a row at the end of the page instead.
+   * them. There the closed launcher is a row between the page and the footer instead.
    */
   body:has(.cart-page, .checkout-page) .support-chat:not(:has(.support-chat-panel)) {
     position: static;
     align-items: stretch;
-    padding: 1rem 1.25rem calc(1rem + env(safe-area-inset-bottom) + var(--cookie-notice-space, 0px));
-    background: var(--vd-footer);
+    padding: 0 1.25rem 2rem;
+    background: var(--color-brand-bg);
   }
 
   body:has(.cart-page, .checkout-page) .support-chat:not(:has(.support-chat-panel)) .support-chat-launcher {
     width: 100%;
     justify-content: center;
-    border: 1px solid rgb(255 255 255 / 0.55);
   }
 
   body:has(.cart-page, .checkout-page) .support-chat:not(:has(.support-chat-panel)) .support-chat-launcher-label {
     display: inline;
   }
+}
+
+/* One line also at 1024px, where the header is tightest. */
+.header-pill-cta .vd-pill-cta-label {
+  white-space: nowrap;
 }

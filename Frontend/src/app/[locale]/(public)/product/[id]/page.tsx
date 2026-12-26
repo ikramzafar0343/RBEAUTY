@@ -64,7 +64,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
     productService.list({ category, limit: 8 }),
     readWishlist(),
     getStorefront(),
-    paymentService.config(),
+    paymentService.displayOptions(),
   ]);
   const lookMateIds = storefront.content.matchingLooks
     .filter((look) => look.published && look.productIds.includes(product.id))

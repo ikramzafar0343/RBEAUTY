@@ -1,7 +1,7 @@
 import { brandStoryEnd, brandStoryLead, brandStoryMid, brandStoryPortraitSrc, brandStoryPrimarySrc, brandStorySecondarySrc, footerStatementEnd, footerStatementLead, heroHeadline, heroProductAlt, heroProductSrc, heroSupport, heroVideoMobileSrc, heroVideoPosterSrc, heroVideoSrc } from "@/constants/brand";
 import { DEFAULT_STORE_CARD_GLOW } from "@/constants/card-glow";
 import { RBEAUTY } from "@/constants/rbeauty-assets";
-import { AUTH_BANNERS, BEST_SELLERS, COLLECTION_HEROES, FEATURES, FOOTER_SOCIAL, GLOW_STATS_IMAGE, HOME_FAQ, HOME_FAQ_IMAGE, HOME_FAQ_IMAGE_ALT, NAV_ITEMS, PRODUCT_HIGHLIGHTS, PRODUCT_HIGHLIGHTS_ALT, PRODUCT_HIGHLIGHTS_IMAGE, SHOP_RANGE_CATEGORIES, SUPPORT_EMAIL, SUPPORT_PHONE_LOCAL } from "@/constants/site";
+import { AUTH_BANNERS, BEST_SELLERS, COLLECTION_HEROES, FEATURES, FOOTER_SOCIAL, GLOW_STATS_IMAGE, HOME_FAQ, HOME_FAQ_IMAGE, HOME_FAQ_IMAGE_ALT, NAV_ITEMS, PRODUCT_HIGHLIGHTS, PRODUCT_HIGHLIGHTS_ALT, PRODUCT_HIGHLIGHTS_IMAGE, SHOP_RANGE_CATEGORIES, SUPPORT_EMAIL, SUPPORT_PHONE } from "@/constants/site";
 import { categoryCardColor, DEFAULT_STOREFRONT_THEME, PRODUCT_CARD_COATS } from "@/constants/storefront/palette";
 import type { MegaMenuId, StorefrontContent, StorefrontCustomTack, StorefrontDisciplinesSection, StorefrontMegaMenu, StorefrontNavLink, StorefrontRiderGallery, StorefrontShopCategory } from "@/constants/storefront/types";
 
@@ -258,7 +258,7 @@ export const DEFAULT_STOREFRONT_CONTENT: StorefrontContent = {
     "Your craft. Your station. Your edge.",
   ].join("\n"),
   contactLead: `Questions about an order or a product? Email ${SUPPORT_EMAIL} or WhatsApp us — we are here to help.`,
-  supportPhone: SUPPORT_PHONE_LOCAL,
+  supportPhone: SUPPORT_PHONE,
   supportAddress: "",
   authLoginSrc: AUTH_BANNERS.login.src,
   authRegisterSrc: AUTH_BANNERS.register.src,

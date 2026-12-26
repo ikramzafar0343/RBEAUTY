@@ -2,7 +2,7 @@ import "server-only";
 
 import { z } from "zod";
 
-import { apiRequest, publicApiRead } from "@/lib/api/client";
+import { apiRequest } from "@/lib/api/client";
 import { pathSegment, productIdSchema } from "@/lib/api/path";
 
 const attachmentSchema = z.object({ id: z.string(), fileName: z.string(), mimeType: z.string(), sizeBytes: z.number() });
@@ -80,7 +80,7 @@ const seg = (id: string) => pathSegment(id, productIdSchema);
 
 /** Customer side. `token` is the httpOnly chat cookie, forwarded as a header. */
 export const supportApi = {
-  config: () => publicApiRead("/support/config", configSchema),
+  config: () => apiRequest("GET", "/support/config", { schema: configSchema }),
   poll: (token: string | undefined, after?: string) =>
     apiRequest("GET", `/support/conversation${afterQuery(after)}`, { schema: supportStateSchema, headers: tokenHeader(token) }),
   send: (token: string | undefined, body: unknown) =>

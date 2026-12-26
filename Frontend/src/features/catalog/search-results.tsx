@@ -1,10 +1,12 @@
+import { redirect } from "next/navigation";
+
 import { CatalogEmptyState } from "@/features/catalog/catalog-empty-state";
 import { CollectionSortNav, resolveSort } from "@/features/catalog/collection-sort";
 import { ListingFilters, ListingPager, productCountLabel } from "@/features/catalog/listing-controls";
 import { toCatalogProduct } from "@/features/catalog/map-product";
 import { ProductGrid } from "@/features/catalog/product-grid";
 import { productService } from "@/lib/api/products";
-import { hasListingFilters, type ListingState } from "@/lib/listing-query";
+import { hasListingFilters, lastPageHref, type ListingState } from "@/lib/listing-query";
 import { getStorefront } from "@/lib/storefront";
 import { readWishlist } from "@/lib/wishlist-cookie";
 
@@ -29,6 +31,10 @@ async function Results({ state, query, page }: { state: ListingState; query: str
   ]);
   const { total, totalPages } = result.pagination;
   const pages = totalPages ?? 1;
+  const lastPage = lastPageHref(BASE_PATH, state, page, pages);
+  if (lastPage) {
+    redirect(lastPage);
+  }
   if (result.products.length === 0 && !hasListingFilters(state)) {
     return (
       <CatalogEmptyState

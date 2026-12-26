@@ -162,12 +162,18 @@ export default async function OrderConfirmationPage({ params }: { params: Promis
             </>
           ) : null}
           <p className="order-confirmation-lead">
-            {cancelled ? null : "A confirmation is sent to your WhatsApp and email when messaging is enabled. "}Need help? WhatsApp us on{" "}
-            <a href={whatsappHref} className="order-confirmation-email" target="_blank" rel="noreferrer">
-              {supportDisplay}
-            </a>
-            {" "}
-            or email{" "}
+            {cancelled ? null : "A confirmation is sent to your WhatsApp and email when messaging is enabled. "}Need help?{" "}
+            {whatsappHref ? (
+              <>
+                WhatsApp us on{" "}
+                <a href={whatsappHref} className="order-confirmation-email" target="_blank" rel="noreferrer">
+                  {supportDisplay}
+                </a>{" "}
+                or email{" "}
+              </>
+            ) : (
+              "Email "
+            )}
             <a href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(`Order ${order.orderNumber}`)}`} className="order-confirmation-email">
               {SUPPORT_EMAIL}
             </a>
@@ -199,11 +205,11 @@ export default async function OrderConfirmationPage({ params }: { params: Promis
           ) : cancelled ? (
             <ReturnItemsButton orderNumber={order.orderNumber} />
           ) : null}
-          {cancelled ? null : (
+          {!cancelled && whatsappHref ? (
             <a href={whatsappHref} className="luxury-button-solid" target="_blank" rel="noreferrer">
               WhatsApp {brandName}
             </a>
-          )}
+          ) : null}
           <Link href="/collections/all" className="luxury-button-outline">
             Continue Shopping
           </Link>

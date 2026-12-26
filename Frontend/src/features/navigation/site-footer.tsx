@@ -41,6 +41,7 @@ export function SiteFooter({ content, newsletter }: SiteFooterProps) {
     instagram: content.socialInstagram,
     pinterest: content.socialPinterest,
   };
+  const phoneE164 = supportPhoneE164(content.supportPhone);
   return (
     <footer id="site-footer" className="site-footer vd-footer-trail-host">
       <FooterTrail />
@@ -89,13 +90,15 @@ export function SiteFooter({ content, newsletter }: SiteFooterProps) {
           </ul>
         </div>
         <div className="site-footer-phones">
-          <p className="site-footer-link-title">Call / WhatsApp</p>
+          <p className="site-footer-link-title">{phoneE164 ? "Call / WhatsApp" : "Contact"}</p>
           <ul className="site-footer-link-list">
-            <li>
-              <a href={`tel:${supportPhoneE164(content.supportPhone)}`} className="site-footer-link">
-                {formatSupportPhoneDisplay(content.supportPhone)}
-              </a>
-            </li>
+            {phoneE164 ? (
+              <li>
+                <a href={`tel:${phoneE164}`} className="site-footer-link">
+                  {formatSupportPhoneDisplay(content.supportPhone)}
+                </a>
+              </li>
+            ) : null}
             <li>
               <a href={`mailto:${SUPPORT_EMAIL}`} className="site-footer-link">
                 {SUPPORT_EMAIL}

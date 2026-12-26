@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { slugSchema } from "@/lib/api/path";
 import type { ListingState } from "@/lib/listing-query";
+import { searchText } from "@/schemas/common";
 
 /** A plain GET form submits untouched fields as empty strings. */
 const emptyAsUnset = (value: unknown) => (typeof value === "string" && value.trim() === "" ? undefined : value);
@@ -13,7 +14,10 @@ const collectionQuerySchema = z.object({
   page: z.coerce.number().int().min(1).max(500).optional(),
   sort: z.string().max(20).optional(),
   look: slugSchema.optional(),
-  q: z.preprocess(emptyAsUnset, z.string().trim().max(80).optional()),
+  q: z
+    .string()
+    .transform((value) => searchText(value, 80) || undefined)
+    .optional(),
   min: priceParam,
   max: priceParam,
   stock: z.preprocess(emptyAsUnset, z.literal("in").optional()),
