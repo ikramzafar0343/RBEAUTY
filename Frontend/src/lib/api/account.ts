@@ -56,7 +56,7 @@ export const accountApi = {
   getBag: async () => apiRequest("GET", "/account/bag", { schema: cartStateSchema }),
   putBag: async (state: z.input<typeof cartStateSchema>) =>
     apiRequest("PUT", "/account/bag", { schema: cartStateSchema, body: state }),
-  updateProfile: async (input: { name: string; email: string }) =>
+  updateProfile: async (input: { name: string; email: string; currentPassword?: string | undefined }) =>
     apiRequest("PATCH", "/account/profile", { schema: accountUserSchema, body: input }),
   changePassword: async (input: { currentPassword: string; password: string; confirmPassword: string }) =>
     apiRequest("PATCH", "/account/password", { schema: okSchema, body: input }),

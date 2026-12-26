@@ -14,17 +14,22 @@ const lookupSchema = z.object({ orderNumber: orderNumberSchema, email: emailSche
 
 const NOT_FOUND_MESSAGE = "We could not find an order with that email and number.";
 
-export async function lookupOrderAction(formData: FormData): Promise<{ error?: string; order?: OrderRecord }> {
+/** `values`: what was typed, sent back because React empties the form after an action. */
+export type OrderLookupState = {
+  error?: string;
+  order?: OrderRecord;
+  values?: { orderNumber: string; email: string };
+};
+
+export async function lookupOrderAction(_prev: OrderLookupState, formData: FormData): Promise<OrderLookupState> {
+  const values = { orderNumber: String(formData.get("orderNumber") ?? ""), email: String(formData.get("email") ?? "") };
   try {
-    const input = parseSchema(lookupSchema, {
-      orderNumber: String(formData.get("orderNumber") ?? ""),
-      email: String(formData.get("email") ?? ""),
-    });
-    return { order: await orderService.lookupGuest(input.orderNumber, input.email) };
+    const input = parseSchema(lookupSchema, values);
+    return { order: await orderService.lookupGuest(input.orderNumber, input.email), values };
   } catch (error) {
     if (error instanceof AppError && (error.statusCode === 404 || error.statusCode === 400)) {
-      return { error: NOT_FOUND_MESSAGE };
+      return { error: NOT_FOUND_MESSAGE, values };
     }
-    return { error: toUserErrorMessage(error, "orders.lookup") };
+    return { error: toUserErrorMessage(error, "orders.lookup"), values };
   }
 }

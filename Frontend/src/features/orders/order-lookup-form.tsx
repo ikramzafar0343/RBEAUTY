@@ -2,29 +2,24 @@
 
 import { useActionState } from "react";
 
-import { lookupOrderAction } from "@/features/orders/lookup-actions";
+import { lookupOrderAction, type OrderLookupState } from "@/features/orders/lookup-actions";
 import { OrderSummary } from "@/features/orders/order-summary";
-import type { OrderRecord } from "@/types/order";
-
-type State = { error?: string; order?: OrderRecord };
 
 export function OrderLookupForm({ currency }: { currency: string }) {
-  const [state, action] = useActionState(async (_prev: State, formData: FormData) => {
-    return lookupOrderAction(formData);
-  }, {});
+  const [state, action] = useActionState<OrderLookupState, FormData>(lookupOrderAction, {});
 
   return (
     <div className="space-y-8">
       <form action={action} className="checkout-form space-y-4">
         <label className="auth-field">
           <span className="sr-only">Order number</span>
-          <input name="orderNumber" required placeholder="Order number" className="auth-input" />
+          <input name="orderNumber" required placeholder="Order number" defaultValue={state.values?.orderNumber ?? ""} className="auth-input" />
         </label>
         <label className="auth-field">
           <span className="sr-only">Email</span>
-          <input name="email" type="email" required placeholder="Email used at checkout" className="auth-input" />
+          <input name="email" type="email" required placeholder="Email used at checkout" defaultValue={state.values?.email ?? ""} className="auth-input" />
         </label>
-        {state.error ? <p className="auth-form-error">{state.error}</p> : null}
+        {state.error ? <p role="alert" className="auth-form-error">{state.error}</p> : null}
         <button type="submit" className="luxury-button-solid">
           Find order
         </button>

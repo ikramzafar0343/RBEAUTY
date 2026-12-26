@@ -14,41 +14,42 @@ function AddressForm({ address, onDone }: { address: SavedAddress | null; onDone
     }
   }, [state, onDone]);
   const field = state.fields ?? {};
+  const typed = state.values;
   return (
     <form action={action} className="account-form account-address-form" noValidate>
       {address ? <input type="hidden" name="id" value={address.id} /> : null}
       <div className="account-form-grid">
         <AccountField label="Name for this address" error={field.label}>
-          <input name="label" defaultValue={address?.label ?? "Home"} maxLength={40} className="auth-input" />
+          <input name="label" defaultValue={typed?.label ?? address?.label ?? "Home"} maxLength={40} className="auth-input" />
         </AccountField>
         <AccountField label="Recipient's full name" error={field.fullName}>
-          <input name="fullName" autoComplete="name" defaultValue={address?.fullName ?? ""} className="auth-input" />
+          <input name="fullName" autoComplete="name" defaultValue={typed?.fullName ?? address?.fullName ?? ""} className="auth-input" />
         </AccountField>
         <AccountField label="Phone" error={field.phone}>
-          <input name="phone" type="tel" autoComplete="tel" defaultValue={address?.phone ?? ""} className="auth-input" />
+          <input name="phone" type="tel" autoComplete="tel" defaultValue={typed?.phone ?? address?.phone ?? ""} className="auth-input" />
         </AccountField>
         <AccountField label="Street address" error={field.address}>
           <input
             name="address"
             autoComplete="street-address"
-            defaultValue={address?.address ?? ""}
+            defaultValue={typed?.address ?? address?.address ?? ""}
             className="auth-input"
           />
         </AccountField>
         <AccountField label="City" error={field.city}>
-          <input name="city" autoComplete="address-level2" defaultValue={address?.city ?? ""} className="auth-input" />
+          <input name="city" autoComplete="address-level2" defaultValue={typed?.city ?? address?.city ?? ""} className="auth-input" />
         </AccountField>
         <AccountField label="Postal code" error={field.postalCode}>
           <input
             name="postalCode"
             autoComplete="postal-code"
-            defaultValue={address?.postalCode ?? ""}
+            defaultValue={typed?.postalCode ?? address?.postalCode ?? ""}
             className="auth-input"
           />
         </AccountField>
       </div>
       <label className="account-check">
-        <input type="checkbox" name="isDefault" defaultChecked={address?.isDefault ?? false} />
+        <input type="checkbox" name="isDefault" defaultChecked={typed ? typed.isDefault === "on" : (address?.isDefault ?? false)} />
         Use this address at checkout
       </label>
       <FormError message={state.error} />
