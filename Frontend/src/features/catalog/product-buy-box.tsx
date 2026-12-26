@@ -4,11 +4,12 @@ import { unstable_rethrow } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import { IconBag, IconHeart, IconMinus, IconPlus, IconShield, IconTruck } from "@/components/icons/icons";
-import { isCustomSize } from "@/constants/catalog";
+import { choiceStock, isCustomSize, optionLabel, variantCombinations } from "@/constants/catalog";
 import { formatMoney } from "@/constants/storefront";
 import { buyNowAction } from "@/features/cart/actions";
 import { AddToBagForm } from "@/features/catalog/add-to-bag-form";
 import { CustomSizePanel } from "@/features/catalog/custom-size-panel";
+import { colorForSize, optionAvailability } from "@/features/catalog/option-availability";
 import { showProductImage } from "@/features/catalog/product-view-events";
 import { ShareProduct } from "@/features/catalog/share-product";
 import { SizeGuide } from "@/features/catalog/size-guide";
@@ -16,6 +17,7 @@ import { toggleWishlistAction } from "@/features/wishlist/actions";
 import { notifyToast } from "@/lib/bag-events";
 import { uploadCustomLogo } from "@/lib/upload-client";
 import type { LineCustomization } from "@/schemas/order";
+import type { ProductVariant } from "@/types/product";
 
 export type ProductBuyModel = {
   id: string;
@@ -29,11 +31,15 @@ export type ProductBuyModel = {
   colors: Array<{ name: string; hex: string; imageUrl: string | null }>;
   wished: boolean;
   stock: number;
+  /** Stock per size/colour; empty when the product keeps one number. */
+  variants: ProductVariant[];
 };
 
 export function ProductBuyBox({ product, currency = "USD" }: { product: ProductBuyModel; currency?: string }) {
-  const [size, setSize] = useState(product.sizes[0] ?? "");
-  const [color, setColor] = useState(product.colors[0]?.name ?? "");
+  const first = variantCombinations(product).find((choice) => choiceStock(product, choice) > 0);
+  const [size, setSize] = useState(first?.size ?? product.sizes[0] ?? "");
+  const [color, setColor] = useState(first?.color ?? product.colors[0]?.name ?? "");
+  const [switched, setSwitched] = useState<string | null>(null);
   const [quantity, setQuantity] = useState(1);
   const [customName, setCustomName] = useState("");
   const [customColor, setCustomColor] = useState("");
@@ -45,9 +51,12 @@ export function ProductBuyBox({ product, currency = "USD" }: { product: ProductB
   const [pending, startTransition] = useTransition();
   const hasSale = Boolean(product.originalPrice && product.originalPrice > product.price);
   const volumeLabel = size;
-  const soldOut = product.stock < 1;
-  const maxQty = Math.max(1, Math.min(20, product.stock || 1));
-  const lowStock = product.stock > 0 && product.stock <= 8;
+  const stock = choiceStock(product, { size, color });
+  const soldOut = stock < 1;
+  const maxQty = Math.max(1, Math.min(20, stock));
+  const lowStock = stock > 0 && stock <= 8;
+  // A size is off when no colour of it is left; a colour is off when it is sold out in the chosen size.
+  const availability = optionAvailability(product, size);
   const selectedColor = product.colors.find((item) => item.name === color);
   const customSelected = isCustomSize(size);
   const customReady = !customSelected || customName.trim().length > 0;
@@ -61,6 +70,22 @@ export function ProductBuyBox({ product, currency = "USD" }: { product: ProductB
           notes: customNotes.trim() || null,
         }
       : null;
+
+  function choose(next: { size: string; color: string }, note: string | null) {
+    setSize(next.size);
+    setColor(next.color);
+    setSwitched(note);
+    setQuantity((value) => Math.max(1, Math.min(value, choiceStock(product, next), 20)));
+    const image = next.color === color ? null : product.colors.find((item) => item.name === next.color)?.imageUrl;
+    if (image) {
+      showProductImage(image);
+    }
+  }
+
+  function chooseSize(value: string) {
+    const other = colorForSize(product, value, color);
+    choose({ size: value, color: other }, other === color ? null : `${color} is sold out in ${value}, so ${other} is selected.`);
+  }
 
   async function handleLogoFile(file: File | null) {
     if (!file) {
@@ -97,7 +122,11 @@ export function ProductBuyBox({ product, currency = "USD" }: { product: ProductB
         {volumeLabel ? <p className="product-volume">{volumeLabel}</p> : null}
         <p className="product-sku">{product.sku}</p>
         {soldOut ? <p className="product-stock product-stock--out">Out of stock</p> : null}
-        {lowStock ? <p className="product-stock">Only {product.stock} left</p> : null}
+        {lowStock ? (
+          <p className="product-stock">
+            Only {stock} left{product.variants.length > 0 ? ` in ${optionLabel({ size, color })}` : ""}
+          </p>
+        ) : null}
       </div>
       {product.sizes.length > 0 ? (
         <div className="product-option">
@@ -107,7 +136,9 @@ export function ProductBuyBox({ product, currency = "USD" }: { product: ProductB
               <button
                 key={value}
                 type="button"
-                onClick={() => setSize(value)}
+                aria-pressed={size === value}
+                disabled={availability.soldOutSizes.includes(value)}
+                onClick={() => chooseSize(value)}
                 className={`product-size-btn ${size === value ? "product-size-btn-active" : "product-size-btn-inactive"}`}
               >
                 {value}
@@ -147,12 +178,8 @@ export function ProductBuyBox({ product, currency = "USD" }: { product: ProductB
                 key={item.name}
                 type="button"
                 aria-pressed={color === item.name}
-                onClick={() => {
-                  setColor(item.name);
-                  if (item.imageUrl) {
-                    showProductImage(item.imageUrl);
-                  }
-                }}
+                disabled={availability.soldOutColors.includes(item.name)}
+                onClick={() => choose({ size, color: item.name }, null)}
                 className={`product-size-btn product-color-btn ${color === item.name ? "product-size-btn-active" : "product-size-btn-inactive"}`}
               >
                 <span aria-hidden="true" className="product-color-dot" style={{ backgroundColor: item.hex }} />
@@ -162,6 +189,10 @@ export function ProductBuyBox({ product, currency = "USD" }: { product: ProductB
           </div>
         </div>
       ) : null}
+      {availability.note ? <p className="product-option-note">{availability.note}</p> : null}
+      <p className="product-option-note" role="status">
+        {switched}
+      </p>
       <SizeGuide sizes={product.sizes} />
       <div className="product-option">
         <span className="product-option-label">Quantity</span>

@@ -101,6 +101,7 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
     title: product?.title ?? "Item no longer sold",
     quantity: item.quantity,
     size: item.size ?? null,
+    color: item.color ?? null,
     customization: item.customization ?? null,
     lineTotal: product && onSale.has(item) ? product.effectivePrice * item.quantity : 0,
     problem,
@@ -152,6 +153,7 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
                       <span className="checkout-summary-line-title">
                         {line.title} × {line.quantity}
                         {line.size ? ` · ${line.size}` : ""}
+                        {line.color ? ` · ${line.color}` : ""}
                       </span>
                       <CustomizationDetails customization={line.customization} />
                       {line.problem ? <span className="cart-item-problem">{line.problem}</span> : null}

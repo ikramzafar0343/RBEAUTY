@@ -124,6 +124,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
               colors: product.colors.map((item) => ({ name: item.name, hex: item.hex, imageUrl: item.imageUrl ?? null })),
               wished,
               stock: product.stock,
+              variants: [...product.variants],
             }}
           />
         </div>

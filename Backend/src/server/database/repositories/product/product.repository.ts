@@ -6,7 +6,8 @@ import { query } from "@/server/database/query";
 import { PRODUCT_COLUMNS, type ProductSqlRow } from "@/server/database/repositories/product/product.mapper";
 import { productQueries } from "@/server/database/repositories/product/product.queries";
 import { replaceProductRelations } from "@/server/database/repositories/product/product.relations";
-import type { ProductColor, ProductImage, ProductRecord } from "@/types/product";
+import { productVariantRepository } from "@/server/database/repositories/product/product-variant.repository";
+import type { ProductColor, ProductImage, ProductRecord, ProductVariant } from "@/types/product";
 
 export type ProductWrite = {
   title: string;
@@ -31,6 +32,9 @@ export type ProductWrite = {
   glowColor: string | null;
   bestSeller: boolean;
   stock: number;
+  /** Adds up to `stock`; empty for a single stock number. */
+  variants: readonly ProductVariant[];
+  dismissUnassigned: number;
   status: string;
   images: readonly ProductImage[];
   colors: readonly ProductColor[];
@@ -105,6 +109,7 @@ export class ProductRepository {
       throw new Error("Product insert returned no row");
     }
     await replaceProductRelations(row.id, input.images, input.colors, client);
+    await productVariantRepository.replace(row.id, input.variants, client);
     return reload(row.id, client);
   }
 
@@ -126,6 +131,10 @@ export class ProductRepository {
       return null;
     }
     await replaceProductRelations(id, input.images, input.colors, client);
+    await productVariantRepository.replace(id, input.variants, client);
+    if (input.dismissUnassigned > 0) {
+      await productVariantRepository.moveUnassigned(id, -input.dismissUnassigned, client);
+    }
     return reload(id, client);
   }
 
@@ -153,6 +162,11 @@ export class ProductRepository {
       client,
     );
     return result.rows[0] ?? null;
+  }
+
+  /** Takes the row lock every stock move holds (also for products archived or deleted since the sale). */
+  async lockStock(id: string, client: PoolClient): Promise<void> {
+    await query(`SELECT 1 FROM product WHERE id = $1 FOR UPDATE`, [id], client);
   }
 
   /** Returns stock from a cancelled/deleted order (also for products archived since the sale). */

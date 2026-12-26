@@ -13,6 +13,13 @@ export type ProductColor = {
   readonly imageUrl: string | null;
 };
 
+/** Stock of one size/colour; null when the product has no sizes/no colours. */
+export type ProductVariant = {
+  readonly size: string | null;
+  readonly color: string | null;
+  readonly stock: number;
+};
+
 export type ProductRecord = {
   readonly id: string;
   readonly title: string;
@@ -42,9 +49,12 @@ export type ProductRecord = {
   readonly glowColor: string | null;
   readonly colors: readonly ProductColor[];
   readonly images: readonly ProductImage[];
-  readonly variants: readonly unknown[];
+  /** Stock per combination, adding up to `stock`; empty when the product keeps a single number. */
+  readonly variants: readonly ProductVariant[];
   readonly bestSeller: boolean;
   readonly stock: number;
+  /** Returned units whose size/colour no longer exists; not part of `stock`. */
+  readonly unassignedStock: number;
   readonly lowStockThreshold: number;
   readonly rating: number;
   readonly reviewCount: number;

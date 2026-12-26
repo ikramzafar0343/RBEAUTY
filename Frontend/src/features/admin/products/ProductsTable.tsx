@@ -11,6 +11,7 @@ import type { SerializedProduct } from "@/types/product";
 import { DeleteProductButton } from "./DeleteProductButton";
 import { isLowStock } from "./model/stock";
 import { StockCell } from "./StockCell";
+import { VariantStockCell } from "./VariantStockCell";
 
 function Thumbnail({ product }: { product: SerializedProduct }) {
   const cover = [...product.images].sort((a, b) => a.order - b.order)[0];
@@ -78,7 +79,9 @@ export function ProductsTable({
                 <ProductStatusBadge status={product.status} />
               </Td>
               <Td>
-                {canEditStock ? (
+                {product.variants.length > 0 ? (
+                  <VariantStockCell product={product} href={canEditStock ? `/admin/products/${product.id}` : null} />
+                ) : canEditStock ? (
                   <StockCell
                     productId={product.id}
                     title={product.title}

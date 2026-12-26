@@ -11,9 +11,12 @@ import {
 } from "@/constants/catalog";
 import type { SerializedProduct } from "@/types/product";
 
+import { keepsVariantStock, variantPayload, type VariantStockDraft, type VariantStockPayload } from "./variantDraft";
+
 /** Editable product state. Prices/stock stay strings while typing so inputs never fight the user. */
 /** A colour variant; `imageUrl` is the photo shown when the shopper picks it. */
-export type ColorDraft = { name: string; hex: string; imageUrl: string | null };
+/** `key` stays the same while the colour is renamed: its saved name, or a new id. */
+export type ColorDraft = { key: string; name: string; hex: string; imageUrl: string | null };
 
 /** "Custom" was a placeholder size, not one a shopper can be sent. */
 export function isReservedSize(size: string): boolean {
@@ -37,6 +40,7 @@ export type ProductDraft = {
   discountType: DiscountType;
   discount: string;
   stock: string;
+  variantStock: VariantStockDraft;
   sizes: string[];
   colors: ColorDraft[];
   returnPolicy: string;
@@ -57,11 +61,14 @@ export type ProductPayload = {
   discount: number;
   discountType: DiscountType;
   stock: number;
+  variantStock: VariantStockPayload[] | null;
+  replacesStock: number;
+  dismissUnassigned: number;
   sizes: string[];
   tileColor: string | null;
   glowMode: GlowMode;
   glowColor: string | null;
-  colors: ColorDraft[];
+  colors: Array<Omit<ColorDraft, "key">>;
   images: Array<{ url: string; alt: string; order: number }>;
   description: { intro: string; detail: string; highlights: string[] };
   returnPolicy: string;
@@ -110,6 +117,7 @@ export function draftFromProduct(product: SerializedProduct | null): ProductDraf
       discountType: DISCOUNT_TYPES.PERCENTAGE,
       discount: "",
       stock: "0",
+      variantStock: { tracked: false, edits: {}, returnsHandled: false },
       sizes: [],
       colors: [],
       returnPolicy: DEFAULT_RETURN_POLICY,
@@ -134,8 +142,9 @@ export function draftFromProduct(product: SerializedProduct | null): ProductDraf
     discountType: product.discountType === DISCOUNT_TYPES.FIXED ? DISCOUNT_TYPES.FIXED : DISCOUNT_TYPES.PERCENTAGE,
     discount: discount > 0 ? String(discount) : "",
     stock: String(product.stock),
+    variantStock: { tracked: product.variants.length > 0, edits: {}, returnsHandled: false },
     sizes: [...product.sizes],
-    colors: product.colors.map((color) => ({ name: color.name, hex: color.hex, imageUrl: color.imageUrl ?? null })),
+    colors: product.colors.map((color) => ({ key: color.name, name: color.name, hex: color.hex, imageUrl: color.imageUrl ?? null })),
     returnPolicy: product.returnPolicy || DEFAULT_RETURN_POLICY,
   };
 }
@@ -206,13 +215,17 @@ export function validateDraft(draft: ProductDraft): ProductDraftErrors {
   if (draft.colors.some((color) => !color.name.trim() || !HEX.test(color.hex))) {
     errors.colors = "Every colour needs a name and a hex value like #1f2a44.";
   }
+  if (keepsVariantStock(draft) && new Set(draft.colors.map((color) => color.name.trim())).size < draft.colors.length) {
+    errors.colors = "Give every colour its own name to count its stock.";
+  }
   if (draft.status === PRODUCT_STATUS.PUBLISHED && draft.images.length === 0) {
     errors.images = "Add at least one photo before publishing.";
   }
   return errors;
 }
 
-export function draftToPayload(draft: ProductDraft): ProductPayload {
+/** `product` is the saved copy the draft started from. */
+export function draftToPayload(draft: ProductDraft, product: SerializedProduct | null): ProductPayload {
   const price = toMoney(draft.price);
   const discount = draft.discount.trim() ? toMoney(draft.discount) : 0;
   const compareAt = draft.compareAtPrice.trim() ? toMoney(draft.compareAtPrice) : 0;
@@ -229,7 +242,7 @@ export function draftToPayload(draft: ProductDraft): ProductPayload {
     originalPrice: discount > 0 ? price : compareAt > price ? compareAt : null,
     discount,
     discountType: draft.discountType,
-    stock: toNumber(draft.stock),
+    ...variantPayload(draft, product),
     sizes: draft.sizes,
     tileColor: draft.tileColor || null,
     glowMode: draft.glowMode,

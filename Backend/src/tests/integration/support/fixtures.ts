@@ -28,6 +28,7 @@ const TRANSACTIONAL_TABLES = [
   "sales_order",
   "product_image",
   "product_color",
+  "product_variant",
   "product",
   "promo_redemption",
   "promo_code",

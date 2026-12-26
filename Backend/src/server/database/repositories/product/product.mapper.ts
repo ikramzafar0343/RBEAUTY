@@ -3,7 +3,7 @@ import { toFrontendCategory } from "@/constants/catalog";
 import { decimalToMinor, MINOR_SCALE, minorToMajor } from "@/constants/money";
 import { effectivePriceMinor } from "@/constants/pricing";
 import { resolvePublicAssetSrc } from "@/lib/public-assets";
-import type { ProductColor, ProductImage, ProductRecord, SerializedProduct } from "@/types/product";
+import type { ProductColor, ProductImage, ProductRecord, ProductVariant, SerializedProduct } from "@/types/product";
 
 export type ProductSqlRow = {
   id: string;
@@ -29,6 +29,7 @@ export type ProductSqlRow = {
   glow_color: string | null;
   best_seller: boolean;
   stock: number;
+  unassigned_stock: number;
   low_stock_threshold: number;
   rating: string;
   review_count: number;
@@ -55,7 +56,7 @@ export type ProductColorRow = {
 
 export const PRODUCT_COLUMNS = `id, title, slug, sku, category, categories, price, original_price, discount, discount_type,
   description_intro, description_detail, description_highlights, spec_composition, spec_care, spec_includes,
-  return_policy, sizes, tile_color, glow_mode, glow_color, best_seller, stock, low_stock_threshold, rating, review_count, status, version,
+  return_policy, sizes, tile_color, glow_mode, glow_color, best_seller, stock, unassigned_stock, low_stock_threshold, rating, review_count, status, version,
   created_at, created_at::text AS created_at_key, updated_at`;
 
 function money(value: string): number {
@@ -66,6 +67,7 @@ export function toProductRecord(
   row: ProductSqlRow,
   images: readonly ProductImage[],
   colors: readonly ProductColor[],
+  variants: readonly ProductVariant[],
 ): ProductRecord {
   const price = money(row.price);
   const discount = money(row.discount);
@@ -98,9 +100,10 @@ export function toProductRecord(
     ...asGlowOverride(row.glow_mode, row.glow_color),
     colors,
     images,
-    variants: [],
+    variants,
     bestSeller: row.best_seller,
     stock: Number(row.stock),
+    unassignedStock: Number(row.unassigned_stock),
     lowStockThreshold: Number(row.low_stock_threshold),
     rating: Number(row.rating),
     reviewCount: Number(row.review_count),

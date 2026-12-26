@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect, unstable_rethrow } from "next/navigation";
 
-import { PRODUCT_STATUS, variantProblem } from "@/constants/catalog";
+import { choiceStock, PRODUCT_STATUS, variantProblem } from "@/constants/catalog";
 import { accountApi } from "@/lib/api/account";
 import { orderService } from "@/lib/api/orders";
 import { productService } from "@/lib/api/products";
@@ -126,12 +126,12 @@ export async function buyAgainAction(formData: FormData): Promise<void> {
   let short = false;
   for (const item of order.items) {
     const product = products.find((candidate) => candidate.id === item.productId);
-    if (!product || product.status !== PRODUCT_STATUS.PUBLISHED || product.stock < 1 || variantProblem(product, item)) {
+    if (!product || product.status !== PRODUCT_STATUS.PUBLISHED || choiceStock(product, item) < 1 || variantProblem(product, item)) {
       short = true;
       continue;
     }
     const line = { productId: item.productId, size: item.size, color: item.color, customization: item.customization };
-    const limit = Math.min(product.stock, CHECKOUT_LIMITS.maxQuantity);
+    const limit = Math.min(choiceStock(product, item), CHECKOUT_LIMITS.maxQuantity);
     const existing = cart.items.find((candidate) => sameCartLine(candidate, line));
     short ||= (existing?.quantity ?? 0) + item.quantity > limit;
     if (existing) {

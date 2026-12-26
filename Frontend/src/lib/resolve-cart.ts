@@ -2,7 +2,7 @@ import "server-only";
 
 import { PRODUCT_STATUS } from "@/constants/catalog";
 import { productService } from "@/lib/api/products";
-import { bagLineLimit, bagLineProblem } from "@/lib/bag-line";
+import { bagLineLimit, bagLineProblem, unitsInBag } from "@/lib/bag-line";
 import { type CartItem, readCart } from "@/lib/cart-cookie";
 import type { SerializedProduct } from "@/types/product";
 
@@ -32,13 +32,9 @@ export async function resolveCart(): Promise<ResolvedCart> {
     return { lines: [], items: [], products: new Map(), count: 0 };
   }
   const products = new Map((await productService.getByIds([...new Set(items.map((item) => item.productId))])).map((product) => [product.id, product]));
-  const inBag = new Map<string, number>();
-  for (const item of items) {
-    inBag.set(item.productId, (inBag.get(item.productId) ?? 0) + item.quantity);
-  }
   const lines = items.map((item): ResolvedLine => {
     const product = products.get(item.productId);
-    const total = inBag.get(item.productId) ?? item.quantity;
+    const total = product ? unitsInBag(items, product, item) : item.quantity;
     return {
       item,
       product: product ?? null,

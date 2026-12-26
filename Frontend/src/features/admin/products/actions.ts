@@ -25,6 +25,9 @@ const categorySlug = z
   .min(2)
   .max(60);
 
+const optionName = z.string().trim().min(1).max(40).nullable();
+const variantSchema = z.object({ size: optionName, color: optionName, stock: z.number().int().min(0).max(1_000_000) });
+
 /** Server-side mirror of the API's product contract, so a tampered client can't send arbitrary JSON upstream. */
 const productPayloadSchema: z.ZodType<ProductPayload> = z.object({
   title: z.string().trim().min(2).max(200),
@@ -36,7 +39,11 @@ const productPayloadSchema: z.ZodType<ProductPayload> = z.object({
   originalPrice: money.nullable(),
   discount: money,
   discountType: z.enum([DISCOUNT_TYPES.PERCENTAGE, DISCOUNT_TYPES.FIXED]),
-  stock: z.number().int().min(0).max(1_000_000),
+  // Per size/colour it is a sum; the API enforces the exact limits.
+  stock: z.number().int().min(0).max(900_000_000),
+  variantStock: z.array(variantSchema.extend({ from: variantSchema.nullable() })).min(1).max(900).nullable(),
+  replacesStock: z.number().int().min(0),
+  dismissUnassigned: z.number().int().min(0),
   sizes: z.array(z.string().trim().min(1).max(40)).max(30),
   tileColor: hex.nullable(),
   glowMode: z.enum(GLOW_MODES),

@@ -7,6 +7,7 @@ import {
   type ProductSqlRow,
   toProductRecord,
 } from "@/server/database/repositories/product/product.mapper";
+import { productVariantRepository } from "@/server/database/repositories/product/product-variant.repository";
 import type { ProductColor, ProductImage, ProductRecord } from "@/types/product";
 
 export async function attachProductRelations(
@@ -31,6 +32,7 @@ export async function attachProductRelations(
     [ids],
     client,
   );
+  const variantsByProduct = await productVariantRepository.listByProducts(ids, client);
   const imagesByProduct = new Map<string, ProductImage[]>();
   for (const image of images.rows) {
     const list = imagesByProduct.get(image.product_id) ?? [];
@@ -44,7 +46,7 @@ export async function attachProductRelations(
     colorsByProduct.set(color.product_id, list);
   }
   return rows.map((row) =>
-    toProductRecord(row, imagesByProduct.get(row.id) ?? [], colorsByProduct.get(row.id) ?? []),
+    toProductRecord(row, imagesByProduct.get(row.id) ?? [], colorsByProduct.get(row.id) ?? [], variantsByProduct.get(row.id) ?? []),
   );
 }
 

@@ -131,6 +131,42 @@ export function isCustomSize(size: string | null | undefined): boolean {
   return (size ?? "").trim().toLowerCase() === "custom";
 }
 
+type Choice = { readonly size?: string | null | undefined; readonly color?: string | null | undefined };
+type VariantProduct = {
+  readonly stock: number;
+  readonly variants: ReadonlyArray<{ readonly size: string | null; readonly color: string | null; readonly stock: number }>;
+};
+
+/** Every size and colour combination a product comes in; empty when it has neither. */
+export function variantCombinations(product: {
+  readonly sizes: readonly string[];
+  readonly colors: ReadonlyArray<{ readonly name: string }>;
+}): Array<{ size: string | null; color: string | null }> {
+  if (product.sizes.length === 0 && product.colors.length === 0) {
+    return [];
+  }
+  const sizes = product.sizes.length > 0 ? product.sizes : [null];
+  const colors = product.colors.length > 0 ? product.colors.map((color) => color.name) : [null];
+  return sizes.flatMap((size) => colors.map((color) => ({ size, color })));
+}
+
+export function sameChoice(left: Choice, right: Choice): boolean {
+  return (left.size || null) === (right.size || null) && (left.color || null) === (right.color || null);
+}
+
+/** "M / Black"; empty when the product has no options. */
+export function optionLabel(choice: Choice): string {
+  return [choice.size, choice.color].filter(Boolean).join(" / ");
+}
+
+/** Units left of this size/colour, or of the whole product when it keeps a single stock number. */
+export function choiceStock(product: VariantProduct, choice: Choice): number {
+  if (product.variants.length === 0) {
+    return product.stock;
+  }
+  return product.variants.find((variant) => sameChoice(variant, choice))?.stock ?? 0;
+}
+
 /** Why a size/colour cannot be bought for this product, or null when it can. */
 export function variantProblem(
   product: { readonly sizes: readonly string[]; readonly colors: ReadonlyArray<{ readonly name: string }> },

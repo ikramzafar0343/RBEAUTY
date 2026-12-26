@@ -30,6 +30,7 @@ import { OrganizationSection, StatusSection } from "./sections/OrganizationSecti
 import { PricingSection } from "./sections/PricingSection";
 import { SpecsSection } from "./sections/SpecsSection";
 import { VariantsSection } from "./sections/VariantsSection";
+import { VariantStockSection } from "./sections/VariantStockSection";
 
 /** Where to scroll when a field fails validation. */
 const FIELD_ANCHORS: Partial<Record<ProductDraftField, string>> = {
@@ -41,6 +42,7 @@ const FIELD_ANCHORS: Partial<Record<ProductDraftField, string>> = {
   categories: "product-organization-heading",
   sizes: "product-variants-heading",
   colors: "product-variants-heading",
+  variantStock: "product-variant-stock-heading",
   images: "product-media-heading",
   tileColor: "product-tile-color",
   glowColor: "product-glow-mode",
@@ -101,13 +103,20 @@ export function ProductEditor({
       focusFirstError(found);
       return;
     }
-    const payload = draftToPayload(draft);
+    const payload = draftToPayload(draft, product);
     startSaving(async () => {
       const result = product
         ? await updateProductAction(product.id, payload, product.version)
         : await createProductAction(payload);
       if (result.ok) {
-        setBaseline(draft);
+        // The saved copy arrives with the action's response; typed stock numbers are part of it now.
+        const saved = {
+          ...draft,
+          colors: draft.colors.map((color) => ({ ...color, key: color.name.trim() })),
+          variantStock: { ...draft.variantStock, edits: {}, returnsHandled: false },
+        };
+        setBaseline(saved);
+        setDraft(saved);
         toast.success(isNew ? "Product created" : "Product saved");
         if ("id" in result.data) {
           router.replace(`/admin/products/${result.data.id}`);
@@ -177,8 +186,9 @@ export function ProductEditor({
           <DetailsSection {...sectionProps} />
           <MediaSection {...sectionProps} />
           <PricingSection {...sectionProps} currency={currency} />
-          <InventorySection {...sectionProps} sku={product?.sku ?? null} />
-          <VariantsSection {...sectionProps} />
+          <InventorySection {...sectionProps} sku={product?.sku ?? null} product={product} />
+          <VariantsSection {...sectionProps} product={product} />
+          <VariantStockSection {...sectionProps} product={product} />
           <SpecsSection {...sectionProps} />
         </div>
         <div className="flex flex-col gap-5 lg:sticky lg:top-[calc(var(--a-topbar-h)+20px)]">

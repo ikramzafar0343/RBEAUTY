@@ -97,3 +97,20 @@
 .account-field .auth-input[aria-invalid="true"] {
   border-color: #b42318;
 }
+
+/* Product options that are sold out; the note below them says which and why. */
+.product-size-btn:disabled {
+  cursor: not-allowed;
+  text-decoration: line-through;
+  opacity: 0.5;
+}
+
+.product-option-note {
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  color: var(--color-text-sub);
+}
+
+.product-option-note:empty {
+  display: none;
+}

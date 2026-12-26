@@ -27,6 +27,19 @@ export const productIdParamSchema = z.object({
 
 const productMoney = z.coerce.number().min(0).max(9_999_999_999).multipleOf(0.01);
 
+const variantOption = z.string().trim().min(1).max(40).nullable();
+const variantUnits = z.number().int().min(0).max(1_000_000);
+
+const variantStockSchema = z.object({
+  size: variantOption,
+  color: variantOption,
+  stock: variantUnits,
+  /** The saved combination this number was edited from, as the admin saw it (also after a rename). */
+  from: z.object({ size: variantOption, color: variantOption, stock: z.number().int().min(0) }).nullable().optional(),
+});
+
+export type VariantStockInput = z.infer<typeof variantStockSchema>;
+
 const productFields = z.object({
   title: z.string().trim().min(2).max(200),
   sku: z.string().trim().toUpperCase().min(2).max(40).optional(),
@@ -57,6 +70,12 @@ const productFields = z.object({
     },
     z.number().int().min(0).max(1_000_000).optional(),
   ),
+  /** Stock per size/colour (replaces `stock`); null goes back to a single number. */
+  variantStock: z.array(variantStockSchema).min(1).max(900).nullable().optional(),
+  /** Units the new numbers drop or replace without a `from`; must match what is in stock now. */
+  replacesStock: z.number().int().min(0).optional(),
+  /** Returned units the admin has dealt with. */
+  dismissUnassigned: z.number().int().min(0).optional(),
   bestSeller: z.boolean().optional(),
   status: z.enum(Object.values(PRODUCT_STATUS) as [string, ...string[]]).optional(),
   specifications: z

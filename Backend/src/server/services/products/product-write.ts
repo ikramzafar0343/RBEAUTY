@@ -4,6 +4,7 @@ import { asGlowOverride } from "@/constants/card-glow";
 import { DEFAULT_RETURN_POLICY, DISCOUNT_TYPES, PRODUCT_STATUS } from "@/constants/catalog";
 import type { CreateProductInput } from "@/schemas/product";
 import type { ProductWrite } from "@/server/database/repositories/product/product.repository";
+import { resolveStock } from "@/server/services/products/variant-write";
 import type { ProductRecord, SerializedProduct } from "@/types/product";
 
 export type ProductFields = { readonly [K in keyof CreateProductInput]?: CreateProductInput[K] | undefined };
@@ -35,6 +36,8 @@ export function toProductWrite(payload: ProductFields, slug: string, sku: string
   const specifications = payload.specifications ?? existing?.specifications;
   const categories = productCategories(payload, existing);
   const price = payload.price ?? existing?.price ?? 0;
+  const sizes = resolveSizes(payload, existing);
+  const colors = payload.colors ?? existing?.colors ?? [];
   return {
     title: payload.title ?? existing?.title ?? "",
     slug,
@@ -52,21 +55,22 @@ export function toProductWrite(payload: ProductFields, slug: string, sku: string
     specCare: specifications?.care ?? "",
     specIncludes: specifications?.includes ?? "",
     returnPolicy: (payload.returnPolicy ?? existing?.returnPolicy ?? DEFAULT_RETURN_POLICY).trim() || DEFAULT_RETURN_POLICY,
-    sizes: resolveSizes(payload, existing),
+    sizes,
     tileColor: payload.tileColor === undefined ? (existing?.tileColor ?? null) : payload.tileColor,
     ...asGlowOverride(
       payload.glowMode ?? existing?.glowMode ?? "default",
       payload.glowColor === undefined ? (existing?.glowColor ?? null) : payload.glowColor,
     ),
     bestSeller: payload.bestSeller ?? existing?.bestSeller ?? false,
-    stock: payload.stock ?? existing?.stock ?? 0,
+    ...resolveStock(payload, { sizes, colors }, existing),
+    dismissUnassigned: payload.dismissUnassigned ?? 0,
     status: payload.status ?? existing?.status ?? PRODUCT_STATUS.DRAFT,
     images: (payload.images ?? existing?.images ?? []).map((image, index) => ({
       url: image.url,
       alt: image.alt ?? "",
       order: image.order ?? index,
     })),
-    colors: (payload.colors ?? existing?.colors ?? []).map((color) => ({
+    colors: colors.map((color) => ({
       name: color.name,
       hex: color.hex,
       imageUrl: color.imageUrl ?? null,
@@ -83,6 +87,7 @@ export function productAuditSummary(product: ProductRecord | SerializedProduct):
     discount: product.discount,
     discountType: product.discountType,
     stock: product.stock,
+    ...(product.variants.length > 0 ? { variants: product.variants } : {}),
     status: product.status,
     version: product.version,
   };

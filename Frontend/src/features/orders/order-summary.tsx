@@ -18,7 +18,9 @@ export function OrderSummary({
       <ul className="mt-6 space-y-2 text-sm">
         {order.items.map((item, index) => (
           <li key={`${item.name}-${index}`}>
-            {item.name} × {item.quantity} — {formatMoney(item.price, moneyCurrency)}
+            {item.name}
+            {item.size ? ` · ${item.size}` : ""}
+            {item.color ? ` · ${item.color}` : ""} × {item.quantity} — {formatMoney(item.price, moneyCurrency)}
           </li>
         ))}
       </ul>

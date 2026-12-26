@@ -8,10 +8,13 @@ import { CmsImage } from "@/components/media/cms-image";
 import { Button } from "@/features/admin/ui/Button";
 import { Card, CardBody, CardHeader } from "@/features/admin/ui/Card";
 import { ColorInput } from "@/features/admin/ui/ColorInput";
+import { ConfirmDialog } from "@/features/admin/ui/Dialog";
 import { Input } from "@/features/admin/ui/Field";
 import { uploadAdminMedia } from "@/lib/upload-client";
+import type { SerializedProduct } from "@/types/product";
 
 import { type ColorDraft, isReservedSize, type ProductSectionProps } from "../model/productDraft";
+import { totalUnits, withOptions } from "../model/variantDraft";
 
 const MAX_SIZES = 30;
 const MAX_COLORS = 30;
@@ -134,8 +137,27 @@ function ColorPhoto({ color, index, onChange }: { color: ColorDraft; index: numb
   );
 }
 
-export function VariantsSection({ draft, errors, update }: ProductSectionProps) {
+export function VariantsSection({ draft, errors, update, product }: ProductSectionProps & { product: SerializedProduct | null }) {
   const colors = draft.colors;
+  const [removal, setRemoval] = useState<{ units: number; apply: () => void } | null>(null);
+  /** Adds or removes sizes/colours; asks first when that drops counted stock. */
+  const changeOptions = (next: { sizes: string[] } | { colors: ColorDraft[] }) => {
+    const changed = withOptions(draft, product, next);
+    const units = totalUnits(draft, product) - totalUnits(changed, product);
+    const apply = () => {
+      update("sizes", changed.sizes);
+      // Photos that finished uploading meanwhile stay on their colour.
+      update("colors", (current) => changed.colors.map((color) => current.find((item) => item.key === color.key) ?? color));
+      update("stock", changed.stock);
+      update("variantStock", changed.variantStock);
+      setRemoval(null);
+    };
+    if (units > 0) {
+      setRemoval({ units, apply });
+    } else {
+      apply();
+    }
+  };
   // Functional update: a photo upload finishing later must not undo edits made meanwhile.
   const setColor = (index: number, patch: Partial<ColorDraft>) =>
     update("colors", (current) => current.map((color, i) => (i === index ? { ...color, ...patch } : color)));
@@ -151,7 +173,7 @@ export function VariantsSection({ draft, errors, update }: ProductSectionProps) 
           <legend className="mb-2 text-[13.5px] font-medium">
             Sizes <span className="font-normal text-(--a-fg-3)">(optional)</span>
           </legend>
-          <SizeEditor sizes={draft.sizes} onChange={(sizes) => update("sizes", sizes)} />
+          <SizeEditor sizes={draft.sizes} onChange={(sizes) => changeOptions({ sizes })} />
           {errors.sizes ? (
             <p role="alert" className="text-[12.5px] text-(--a-danger)">
               {errors.sizes}
@@ -164,7 +186,7 @@ export function VariantsSection({ draft, errors, update }: ProductSectionProps) 
           </legend>
           <p className="-mt-1 text-[12.5px] text-(--a-fg-3)">Add a photo to each colour: shoppers see it when they pick that colour.</p>
           {colors.map((color, index) => (
-            <div key={index} className="flex flex-col gap-2 rounded-[10px] border border-(--a-border) p-3">
+            <div key={color.key} className="flex flex-col gap-2 rounded-[10px] border border-(--a-border) p-3">
               <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-start gap-2">
                 <Input
                   aria-label={`Colour ${index + 1} name`}
@@ -178,7 +200,7 @@ export function VariantsSection({ draft, errors, update }: ProductSectionProps) 
                   variant="ghost"
                   size="icon"
                   aria-label={`Remove colour ${index + 1}`}
-                  onClick={() => update("colors", colors.filter((_, i) => i !== index))}
+                  onClick={() => changeOptions({ colors: colors.filter((_, i) => i !== index) })}
                 >
                   <X aria-hidden="true" />
                 </Button>
@@ -196,7 +218,7 @@ export function VariantsSection({ draft, errors, update }: ProductSectionProps) 
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() => update("colors", [...colors, { name: "", hex: "#1f2a44", imageUrl: null }])}
+                onClick={() => changeOptions({ colors: [...colors, { key: `new:${Date.now()}`, name: "", hex: "#1f2a44", imageUrl: null }] })}
               >
                 <Plus aria-hidden="true" />
                 Add colour
@@ -204,6 +226,19 @@ export function VariantsSection({ draft, errors, update }: ProductSectionProps) 
             </div>
           ) : null}
         </fieldset>
+        <ConfirmDialog
+          open={removal !== null}
+          onOpenChange={(open) => {
+            if (!open) {
+              setRemoval(null);
+            }
+          }}
+          title="Remove this option and its stock?"
+          description={`${removal?.units ?? 0} in stock will be taken off the total when you save.`}
+          confirmLabel="Remove"
+          tone="danger"
+          onConfirm={() => removal?.apply()}
+        />
       </CardBody>
     </Card>
   );

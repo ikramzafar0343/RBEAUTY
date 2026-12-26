@@ -4,10 +4,10 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
-import { isCustomSize, PRODUCT_STATUS, variantProblem } from "@/constants/catalog";
+import { choiceStock, isCustomSize, optionLabel, PRODUCT_STATUS, variantProblem } from "@/constants/catalog";
 import { productService } from "@/lib/api/products";
-import { bagLineLimit } from "@/lib/bag-line";
-import { type CartState, fitsCartCookie, readCart, writeCart } from "@/lib/cart-cookie";
+import { bagLineLimit, unitsInBag } from "@/lib/bag-line";
+import { fitsCartCookie, readCart, writeCart } from "@/lib/cart-cookie";
 import { type CartLineIdentity, readCustomizationInput, sameCartLine } from "@/lib/cart-line";
 import { toUserErrorMessage } from "@/lib/errors/action-error";
 import { parseSchema } from "@/lib/parse-schema";
@@ -37,11 +37,6 @@ function readLineIdentity(formData: FormData): CartLineIdentity {
 function limitMessage(stock: number, limit: number, inBag: number): string {
   const reason = limit === CHECKOUT_LIMITS.maxQuantity ? `You can buy up to ${limit} of one item.` : `Only ${stock} left.`;
   return inBag > 0 ? `${reason} Your bag already has ${inBag}.` : reason;
-}
-
-/** Units of one product over all its sizes and colours; they share one stock. */
-function unitsInBag(cart: CartState, productId: string): number {
-  return cart.items.reduce((sum, item) => (item.productId === productId ? sum + item.quantity : sum), 0);
 }
 
 async function applyCartItem(formData: FormData): Promise<CartActionResult> {
@@ -75,11 +70,15 @@ async function applyCartItem(formData: FormData): Promise<CartActionResult> {
   if (variant) {
     return { error: variant };
   }
-  const inBag = unitsInBag(cart, item.productId);
+  const stock = choiceStock(product, item);
+  if (stock < 1) {
+    return { error: `${optionLabel(item)} is sold out. Choose another option.` };
+  }
+  const inBag = unitsInBag(cart.items, product, item);
   const nextQuantity = (existing?.quantity ?? 0) + item.quantity;
-  const limit = bagLineLimit(product, { quantity: existing?.quantity ?? 0 }, inBag);
+  const limit = bagLineLimit(product, { ...identity, quantity: existing?.quantity ?? 0 }, inBag);
   if (nextQuantity > limit) {
-    return { error: limitMessage(product.stock, limit, inBag) };
+    return { error: limitMessage(stock, limit, inBag) };
   }
   if (existing) {
     existing.quantity = nextQuantity;
@@ -123,16 +122,17 @@ export async function updateCartQuantityAction(formData: FormData): Promise<Cart
       return { ok: true };
     }
     const [product] = await productService.getByIds([existing.productId]);
-    if (product?.status !== PRODUCT_STATUS.PUBLISHED || product.stock < 1) {
+    const stock = product ? choiceStock(product, existing) : 0;
+    if (product?.status !== PRODUCT_STATUS.PUBLISHED || stock < 1) {
       refresh();
       return { error: "This item is no longer available." };
     }
-    const limit = bagLineLimit(product, existing, unitsInBag(cart, existing.productId));
+    const limit = bagLineLimit(product, existing, unitsInBag(cart.items, product, existing));
     // Lowering the quantity is always allowed, even while it is still above what is left.
     existing.quantity = quantity < existing.quantity ? quantity : Math.max(1, Math.min(quantity, limit));
     await writeCart(cart);
     return quantity > limit && existing.quantity !== quantity
-      ? { error: `${limitMessage(product.stock, limit, 0)} Your bag has ${existing.quantity}.` }
+      ? { error: `${limitMessage(stock, limit, 0)} Your bag has ${existing.quantity}.` }
       : { ok: true };
   } catch (error) {
     return { error: toUserErrorMessage(error, "cart.quantity") };

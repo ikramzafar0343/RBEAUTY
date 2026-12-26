@@ -8,8 +8,8 @@ import { withTransaction } from "@/server/database/query";
 import { adminAuditRepository, type AuditActor } from "@/server/database/repositories/audit/admin-audit.repository";
 import { orderQueries } from "@/server/database/repositories/order/order.queries";
 import { orderRepository } from "@/server/database/repositories/order/order.repository";
-import { productRepository } from "@/server/database/repositories/product/product.repository";
 import { promoRepository } from "@/server/database/repositories/promo/promo.repository";
+import { releaseLines } from "@/server/services/orders/order-lines";
 import { storefrontService } from "@/server/services/storefront/storefront.service";
 import type { OrderRecord } from "@/types/order";
 
@@ -31,13 +31,7 @@ function orderAuditSummary(order: OrderRecord): Record<string, unknown> {
  * order, the same lock order as checkout) and its use of a promo code.
  */
 export async function releaseOrderStock(order: OrderRecord, client: PoolClient): Promise<void> {
-  const quantities = new Map<string, number>();
-  for (const item of order.items) {
-    quantities.set(item.productId, (quantities.get(item.productId) ?? 0) + item.quantity);
-  }
-  for (const productId of [...quantities.keys()].sort()) {
-    await productRepository.releaseStock(productId, quantities.get(productId) ?? 0, client);
-  }
+  await releaseLines(order.items, client);
   await promoRepository.releaseUse(order.id, client);
 }
 

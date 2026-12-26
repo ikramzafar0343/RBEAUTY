@@ -162,6 +162,7 @@ export function MiniCart({
                   <p className="mini-cart-meta">
                     Qty {line.quantity}
                     {line.size ? ` · ${line.size}` : ""}
+                    {line.color ? ` · ${line.color}` : ""}
                   </p>
                   <CustomizationDetails customization={line.customization} />
                   {line.problem ? <p className="cart-item-problem">{line.problem}</p> : null}
