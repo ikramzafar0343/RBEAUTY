@@ -58,6 +58,15 @@ export type StripeRefund = {
   readonly status: "pending" | "requires_action" | "succeeded" | "failed" | "canceled";
   readonly payment_intent: string | null;
   readonly metadata: Record<string, string>;
+  readonly failure_reason?: string | null;
+};
+
+export type StripeDispute = {
+  readonly id: string;
+  readonly amount: number;
+  readonly status: string;
+  readonly reason: string;
+  readonly payment_intent: string | null;
 };
 
 export type StripeAccount = {
@@ -74,6 +83,8 @@ export type StripeWebhookEndpoint = {
   readonly secret?: string;
   readonly url: string;
 };
+
+type StripeList<T> = { readonly data: readonly T[]; readonly has_more: boolean };
 
 type FormValue = string | number | boolean | readonly string[] | Readonly<Record<string, string>>;
 
@@ -180,6 +191,15 @@ export const stripeApi = {
       },
     }),
 
+  retrieveRefund: (secretKey: string, id: string) =>
+    request<StripeRefund>(secretKey, "GET", `/refunds/${encodeURIComponent(id)}`),
+
+  listRefunds: (secretKey: string, paymentIntentId: string) =>
+    request<StripeList<StripeRefund>>(secretKey, "GET", `/refunds?${encodeStripeForm({ payment_intent: paymentIntentId, limit: 100 })}`),
+
+  listWebhookEndpoints: (secretKey: string) =>
+    request<StripeList<StripeWebhookEndpoint>>(secretKey, "GET", "/webhook_endpoints?limit=100"),
+
   createWebhookEndpoint: (secretKey: string, url: string, events: readonly string[], idempotencyKey: string) =>
     request<StripeWebhookEndpoint>(secretKey, "POST", "/webhook_endpoints", {
       idempotencyKey,
@@ -201,4 +221,5 @@ export const STRIPE_WEBHOOK_EVENTS = [
   "refund.updated",
   "refund.failed",
   "charge.dispute.created",
+  "charge.dispute.closed",
 ] as const;

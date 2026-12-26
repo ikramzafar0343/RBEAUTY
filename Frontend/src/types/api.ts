@@ -20,6 +20,8 @@ export const ERROR_CODES = {
   UPSTREAM_TIMEOUT: "UPSTREAM_TIMEOUT",
   /** Frontend-only: the upstream API was unreachable or answered with an invalid payload. */
   UPSTREAM_INVALID: "UPSTREAM_INVALID",
+  /** Stripe refused or did not answer; the message is written for the admin. */
+  PAYMENT_PROVIDER: "PAYMENT_PROVIDER",
   INTERNAL: "INTERNAL",
 } as const;
 

@@ -13,14 +13,6 @@ import {
 import type { Pagination } from "@/types/api";
 import type { OrderItemRecord, OrderRecord } from "@/types/order";
 
-export type OrderSummary = {
-  orders: number;
-  revenue: number;
-  aov: number;
-  byStatus: Array<{ status: string; count: number }>;
-  topSkus: Array<{ sku: string; name: string; units: number; revenue: number }>;
-};
-
 /** Read side of the order feature. */
 export class OrderQueries {
   /** One batched item query per page (no N+1). */
@@ -124,45 +116,6 @@ export class OrderQueries {
     const last = pageRows[pageRows.length - 1];
     const nextCursor = hasExtra && last ? encodeCursor(last.created_at_key, last.id) : null;
     return { orders, pagination: paginate(page, limit, total, nextCursor) };
-  }
-
-  async summarize(): Promise<OrderSummary> {
-    const totals = await query<{ orders: string; revenue: string; aov: string }>(
-      `SELECT COUNT(*)::text AS orders,
-              COALESCE(SUM(total), 0)::text AS revenue,
-              COALESCE(ROUND(AVG(total), 2), 0)::text AS aov
-       FROM sales_order
-       WHERE deleted_at IS NULL AND status <> 'cancelled'`,
-    );
-    const statusRows = await query<{ status: string; count: string }>(
-      `SELECT status, COUNT(*)::text AS count
-       FROM sales_order
-       WHERE deleted_at IS NULL
-       GROUP BY status
-       ORDER BY COUNT(*) DESC`,
-    );
-    const skuRows = await query<{ sku: string; name: string; units: string; revenue: string }>(
-      `SELECT i.sku, i.name, SUM(i.quantity)::text AS units, COALESCE(SUM(i.price * i.quantity), 0)::text AS revenue
-       FROM sales_order_item i
-       INNER JOIN sales_order o ON o.id = i.sales_order_id
-       WHERE o.deleted_at IS NULL AND o.status <> 'cancelled'
-       GROUP BY i.sku, i.name
-       ORDER BY SUM(i.quantity) DESC
-       LIMIT 8`,
-    );
-    const row = totals.rows[0];
-    return {
-      orders: Number(row?.orders ?? 0),
-      revenue: Number(row?.revenue ?? 0),
-      aov: Number(row?.aov ?? 0),
-      byStatus: statusRows.rows.map((item) => ({ status: item.status, count: Number(item.count) })),
-      topSkus: skuRows.rows.map((item) => ({
-        sku: item.sku,
-        name: item.name,
-        units: Number(item.units),
-        revenue: Number(item.revenue),
-      })),
-    };
   }
 }
 

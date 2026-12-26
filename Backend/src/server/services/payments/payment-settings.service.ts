@@ -12,10 +12,9 @@ import {
   paymentSettingsRepository,
   type PaymentSettingsRow,
 } from "@/server/database/repositories/payment/payment-settings.repository";
+import { providerError, withProviderAnswer } from "@/server/payments/provider-answer";
 import { STRIPE_WEBHOOK_EVENTS, stripeApi, StripeApiError } from "@/server/payments/stripe-client";
-import { ERROR_CODES } from "@/types/api";
-
-export type StripeMode = "test" | "live";
+import { modeOf, type PaymentKeysInput, planKeyChange, type StripeMode } from "@/server/services/payments/payment-keys";
 
 export type PaymentSettingsView = {
   readonly codEnabled: boolean;
@@ -30,6 +29,8 @@ export type PaymentSettingsView = {
   readonly accountName: string;
   readonly verifiedAt: string | null;
   readonly version: number;
+  /** What a key change switched off or on, in words for the admin. Only on the answer to that save. */
+  readonly notices?: readonly string[];
 };
 
 export type PublicPaymentConfig = {
@@ -37,14 +38,6 @@ export type PublicPaymentConfig = {
   readonly cardEnabled: boolean;
   readonly publishableKey: string | null;
 };
-
-const PUBLISHABLE = /^pk_(test|live)_[A-Za-z0-9]{10,200}$/;
-const SECRET = /^(sk|rk)_(test|live)_[A-Za-z0-9]{10,200}$/;
-const WEBHOOK = /^whsec_[A-Za-z0-9+/=]{10,200}$/;
-
-function modeOf(key: string): StripeMode | null {
-  return /_(test)_/.test(key) ? "test" : /_(live)_/.test(key) ? "live" : null;
-}
 
 export function stripeWebhookUrl(): string {
   return `${getEnv().APP_URL.replace(/\/$/, "")}/webhooks/stripe`;
@@ -106,6 +99,22 @@ async function save(actor: AuditActor, version: number, action: string, patch: P
   });
 }
 
+/**
+ * Deletes earlier endpoints for this store's URL: their events are signed with a secret the store no
+ * longer has. The new endpoint already works, so a failure here is only logged.
+ */
+async function removeOldEndpoints(secretKey: string, input: { keep: string; url: string; previousId: string | null }): Promise<void> {
+  try {
+    const existing = await stripeApi.listWebhookEndpoints(secretKey);
+    const old = existing.data.filter((item) => item.id !== input.keep && (item.url === input.url || item.id === input.previousId));
+    for (const item of old) {
+      await stripeApi.deleteWebhookEndpoint(secretKey, item.id);
+    }
+  } catch (error) {
+    logger.warn({ err: error instanceof Error ? error.message : String(error) }, "Old Stripe webhook endpoints not deleted");
+  }
+}
+
 export const paymentSettingsService = {
   async view(): Promise<PaymentSettingsView> {
     return toView(await paymentSettingsRepository.get());
@@ -124,9 +133,14 @@ export const paymentSettingsService = {
   async secretKey(): Promise<string> {
     const row = await paymentSettingsRepository.get();
     if (!row.stripe_secret_key_enc) {
-      throw new AppError("Card payments are not configured", 503, ERROR_CODES.SERVICE_UNAVAILABLE);
+      throw providerError("Card payments are not configured. Add the Stripe keys in Settings, Payments.", 503);
     }
-    return openSecret(row.stripe_secret_key_enc);
+    try {
+      return openSecret(row.stripe_secret_key_enc);
+    } catch (error) {
+      logger.error({ err: error instanceof Error ? error.message : String(error) }, "Saved Stripe secret key cannot be decrypted");
+      throw providerError("The saved Stripe secret key can't be read. Save it again in Settings, Payments.", 503);
+    }
   },
 
   async webhookSecret(): Promise<string | null> {
@@ -134,52 +148,10 @@ export const paymentSettingsService = {
     return row.stripe_webhook_secret_enc ? openSecret(row.stripe_webhook_secret_enc) : null;
   },
 
-  /** Saves any provided key. A new secret key needs a new test (and switches cards off until then). */
-  async saveKeys(
-    actor: AuditActor,
-    input: { publishableKey?: string | undefined; secretKey?: string | undefined; webhookSecret?: string | undefined; version: number },
-  ): Promise<PaymentSettingsView> {
-    const current = await paymentSettingsRepository.get();
-    const patch: PaymentSettingsPatch = {};
-    const fields: Array<{ field: string; message: string }> = [];
-    if (input.publishableKey !== undefined) {
-      if (!PUBLISHABLE.test(input.publishableKey)) {
-        fields.push({ field: "publishableKey", message: "Paste the publishable key (starts with pk_test_ or pk_live_)." });
-      }
-      patch.stripe_publishable_key = input.publishableKey;
-    }
-    if (input.secretKey !== undefined) {
-      if (!SECRET.test(input.secretKey)) {
-        fields.push({ field: "secretKey", message: "Paste the secret key (starts with sk_test_, sk_live_ or rk_)." });
-      } else {
-        patch.stripe_secret_key_enc = sealSecret(input.secretKey);
-        patch.stripe_secret_key_last4 = secretHint(input.secretKey);
-        patch.stripe_verified_at = null;
-        patch.stripe_enabled = false;
-        patch.cod_enabled = true;
-      }
-    }
-    if (input.webhookSecret !== undefined) {
-      if (!WEBHOOK.test(input.webhookSecret)) {
-        fields.push({ field: "webhookSecret", message: "Paste the webhook signing secret (starts with whsec_)." });
-      } else {
-        patch.stripe_webhook_secret_enc = sealSecret(input.webhookSecret);
-        patch.stripe_webhook_secret_last4 = secretHint(input.webhookSecret);
-      }
-    }
-    const publishable = patch.stripe_publishable_key ?? current.stripe_publishable_key;
-    if (input.secretKey && publishable && SECRET.test(input.secretKey) && modeOf(publishable) !== modeOf(input.secretKey)) {
-      fields.push({ field: "secretKey", message: "Use keys from the same mode (both test or both live)." });
-    }
-    if (input.publishableKey !== undefined && input.secretKey === undefined && current.stripe_secret_key_enc) {
-      if (modeOf(openSecret(current.stripe_secret_key_enc)) !== modeOf(input.publishableKey)) {
-        fields.push({ field: "publishableKey", message: "Use keys from the same mode as the saved secret key." });
-      }
-    }
-    if (fields.length > 0) {
-      throw AppError.validation(fields);
-    }
-    return save(actor, input.version, "payments.keys_saved", patch);
+  /** Saves any provided key. A different secret key needs a new test and a new webhook. */
+  async saveKeys(actor: AuditActor, input: PaymentKeysInput & { version: number }): Promise<PaymentSettingsView> {
+    const { patch, notices } = planKeyChange(await paymentSettingsRepository.get(), input);
+    return { ...(await save(actor, input.version, "payments.keys_saved", patch)), notices };
   },
 
   /** Calls Stripe with the saved secret key and records the account it belongs to. */
@@ -192,7 +164,8 @@ export const paymentSettingsService = {
       if (error instanceof StripeApiError) {
         throw AppError.validation([{ field: "secretKey", message: `Stripe rejected the key: ${error.message}` }]);
       }
-      throw new AppError("Stripe did not answer. Try again in a minute.", 503, ERROR_CODES.SERVICE_UNAVAILABLE);
+      logger.warn({ err: error instanceof Error ? error.message : String(error) }, "Stripe did not answer the connection test");
+      throw providerError("Stripe did not answer. Try again in a minute.", 503);
     }
     const live = modeOf(secretKey) === "live";
     if (live && !account.charges_enabled) {
@@ -217,26 +190,16 @@ export const paymentSettingsService = {
     if (!url.startsWith("https://")) {
       throw AppError.validation([{ field: "webhook", message: `Stripe needs a public https URL; APP_URL gives ${url}.` }]);
     }
-    let endpoint;
-    try {
-      endpoint = await stripeApi.createWebhookEndpoint(secretKey, url, STRIPE_WEBHOOK_EVENTS, randomUUID());
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      throw new AppError(`Could not create the Stripe webhook: ${message}`, 502, ERROR_CODES.SERVICE_UNAVAILABLE);
-    }
+    const endpoint = await withProviderAnswer(() => stripeApi.createWebhookEndpoint(secretKey, url, STRIPE_WEBHOOK_EVENTS, randomUUID()));
     if (!endpoint.secret) {
-      throw new AppError("Stripe did not return a signing secret", 502, ERROR_CODES.SERVICE_UNAVAILABLE);
+      throw providerError("Stripe did not return a signing secret. Try again.");
     }
     const view = await save(actor, version, "payments.webhook_created", {
       stripe_webhook_endpoint_id: endpoint.id,
       stripe_webhook_secret_enc: sealSecret(endpoint.secret),
       stripe_webhook_secret_last4: secretHint(endpoint.secret),
     });
-    if (current.stripe_webhook_endpoint_id && current.stripe_webhook_endpoint_id !== endpoint.id) {
-      await stripeApi.deleteWebhookEndpoint(secretKey, current.stripe_webhook_endpoint_id).catch((error: unknown) => {
-        logger.warn({ err: error instanceof Error ? error.message : String(error) }, "Old Stripe webhook endpoint not deleted");
-      });
-    }
+    await removeOldEndpoints(secretKey, { keep: endpoint.id, url, previousId: current.stripe_webhook_endpoint_id });
     return view;
   },
 

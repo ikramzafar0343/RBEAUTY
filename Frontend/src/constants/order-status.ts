@@ -68,3 +68,81 @@ export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
   cod: "Cash on delivery",
   online: "Card (Stripe)",
 };
+
+type OrderPaymentState = { readonly paymentMethod: string; readonly paymentStatus: string };
+
+/** How an order is paid, in words for messages to customers and the shop. */
+export function orderPaymentText(order: OrderPaymentState): string {
+  if (order.paymentMethod !== PAYMENT_METHODS.ONLINE) {
+    return "Cash on delivery";
+  }
+  switch (order.paymentStatus) {
+    case PAYMENT_STATUS.PAID:
+    case PAYMENT_STATUS.DISPUTED:
+      return "Paid by card";
+    case PAYMENT_STATUS.PARTIALLY_REFUNDED:
+      return "Paid by card, partly refunded";
+    case PAYMENT_STATUS.REFUNDED:
+      return "Card payment refunded";
+    case PAYMENT_STATUS.CANCELED:
+      return "Card payment canceled, nothing was charged";
+    case PAYMENT_STATUS.PROCESSING:
+      return "Card payment is being confirmed";
+    default:
+      return "Card payment not completed yet";
+  }
+}
+
+/** A card payment that can still go through at Stripe. */
+export function isPaymentOpen(order: OrderPaymentState): boolean {
+  return (
+    order.paymentMethod === PAYMENT_METHODS.ONLINE &&
+    (order.paymentStatus === PAYMENT_STATUS.AWAITING_PAYMENT || order.paymentStatus === PAYMENT_STATUS.PROCESSING)
+  );
+}
+
+const FULFILLABLE: readonly string[] = [PAYMENT_STATUS.PAID, PAYMENT_STATUS.PARTIALLY_REFUNDED];
+const DELIVERABLE: readonly string[] = [...FULFILLABLE, PAYMENT_STATUS.REFUNDED, PAYMENT_STATUS.DISPUTED];
+
+/**
+ * Why a card order may not move forward yet, or null. A parcel already on its way can still be marked
+ * delivered after a refund or dispute. Enforced by the API; the admin panel shows the same text.
+ */
+export function fulfilmentBlockReason(order: OrderPaymentState, target: OrderStatus): string | null {
+  if (order.paymentMethod !== PAYMENT_METHODS.ONLINE || target === ORDER_STATUS.CANCELLED) {
+    return null;
+  }
+  const allowed = target === ORDER_STATUS.DELIVERED ? DELIVERABLE : FULFILLABLE;
+  if (allowed.includes(order.paymentStatus)) {
+    return null;
+  }
+  switch (order.paymentStatus) {
+    case PAYMENT_STATUS.REFUNDED:
+      return "This order was refunded in full, so it can't be fulfilled.";
+    case PAYMENT_STATUS.DISPUTED:
+      return "The customer disputed this payment. Answer the dispute in Stripe before sending anything.";
+    default:
+      return "This card order is not paid yet. You can continue once the payment is confirmed.";
+  }
+}
+
+type OrderMoney = OrderPaymentState & { readonly amountPaid: number; readonly amountRefunded: number };
+
+/** Money received by card and not returned (major units). */
+export function heldPayment(order: OrderMoney): number {
+  return Math.max(0, Math.round((order.amountPaid - order.amountRefunded) * 100) / 100);
+}
+
+/** Why an order may not be deleted, or null: a deleted order must never hide money. */
+export function deleteBlockReason(order: OrderMoney): string | null {
+  if (order.paymentMethod !== PAYMENT_METHODS.ONLINE) {
+    return null;
+  }
+  if (isPaymentOpen(order)) {
+    return "The customer can still pay this order. Cancel it first, then delete it.";
+  }
+  if (order.paymentStatus === PAYMENT_STATUS.DISPUTED) {
+    return "This payment is disputed. The order can be deleted after the dispute is closed and refunded.";
+  }
+  return heldPayment(order) > 0 ? "This order holds a card payment. Refund it in full before you delete it." : null;
+}
