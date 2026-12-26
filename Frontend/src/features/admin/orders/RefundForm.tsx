@@ -9,6 +9,7 @@ import { Button } from "@/features/admin/ui/Button";
 import { callAction, moneyOutcomeUnknown } from "@/features/admin/ui/callAction";
 import { ConfirmDialog } from "@/features/admin/ui/Dialog";
 import { Field, Input } from "@/features/admin/ui/Field";
+import { notifyFailure } from "@/features/admin/ui/notifyFailure";
 
 import { type RefundAttempt, refundAttemptFor } from "./refundKey";
 
@@ -57,6 +58,11 @@ export function RefundForm({ orderId, maxAmount, currency }: { orderId: string; 
         setError(result.fields?.amount ?? result.error);
         if (result.kind === "validation" || result.kind === "conflict") {
           setAttempt(null);
+        } else if (result.kind === "sessionExpired") {
+          notifyFailure(result);
+        } else {
+          // Lasting: a refund that did go through remounts this form, which drops the message above.
+          toast.error(`${result.error} Look for ${formatMoney(confirming, currency)} in this order's refund list first.`, { duration: Number.POSITIVE_INFINITY });
         }
         return;
       }
