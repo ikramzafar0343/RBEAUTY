@@ -5,7 +5,9 @@ import { toast } from "sonner";
 
 import { Button } from "@/features/admin/ui/Button";
 import { Card, CardBody, CardHeader } from "@/features/admin/ui/Card";
+import { ConfirmButton } from "@/features/admin/ui/ConfirmButton";
 import { Field, Input, Textarea } from "@/features/admin/ui/Field";
+import { notifyFailure } from "@/features/admin/ui/notifyFailure";
 import { Switch } from "@/features/admin/ui/Switch";
 import type { FaqEntry } from "@/lib/api/support-config";
 
@@ -37,7 +39,7 @@ export function FaqEditor({ entries, unmatched }: { entries: FaqEntry[]; unmatch
       });
       if (!result.ok) {
         setErrors(result.fields ?? {});
-        toast.error(result.error);
+        notifyFailure(result);
         return;
       }
       setErrors({});
@@ -45,16 +47,6 @@ export function FaqEditor({ entries, unmatched }: { entries: FaqEntry[]; unmatch
       toast.success("Answer saved");
     });
   };
-
-  const remove = (faqId: string) =>
-    startTransition(async () => {
-      const result = await deleteFaqAction(faqId);
-      if (result.ok) {
-        toast.success("Answer deleted");
-      } else {
-        toast.error(result.error);
-      }
-    });
 
   return (
     <Card>
@@ -86,9 +78,17 @@ export function FaqEditor({ entries, unmatched }: { entries: FaqEntry[]; unmatch
                 >
                   Edit
                 </Button>
-                <Button size="sm" variant="dangerGhost" disabled={pending} onClick={() => remove(entry.id)}>
+                <ConfirmButton
+                  action={() => deleteFaqAction(entry.id)}
+                  title="Delete this answer?"
+                  description={`The assistant can no longer answer “${entry.question}”. To pause it instead, edit it and switch it off.`}
+                  confirmLabel="Delete answer"
+                  success="Answer deleted"
+                  disabled={pending}
+                  aria-label={`Delete answer to ${entry.question}`}
+                >
                   Delete
-                </Button>
+                </ConfirmButton>
               </li>
             ))}
           </ul>

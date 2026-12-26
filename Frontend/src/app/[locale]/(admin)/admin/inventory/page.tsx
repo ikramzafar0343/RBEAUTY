@@ -154,6 +154,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
               currency={commerce.currency}
               canEditStock={canEditStock}
               canDelete={canCreate}
+              listQuery={query({ page }).split("?")[1]}
             />
             {data.pagination ? (
               <Pagination

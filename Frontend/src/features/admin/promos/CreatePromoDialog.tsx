@@ -9,6 +9,7 @@ import { currencySymbol } from "@/constants/commerce";
 import { Button } from "@/features/admin/ui/Button";
 import { Dialog } from "@/features/admin/ui/Dialog";
 import { AffixInput, Field, Input, Select } from "@/features/admin/ui/Field";
+import { notifyFailure } from "@/features/admin/ui/notifyFailure";
 
 import { createPromoAction } from "./actions";
 
@@ -46,7 +47,7 @@ export function CreatePromoDialog({ currency }: { currency: string }) {
       }
       setErrors(result.fields ?? {});
       if (!result.fields) {
-        toast.error(result.error);
+        notifyFailure(result);
       }
     });
   };

@@ -5,6 +5,7 @@ import { toast } from "sonner";
 
 import type { CommerceSettings } from "@/constants/commerce";
 import type { StorefrontTheme } from "@/constants/storefront";
+import { notifyFailure } from "@/features/admin/ui/notifyFailure";
 
 import { discardStorefrontDraftAction, publishStorefrontAction, saveStorefrontDraftAction } from "./actions";
 import type { ContentUpdater, DraftMeta, DraftSnapshot, StorefrontDocument } from "./model/editorState";
@@ -70,7 +71,7 @@ export function useStorefrontDraft(initial: DraftSnapshot) {
       }
       setSaveState(result.kind === "conflict" ? "conflict" : "error");
       if (result.kind !== "conflict") {
-        toast.error(result.error);
+        notifyFailure(result);
       }
       return false;
     })();
@@ -130,7 +131,7 @@ export function useStorefrontDraft(initial: DraftSnapshot) {
       if (result.kind === "conflict") {
         setSaveState("conflict");
       }
-      toast.error(result.error);
+      notifyFailure(result);
     } finally {
       setBusy(null);
     }
@@ -144,7 +145,7 @@ export function useStorefrontDraft(initial: DraftSnapshot) {
       }
       const result = await discardStorefrontDraftAction();
       if (!result.ok) {
-        toast.error(result.error);
+        notifyFailure(result);
         return;
       }
       const json = JSON.stringify(result.data.document);

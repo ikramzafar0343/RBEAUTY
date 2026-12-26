@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Button } from "@/features/admin/ui/Button";
 import { Card, CardBody, CardHeader } from "@/features/admin/ui/Card";
 import { Field, Input, Select, Textarea } from "@/features/admin/ui/Field";
+import { notifyFailure } from "@/features/admin/ui/notifyFailure";
 import { Switch } from "@/features/admin/ui/Switch";
 import type { AiProvider, SupportSettings } from "@/lib/api/support-config";
 
@@ -27,7 +28,7 @@ export function AssistantSettingsForm({ initial, providers, canEdit }: { initial
       const result = await saveSupportSettingsAction({ ...draft, version: settings.version });
       if (!result.ok) {
         setErrors(result.fields ?? {});
-        toast.error(result.error);
+        notifyFailure(result);
         return;
       }
       setErrors({});

@@ -7,6 +7,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/features/admin/ui/Button";
 import { ConfirmDialog } from "@/features/admin/ui/Dialog";
+import { notifyFailure } from "@/features/admin/ui/notifyFailure";
 
 import { deleteContactAction } from "./actions";
 
@@ -27,7 +28,7 @@ export function DeleteMessageButton({
     startTransition(async () => {
       const result = await deleteContactAction(id);
       if (!result.ok) {
-        toast.error(result.error);
+        notifyFailure(result);
         return;
       }
       toast.success("Message deleted");

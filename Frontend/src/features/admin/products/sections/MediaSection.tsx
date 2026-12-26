@@ -14,7 +14,7 @@ import { GlowOverrideField } from "@/features/admin/ui/GlowOverrideField";
 import { Switch } from "@/features/admin/ui/Switch";
 import { uploadAdminMedia } from "@/lib/upload-client";
 
-import type { ProductSectionProps } from "../model/productDraft";
+import type { ProductSectionProps, UploadTracker } from "../model/productDraft";
 
 const MAX_IMAGES = 30;
 const BACKDROP_PRESETS = [
@@ -26,7 +26,7 @@ const BACKDROP_PRESETS = [
 const iconButton =
   "grid size-7 place-items-center rounded-[7px] bg-white/95 text-(--a-fg-2) shadow-sm hover:text-(--a-fg) disabled:opacity-40 [&_svg]:size-3.5";
 
-export function MediaSection({ draft, errors, update }: ProductSectionProps) {
+export function MediaSection({ draft, errors, update, onUploadStart, onUploadEnd }: ProductSectionProps & UploadTracker) {
   const inputId = useId();
   const [uploading, setUploading] = useState(0);
   const [cutout, setCutout] = useState(true);
@@ -42,24 +42,23 @@ export function MediaSection({ draft, errors, update }: ProductSectionProps) {
   };
 
   const onFiles = async (event: ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(event.target.files ?? []).slice(0, MAX_IMAGES - images.length);
+    const files = Array.from(event.target.files ?? []).slice(0, MAX_IMAGES - images.length - uploading);
     event.target.value = "";
     if (files.length === 0) {
       return;
     }
-    setUploading(files.length);
-    const added: Array<{ url: string; alt: string }> = [];
+    setUploading((count) => count + files.length);
+    onUploadStart(files.length);
     for (const file of files) {
       const result = await uploadAdminMedia(file, { raw: !cutout });
       if ("error" in result) {
         toast.error(`${file.name}: ${result.error}`);
       } else {
-        added.push({ url: result.url, alt: "" });
+        const { url } = result;
+        update("images", (current) => [...current, { url, alt: "" }]);
       }
       setUploading((count) => count - 1);
-    }
-    if (added.length > 0) {
-      update("images", (current) => [...current, ...added]);
+      onUploadEnd();
     }
   };
 

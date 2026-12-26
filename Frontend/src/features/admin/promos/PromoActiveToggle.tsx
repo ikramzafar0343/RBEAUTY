@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import { ConfirmDialog } from "@/features/admin/ui/Dialog";
+import { notifyFailure } from "@/features/admin/ui/notifyFailure";
 
 import { setPromoActiveAction } from "./actions";
 
@@ -20,7 +21,7 @@ export function PromoActiveToggle({ promoId, code, active }: { promoId: string; 
         toast.success(`${code} ${next ? "activated" : "deactivated"}`);
         setConfirming(false);
       } else {
-        toast.error(result.error);
+        notifyFailure(result);
       }
     });
   };
