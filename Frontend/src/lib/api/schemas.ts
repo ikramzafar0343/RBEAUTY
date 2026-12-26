@@ -131,6 +131,7 @@ export const orderSchema: z.ZodType<OrderRecord> = z.object({
   paymentStatus: z.string().default("not_required"),
   amountPaid: z.number().default(0),
   amountRefunded: z.number().default(0),
+  unmatchedPayment: z.number().optional(),
   status: z.string(),
   items: z.array(orderItemSchema),
   subtotal: z.number(),

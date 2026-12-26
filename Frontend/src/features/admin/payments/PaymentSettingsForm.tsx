@@ -33,6 +33,7 @@ export function PaymentSettingsForm({ initial }: { initial: PaymentSettings }) {
   const [settings, setSettings] = useState(initial);
   const [keys, setKeys] = useState({ publishableKey: "", secretKey: "", webhookSecret: "" });
   const [errors, setErrors] = useState<Readonly<Record<string, string>>>({});
+  const [notices, setNotices] = useState<readonly string[]>([]);
   const [pending, startTransition] = useTransition();
 
   const run = (work: () => Promise<ActionResult<PaymentSettings>>, success: string) =>
@@ -45,6 +46,7 @@ export function PaymentSettingsForm({ initial }: { initial: PaymentSettings }) {
       }
       setErrors({});
       setSettings(result.data);
+      setNotices(result.data.notices ?? []);
       toast.success(success);
     });
 
@@ -65,6 +67,15 @@ export function PaymentSettingsForm({ initial }: { initial: PaymentSettings }) {
 
   return (
     <div className="flex flex-col gap-5">
+      <div role="status">
+        {notices.length > 0 ? (
+          <ul className="flex flex-col gap-1 rounded-[9px] bg-(--a-warning-soft) px-3.5 py-2.5 text-[13.5px]">
+            {notices.map((notice) => (
+              <li key={notice}>{notice}</li>
+            ))}
+          </ul>
+        ) : null}
+      </div>
       <Card>
         <CardHeader
           title="Payment methods at checkout"
@@ -132,7 +143,7 @@ export function PaymentSettingsForm({ initial }: { initial: PaymentSettings }) {
               label="Secret key"
               htmlFor={`${id}-sk`}
               error={errors.secretKey}
-              hint="Stored encrypted and never shown again. Saving a new one switches cards off until you test again."
+              hint="Stored encrypted and never shown again. A different key switches cards off until you test it and set up the webhook again."
             >
               <Input
                 id={`${id}-sk`}

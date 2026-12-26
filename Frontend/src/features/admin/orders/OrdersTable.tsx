@@ -1,14 +1,16 @@
 import { Pencil } from "lucide-react";
 
 import { formatMoney } from "@/constants/commerce";
-import { PAYMENT_STATUS_LABELS, type PaymentStatus } from "@/constants/order-status";
+import { deleteBlockReason } from "@/constants/order-status";
 import { formatAdminDate } from "@/features/admin/model/dates";
+import { Badge } from "@/features/admin/ui/Badge";
 import { ButtonLink } from "@/features/admin/ui/Button";
-import { OrderStatusBadge } from "@/features/admin/ui/StatusBadge";
+import { OrderStatusBadge, PaymentStatusBadge } from "@/features/admin/ui/StatusBadge";
 import { RowLink, Table, Td, Th, Tr } from "@/features/admin/ui/Table";
 import type { OrderRecord } from "@/types/order";
 
 import { DeleteOrderButton } from "./DeleteOrderButton";
+import { orderMoneyNotice } from "./moneyNotice";
 
 export function orderHref(orderNumber: string): string {
   return `/admin/orders/${encodeURIComponent(orderNumber)}`;
@@ -16,6 +18,17 @@ export function orderHref(orderNumber: string): string {
 
 function itemCount(order: OrderRecord): number {
   return order.items.reduce((sum, item) => sum + item.quantity, 0);
+}
+
+/** Payment state plus a flag when the money needs a decision. Shown at every width. */
+function PaymentCell({ order }: { order: OrderRecord }) {
+  const notice = orderMoneyNotice(order);
+  return (
+    <div className="flex flex-col items-start gap-1">
+      <PaymentStatusBadge status={order.paymentStatus} />
+      {notice && order.paymentStatus !== "disputed" ? <Badge tone="danger">{notice.label}</Badge> : null}
+    </div>
+  );
 }
 
 export function OrdersTable({
@@ -35,7 +48,7 @@ export function OrdersTable({
           <Th className="hidden md:table-cell">Date</Th>
           <Th className="hidden sm:table-cell">Customer</Th>
           <Th className="hidden lg:table-cell">Items</Th>
-          <Th className="hidden xl:table-cell">Payment</Th>
+          <Th className="hidden lg:table-cell">Payment</Th>
           <Th className="hidden sm:table-cell">Status</Th>
           <Th className="text-right">Total</Th>
           <Th className="text-right">Actions</Th>
@@ -51,6 +64,9 @@ export function OrdersTable({
                 <RowLink href={href}>#{order.orderNumber}</RowLink>
                 <p className="max-w-[11rem] truncate text-[12px] text-(--a-fg-3) sm:hidden">{order.customer}</p>
                 <p className="text-[12px] text-(--a-fg-3) md:hidden">{formatAdminDate(order.createdAt)}</p>
+                <div className="mt-1 lg:hidden">
+                  <PaymentCell order={order} />
+                </div>
               </Td>
               <Td className="hidden whitespace-nowrap text-(--a-fg-2) md:table-cell">
                 {formatAdminDate(order.createdAt)}
@@ -62,10 +78,8 @@ export function OrdersTable({
               <Td className="hidden text-(--a-fg-2) tabular-nums lg:table-cell">
                 {units} item{units === 1 ? "" : "s"}
               </Td>
-              <Td className="hidden whitespace-nowrap text-(--a-fg-2) xl:table-cell">
-                {order.paymentMethod === "cod"
-                  ? "Cash on delivery"
-                  : (PAYMENT_STATUS_LABELS[order.paymentStatus as PaymentStatus] ?? "Card")}
+              <Td className="hidden lg:table-cell">
+                <PaymentCell order={order} />
               </Td>
               <Td className="hidden sm:table-cell">
                 <OrderStatusBadge status={order.status} />
@@ -81,7 +95,7 @@ export function OrdersTable({
                   <ButtonLink href={href} variant="ghost" size="icon" aria-label={`Edit order #${order.orderNumber}`}>
                     <Pencil aria-hidden="true" />
                   </ButtonLink>
-                  {canDelete ? (
+                  {canDelete && !order.unmatchedPayment && deleteBlockReason(order) === null ? (
                     <DeleteOrderButton orderId={order.id} orderNumber={order.orderNumber} compact />
                   ) : null}
                 </div>

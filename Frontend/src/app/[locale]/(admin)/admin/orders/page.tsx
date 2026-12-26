@@ -3,9 +3,11 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { ORDER_STATUS, ORDER_STATUS_LABELS, type OrderStatus } from "@/constants/order-status";
+import { hasPermission } from "@/constants/roles";
 import { firstParam, pageParam } from "@/features/admin/model/searchParams";
 import { lookupOrderNumber } from "@/features/admin/orders/lookupOrder";
 import { orderHref, OrdersTable } from "@/features/admin/orders/OrdersTable";
+import { PaymentAlertsNotice } from "@/features/admin/orders/PaymentAlertsNotice";
 import { requireAdminPage } from "@/features/admin/server/adminSession";
 import { Button } from "@/features/admin/ui/Button";
 import { Card } from "@/features/admin/ui/Card";
@@ -26,7 +28,7 @@ function parseStatus(value: string | undefined): OrderStatus | undefined {
 }
 
 export default async function AdminOrdersPage({ searchParams }: { searchParams: OrdersSearchParams }) {
-  await requireAdminPage(["MANAGE_ORDERS"]);
+  const user = await requireAdminPage(["MANAGE_ORDERS"]);
   const params = await searchParams;
   const status = parseStatus(firstParam(params.status));
   const page = pageParam(params.page);
@@ -52,6 +54,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
   return (
     <AdminPage>
       <PageHeader title="Orders" description="Fulfil, track and follow up on every order placed in your store." />
+      <PaymentAlertsNotice alerts={summary.paymentAlerts} />
       <Card>
         <FilterTabs
           label="Filter orders by status"
@@ -95,7 +98,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
           </div>
         ) : (
           <>
-            <OrdersTable orders={list.orders} currency={commerce.currency} canDelete />
+            <OrdersTable orders={list.orders} currency={commerce.currency} canDelete={hasPermission(user.role, "DELETE_ORDERS")} />
             <Pagination
               page={list.pagination.page}
               totalPages={list.pagination.totalPages ?? list.pagination.page}

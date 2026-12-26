@@ -14,10 +14,13 @@ export function DeleteOrderButton({
   orderId,
   orderNumber,
   compact = false,
+  blockedReason = null,
 }: {
   orderId: string;
   orderNumber: string;
   compact?: boolean;
+  /** Why this order can't be deleted now; disables the button and is shown under it. */
+  blockedReason?: string | null;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -43,11 +46,18 @@ export function DeleteOrderButton({
         variant="dangerGhost"
         size={compact ? "icon" : "sm"}
         onClick={() => setOpen(true)}
+        disabled={blockedReason !== null}
+        aria-describedby={blockedReason ? "order-delete-blocked" : undefined}
         aria-label={compact ? `Delete order #${orderNumber}` : undefined}
       >
         <Trash2 aria-hidden="true" />
         {compact ? null : "Delete order"}
       </Button>
+      {blockedReason ? (
+        <p id="order-delete-blocked" className="max-w-[20rem] text-right text-[12.5px] text-(--a-fg-2)">
+          {blockedReason}
+        </p>
+      ) : null}
       <ConfirmDialog
         open={open}
         onOpenChange={(next) => {

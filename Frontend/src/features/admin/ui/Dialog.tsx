@@ -87,7 +87,9 @@ export function ConfirmDialog({
   onOpenChange,
   title,
   description,
+  children,
   confirmLabel,
+  cancelLabel = "Cancel",
   tone = "primary",
   pending = false,
   onConfirm,
@@ -96,7 +98,10 @@ export function ConfirmDialog({
   onOpenChange: (open: boolean) => void;
   title: string;
   description: ReactNode;
+  /** Extra content between the description and the buttons, e.g. a choice. */
+  children?: ReactNode;
   confirmLabel: string;
+  cancelLabel?: string | undefined;
   tone?: "primary" | "danger" | undefined;
   pending?: boolean | undefined;
   onConfirm: () => void;
@@ -117,10 +122,11 @@ export function ConfirmDialog({
                     <AlertDialog.Description className="mt-1.5 text-[14px] text-(--a-fg-2)">
                       {description}
                     </AlertDialog.Description>
-                    <div className="mt-6 flex justify-end gap-2">
+                    {children}
+                    <div className="mt-6 flex flex-wrap justify-end gap-2">
                       <AlertDialog.Cancel asChild>
                         <Button variant="secondary" disabled={pending}>
-                          Cancel
+                          {cancelLabel}
                         </Button>
                       </AlertDialog.Cancel>
                       <Button

@@ -74,8 +74,11 @@ const refundSchema = z.object({
 export async function refundOrderAction(input: z.input<typeof refundSchema>): Promise<ActionResult<RefundRecord>> {
   return runAdminAction(["REFUND_ORDERS"], "admin.orders.refund", async () => {
     const body = parseSchema(refundSchema, input);
-    const result = await paymentService.refund(body.orderId, { amount: body.amount, reason: body.reason, requestKey: body.requestKey });
-    refresh();
-    return result;
+    try {
+      return await paymentService.refund(body.orderId, { amount: body.amount, reason: body.reason, requestKey: body.requestKey });
+    } finally {
+      // Failed and unanswered refunds are listed on the order too.
+      refresh();
+    }
   });
 }
