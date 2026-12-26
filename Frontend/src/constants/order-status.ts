@@ -29,7 +29,7 @@ export function formatOrderDate(iso: string): string {
   if (Number.isNaN(date.getTime())) {
     return "";
   }
-  return date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  return date.toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric" });
 }
 
 export const PAYMENT_METHODS = {

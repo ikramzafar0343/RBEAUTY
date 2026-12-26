@@ -1,7 +1,6 @@
 import { asStoreCardGlow } from "@/constants/card-glow";
 import {
   asAssetSrc,
-  asBrandText,
   asHeroBackdropMode,
   asHex,
   asHexList,
@@ -52,8 +51,8 @@ function asProductHighlightsCards(value: unknown): StorefrontProductHighlight[] 
     return {
       id: asText(record.id, stock.id),
       corner,
-      title: asBrandText(record.title, stock.title),
-      description: asBrandText(record.description, stock.description),
+      title: asStoredText(record.title, stock.title),
+      description: asStoredText(record.description, stock.description),
       icon: asHighlightIcon(record.icon, stock.icon),
     };
   });
@@ -72,17 +71,10 @@ function asCollectionTitles(value: unknown): Record<string, StorefrontCollection
     if (!current) {
       continue;
     }
-    const first = asBrandText(item.first, current.first);
-    const second = asBrandText(item.second, current.second);
-    if (
-      (key === "matching-pairs" && /\bpairs?\b/i.test(`${first} ${second}`)) ||
-      (key === "shoes" && /^shoes$/i.test(second.trim())) ||
-      (key === "shirts" && /^men'?s$/i.test(first.trim()) && /^shirts$/i.test(second.trim()))
-    ) {
-      next[key] = { first: current.first, second: current.second };
-      continue;
-    }
-    next[key] = { first, second };
+    next[key] = {
+      first: asStoredText(item.first, current.first),
+      second: asStoredText(item.second, current.second),
+    };
   }
   return next;
 }
@@ -132,8 +124,8 @@ export function resolveStorefrontContent(raw: unknown): StorefrontContent {
     brandStoryEnd: asStoredText(record.brandStoryEnd, DEFAULT_STOREFRONT_CONTENT.brandStoryEnd),
     productHighlightsImage: asAssetSrc(record.productHighlightsImage, DEFAULT_STOREFRONT_CONTENT.productHighlightsImage),
     productHighlightsAlt: asStoredText(record.productHighlightsAlt, DEFAULT_STOREFRONT_CONTENT.productHighlightsAlt),
-    productHighlightsMark: asBrandText(record.productHighlightsMark, DEFAULT_STOREFRONT_CONTENT.productHighlightsMark),
-    productHighlightsLead: asBrandText(record.productHighlightsLead, DEFAULT_STOREFRONT_CONTENT.productHighlightsLead),
+    productHighlightsMark: asStoredText(record.productHighlightsMark, DEFAULT_STOREFRONT_CONTENT.productHighlightsMark),
+    productHighlightsLead: asStoredText(record.productHighlightsLead, DEFAULT_STOREFRONT_CONTENT.productHighlightsLead),
     productHighlightsCards: asProductHighlightsCards(record.productHighlightsCards),
     productHighlightsFloats: { ...DEFAULT_STOREFRONT_CONTENT.productHighlightsFloats },
     productHighlightsBackdropMode: asHeroBackdropMode(
@@ -165,14 +157,15 @@ export function resolveStorefrontContent(raw: unknown): StorefrontContent {
     faqImageAlt: asStoredText(record.faqImageAlt, DEFAULT_STOREFRONT_CONTENT.faqImageAlt),
     faqItems: asFaqItems(record.faqItems),
     features: asFeatures(record.features),
-    footerStatementLead: asBrandText(record.footerStatementLead, DEFAULT_STOREFRONT_CONTENT.footerStatementLead),
-    footerStatementEnd: asBrandText(record.footerStatementEnd, DEFAULT_STOREFRONT_CONTENT.footerStatementEnd),
+    footerStatementLead: asStoredText(record.footerStatementLead, DEFAULT_STOREFRONT_CONTENT.footerStatementLead),
+    footerStatementEnd: asStoredText(record.footerStatementEnd, DEFAULT_STOREFRONT_CONTENT.footerStatementEnd),
     socialFacebook: asStoredText(record.socialFacebook, DEFAULT_STOREFRONT_CONTENT.socialFacebook),
     socialInstagram: asStoredText(record.socialInstagram, DEFAULT_STOREFRONT_CONTENT.socialInstagram),
     socialPinterest: asStoredText(record.socialPinterest, DEFAULT_STOREFRONT_CONTENT.socialPinterest),
-    aboutCopy: asBrandText(record.aboutCopy, DEFAULT_STOREFRONT_CONTENT.aboutCopy),
+    aboutCopy: asStoredText(record.aboutCopy, DEFAULT_STOREFRONT_CONTENT.aboutCopy),
     contactLead: asStoredText(record.contactLead, DEFAULT_STOREFRONT_CONTENT.contactLead),
     supportPhone: asStoredText(record.supportPhone, DEFAULT_STOREFRONT_CONTENT.supportPhone),
+    supportAddress: asStoredText(record.supportAddress, DEFAULT_STOREFRONT_CONTENT.supportAddress),
     authLoginSrc: asAssetSrc(record.authLoginSrc, DEFAULT_STOREFRONT_CONTENT.authLoginSrc),
     authRegisterSrc: asAssetSrc(record.authRegisterSrc, DEFAULT_STOREFRONT_CONTENT.authRegisterSrc),
     authAdminSrc: asAssetSrc(record.authAdminSrc, DEFAULT_STOREFRONT_CONTENT.authAdminSrc),

@@ -8,7 +8,7 @@ export const DEFAULT_LOCALE: Locale = "en";
 export const SUPPORT_EMAIL = "sales@rbeautyusa.com";
 
 export type SupportContact = {
-  readonly id: "pk";
+  readonly id: "whatsapp";
   readonly label: string;
   readonly e164: string;
   readonly digits: string;
@@ -17,26 +17,25 @@ export type SupportContact = {
 
 export const SUPPORT_CONTACTS: readonly SupportContact[] = [
   {
-    id: "pk",
-    label: "Pakistan",
+    id: "whatsapp",
+    label: "WhatsApp",
     e164: "+923214433514",
     digits: "923214433514",
     display: "+92 321 4433514",
   },
 ];
 
-/** Display form for customers (Pakistan line) */
+/** Default shop number as shown to customers (admins can change it under Footer & contact). */
 export const SUPPORT_PHONE = SUPPORT_CONTACTS[0]!.display;
-/** Local Pakistan mobile (no spaces) */
+/** Default stored value of the shop phone field (national format, no spaces). */
 export const SUPPORT_PHONE_LOCAL = "03214433514";
 /** E.164 for tel: links and WhatsApp */
 export const SUPPORT_PHONE_E164 = SUPPORT_CONTACTS[0]!.e164;
 export const SUPPORT_PHONE_DIGITS = SUPPORT_CONTACTS[0]!.digits;
 export const SUPPORT_WHATSAPP_URL = `https://wa.me/${SUPPORT_PHONE_DIGITS}`;
-export const SUPPORT_ADDRESS = "12 Gulberg III, Lahore, Pakistan 54000";
 
 export function formatSupportContactsLine(): string {
-  return SUPPORT_CONTACTS.map((item) => `${item.display} (${item.label})`).join(" / ");
+  return SUPPORT_CONTACTS.map((item) => item.display).join(" / ");
 }
 
 export function supportWhatsAppUrl(prefill?: string): string {

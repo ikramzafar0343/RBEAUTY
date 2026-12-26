@@ -131,6 +131,6 @@ export function isCustomSize(size: string | null | undefined): boolean {
   return (size ?? "").trim().toLowerCase() === "custom";
 }
 
-export const DEFAULT_RETURN_POLICY = `Unused items may be exchanged within 14 days of delivery across Pakistan.
+export const DEFAULT_RETURN_POLICY = `Unused items may be returned or exchanged within 30 days of delivery.
 Shipping and return terms follow the published store policies.
-Payment is cash on delivery unless otherwise shown at checkout.`;
+Payment options are shown at checkout.`;

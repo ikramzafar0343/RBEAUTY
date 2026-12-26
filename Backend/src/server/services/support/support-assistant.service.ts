@@ -72,7 +72,7 @@ async function deliveryText(): Promise<string> {
   const free = commerce.freeShippingEnabled
     ? ` Delivery is free on orders of ${formatMoney(commerce.freeShippingThreshold, commerce.currency)} or more.`
     : "";
-  return `Standard delivery is ${fee}.${free} Most orders arrive within a few working days, and you get a tracking link once your order ships.`;
+  return `Standard delivery is ${fee}.${free} You get a tracking link once your order ships.`;
 }
 
 async function paymentText(): Promise<string> {

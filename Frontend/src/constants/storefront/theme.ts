@@ -1,4 +1,5 @@
 import { asHex, asRecord } from "@/constants/storefront/coerce";
+import { CONTROL_CONTRAST, firstReadable, readableOn, TEXT_CONTRAST } from "@/constants/storefront/contrast";
 import { DEFAULT_STOREFRONT_THEME } from "@/constants/storefront/palette";
 import type { StorefrontTheme } from "@/constants/storefront/types";
 
@@ -48,6 +49,17 @@ export function resolveStorefrontTheme(raw: unknown): StorefrontTheme {
   };
 }
 
+/**
+ * Colours of primary actions and small labels on the page background. The saved accent is used
+ * when it is strong enough; a pale accent stays decorative and the primary colour takes over.
+ */
+function actionCss(theme: StorefrontTheme): string {
+  const action = firstReadable([theme.accent, theme.primary], theme.bg, CONTROL_CONTRAST);
+  const onAction = readableOn(action);
+  const accentText = firstReadable([theme.accent, theme.secondary, theme.primary], theme.bg, TEXT_CONTRAST);
+  return `--color-action:${action};--color-on-action:${onAction};--color-action-hover:color-mix(in srgb,${action} 82%,${onAction});--color-accent-text:${accentText};--focus-ring:${action};`;
+}
+
 export function themeToCss(theme: StorefrontTheme): string {
-  return `:root{--color-brand-bg:${theme.bg};--color-brand-primary:${theme.primary};--color-brand-secondary:${theme.secondary};--color-brand-accent:${theme.accent};--color-brand-mint:${theme.mint};--color-brand-blush:${theme.blush};--color-text-main:${theme.primary};--color-text-sub:color-mix(in srgb,${theme.primary} 70%,transparent);--color-text-muted:color-mix(in srgb,${theme.primary} 40%,transparent);--color-brand-border:color-mix(in srgb,${theme.primary} 12%,transparent);--vd-green:${theme.primary};--vd-green-soft:color-mix(in srgb,${theme.primary} 10%,transparent);--vd-lime:${theme.accent};--vd-lime-deep:#d4d4d4;--vd-sage:${theme.secondary};--vd-sage-deep:color-mix(in srgb,${theme.secondary} 82%,#000);--vd-cream:${theme.bg};--vd-body:#666666;--vd-buckskin:${theme.secondary};--vd-ribbon:${theme.primary};--vd-ribbon-deep:color-mix(in srgb,${theme.primary} 82%,#000);--vd-ribbon-text:#ffffff;--vd-sorrel:${theme.accent};--vd-dapple:${theme.secondary};--vd-footer:#111111;--home-ink:${theme.primary};--home-accent:${theme.accent};--home-warm:${theme.bg};--home-mint:${theme.mint};--home-blush:${theme.blush};--home-sage:${theme.secondary};--home-lime-deep:#d4d4d4;--home-sage-deep:color-mix(in srgb,${theme.secondary} 82%,#000);}`;
+  return `:root{${actionCss(theme)}--color-brand-bg:${theme.bg};--color-brand-primary:${theme.primary};--color-brand-secondary:${theme.secondary};--color-brand-accent:${theme.accent};--color-brand-mint:${theme.mint};--color-brand-blush:${theme.blush};--color-text-main:${theme.primary};--color-text-sub:color-mix(in srgb,${theme.primary} 70%,transparent);--color-text-muted:color-mix(in srgb,${theme.primary} 66%,transparent);--color-brand-border:color-mix(in srgb,${theme.primary} 12%,transparent);--vd-green:${theme.primary};--vd-green-soft:color-mix(in srgb,${theme.primary} 10%,transparent);--vd-lime:${theme.accent};--vd-lime-deep:#d4d4d4;--vd-sage:${theme.secondary};--vd-sage-deep:color-mix(in srgb,${theme.secondary} 82%,#000);--vd-cream:${theme.bg};--vd-body:#666666;--vd-buckskin:${theme.secondary};--vd-ribbon:${theme.primary};--vd-ribbon-deep:color-mix(in srgb,${theme.primary} 82%,#000);--vd-ribbon-text:#ffffff;--vd-sorrel:${theme.accent};--vd-dapple:${theme.secondary};--vd-footer:#111111;--home-ink:${theme.primary};--home-accent:${theme.accent};--home-warm:${theme.bg};--home-mint:${theme.mint};--home-blush:${theme.blush};--home-sage:${theme.secondary};--home-lime-deep:#d4d4d4;--home-sage-deep:color-mix(in srgb,${theme.secondary} 82%,#000);}`;
 }

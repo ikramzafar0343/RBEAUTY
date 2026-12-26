@@ -1,4 +1,3 @@
-import { brandName } from "@/constants/brand";
 import { DEFAULT_STOREFRONT_THEME, resolveHorseCoatColor } from "@/constants/storefront/palette";
 import { HERO_BACKDROP_MODES, type HeroBackdropMode,SHOP_CATEGORY_ICONS } from "@/constants/storefront/types";
 import { resolvePublicAssetSrc } from "@/lib/public-assets";
@@ -24,26 +23,6 @@ export function asStoredText(value: unknown, fallback: string): string {
     return fallback;
   }
   return String(value).trim();
-}
-
-export function asBrandText(value: unknown, fallback: string): string {
-  const text = asStoredText(value, fallback)
-    .replace(/zermaé/gi, brandName)
-    .replace(/zermae/gi, brandName)
-    .replace(/saddlera/gi, brandName)
-    .replace(/oak\s*&\s*rein/gi, brandName)
-    .replace(/oakrein/gi, brandName)
-    .replace(/musafir/gi, brandName);
-  // Drop stale menswear journey copy so the barber-shop defaults win.
-  if (
-    /\b(menswear|coats?\s*(?:&|and)\s*blazers?|formal shirts?|trousers?|footwear|matching sets?|garments?|atelier|monograms?|every journey|wherever the day takes you|fabric,? fit)\b/i.test(
-      text,
-    ) &&
-    fallback.length > 0
-  ) {
-    return fallback;
-  }
-  return text;
 }
 
 export function asAssetSrc(value: unknown, fallback: string): string {
