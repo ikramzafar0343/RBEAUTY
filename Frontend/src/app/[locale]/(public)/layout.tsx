@@ -8,7 +8,7 @@ import { SiteHeader } from "@/features/navigation/site-header";
 import { NewsletterForm } from "@/features/newsletter/newsletter-form";
 import { ChatWidgetLoader } from "@/features/support/chat-widget-loader";
 import { reportError } from "@/lib/errors/action-error";
-import { resolveAndPruneCart } from "@/lib/resolve-cart";
+import { resolveCart } from "@/lib/resolve-cart";
 import { getShopperUser } from "@/lib/session";
 import { getStorefront } from "@/lib/storefront";
 import { readWishlist } from "@/lib/wishlist-cookie";
@@ -25,7 +25,7 @@ async function shopperSignedIn(): Promise<boolean> {
 
 export default async function PublicLayout({ children }: { children: ReactNode }) {
   const [cart, wishlist, storefront, signedIn] = await Promise.all([
-    resolveAndPruneCart(),
+    resolveCart(),
     readWishlist(),
     getStorefront(),
     shopperSignedIn(),

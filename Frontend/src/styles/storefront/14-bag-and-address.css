@@ -1,0 +1,97 @@
+/* Bag quantity messages, unavailable items, delivery address and promo code fields. */
+
+.cart-item-stepper {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.cart-item-qty-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.35;
+}
+
+.cart-item-stepper-note {
+  max-width: 14rem;
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  color: var(--color-text-sub);
+}
+
+.cart-item-stepper-note:empty,
+.checkout-promo-status:empty {
+  display: none;
+}
+
+.cart-item-problem {
+  display: block;
+  margin-top: 0.4rem;
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  color: #b42318;
+}
+
+.cart-notice {
+  margin-bottom: 1.5rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--color-brand-border);
+  background: var(--color-brand-white);
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  color: var(--color-brand-primary);
+}
+
+.form-field--wide {
+  grid-column: 1 / -1;
+}
+
+.form-country {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  color: var(--color-brand-primary);
+}
+
+.form-country span {
+  font-size: 0.8125rem;
+  color: var(--color-text-sub);
+}
+
+.checkout-promo {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.checkout-promo .checkout-input {
+  min-width: 0;
+}
+
+.checkout-promo .checkout-input:read-only {
+  background: var(--color-brand-bg);
+}
+
+.checkout-promo-button {
+  flex-shrink: 0;
+  padding: 0 1.1rem;
+  letter-spacing: 0.12em;
+}
+
+.checkout-promo-status {
+  margin-top: 0.5rem;
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  color: var(--color-brand-primary);
+}
+
+.checkout-form-error {
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.checkout-summary-fix {
+  padding-bottom: 1rem;
+  font-size: 0.875rem;
+}

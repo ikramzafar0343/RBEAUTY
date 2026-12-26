@@ -1,6 +1,7 @@
 import { Mail, MessageCircle, Phone } from "lucide-react";
 import type { ReactNode } from "react";
 
+import { DELIVERY_COUNTRY, formatCityLine } from "@/constants/address";
 import { Card, CardHeader } from "@/features/admin/ui/Card";
 import type { OrderRecord } from "@/types/order";
 
@@ -34,7 +35,7 @@ export function OrderCustomerCard({ order, whatsappUrl }: { order: OrderRecord; 
           </ContactRow>
           {order.phone ? (
             <ContactRow icon={<Phone />}>
-              <a href={`tel:${order.phone}`} className={linkClass}>
+              <a href={`tel:${order.phone.replace(" ext. ", ";ext=").replace(/ /g, "")}`} className={linkClass}>
                 {order.phone}
               </a>
             </ContactRow>
@@ -56,7 +57,15 @@ export function OrderCustomerCard({ order, whatsappUrl }: { order: OrderRecord; 
             <br />
             {order.shipping.address}
             <br />
-            {[order.shipping.city, order.shipping.postalCode].filter(Boolean).join(" ")}
+            {order.shipping.address2 ? (
+              <>
+                {order.shipping.address2}
+                <br />
+              </>
+            ) : null}
+            {formatCityLine(order.shipping)}
+            <br />
+            {DELIVERY_COUNTRY}
           </address>
         </div>
         {order.notes ? (

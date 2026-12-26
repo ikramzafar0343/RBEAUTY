@@ -26,8 +26,11 @@ const USER_MESSAGES: Partial<Record<ErrorCode, MessageRule>> = {
       : "Too many attempts. Please wait a moment and try again.",
   [ERROR_CODES.EXPIRED]: () => "This request has expired. Please refresh the page and try again.",
   [ERROR_CODES.IDEMPOTENCY_IN_PROGRESS]: () => "Your order is already being placed. Please wait a moment.",
+  // Only answered when an order with this form's key exists, so a second one must be deliberate.
   [ERROR_CODES.IDEMPOTENCY_KEY_REUSED]: () =>
-    "This checkout was already submitted with different details. Please refresh the page and try again.",
+    "Your order already went through with the details you entered first. Check your email or Order Lookup. To place a second order, refresh this page.",
+  [ERROR_CODES.OUT_OF_STOCK]: (error) => error.message,
+  [ERROR_CODES.PRICE_CHANGED]: (error) => `${error.message} Check it, then place your order again.`,
   [ERROR_CODES.VERSION_CONFLICT]: () =>
     "Someone else changed this since you opened it. Reload the page to get the latest version.",
   [ERROR_CODES.CHALLENGE_LOCKED]: () => "Too many incorrect passcodes. Please sign in again.",

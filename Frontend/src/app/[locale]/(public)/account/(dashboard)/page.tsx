@@ -7,7 +7,7 @@ import { formatMoney } from "@/constants/storefront";
 import { OrderRow } from "@/features/account/order-parts";
 import { requireCustomer } from "@/features/account/require-customer";
 import { accountApi } from "@/lib/api/account";
-import { resolveAndPruneCart } from "@/lib/resolve-cart";
+import { resolveCart } from "@/lib/resolve-cart";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { getStorefront } from "@/lib/storefront";
 import { readWishlist } from "@/lib/wishlist-cookie";
@@ -25,7 +25,7 @@ export default async function AccountOverviewPage() {
   await requireCustomer("/account");
   const [orders, cart, wishlist, storefront] = await Promise.all([
     accountApi.listOrders(1, 50),
-    resolveAndPruneCart(),
+    resolveCart(),
     readWishlist(),
     getStorefront(),
   ]);

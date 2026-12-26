@@ -2,9 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect, unstable_rethrow } from "next/navigation";
-import { z } from "zod";
 
-import { PRODUCT_STATUS } from "@/constants/catalog";
+import { PRODUCT_STATUS, variantProblem } from "@/constants/catalog";
 import { accountApi } from "@/lib/api/account";
 import { orderService } from "@/lib/api/orders";
 import { productService } from "@/lib/api/products";
@@ -12,6 +11,7 @@ import { AppError } from "@/lib/app-error";
 import { readCart, writeCart } from "@/lib/cart-cookie";
 import { sameCartLine } from "@/lib/cart-line";
 import { toUserErrorMessage } from "@/lib/errors/action-error";
+import { saveAddressSchema } from "@/schemas/address";
 import { changePasswordSchema, updateProfileSchema } from "@/schemas/auth";
 import { CHECKOUT_LIMITS } from "@/schemas/order";
 
@@ -75,26 +75,17 @@ export async function changePasswordAction(_prev: AccountFormState, formData: Fo
   return { ok: true };
 }
 
-const addressFormSchema = z.object({
-  id: z.uuid().optional(),
-  label: z.string().trim().min(1, "Give it a name, e.g. Home").max(40),
-  fullName: z.string().trim().min(2, "Enter the recipient's name").max(120),
-  phone: z.string().trim().min(7, "Enter a phone number").max(20),
-  address: z.string().trim().min(5, "Enter the street address").max(300),
-  city: z.string().trim().min(2, "Enter the city").max(100),
-  postalCode: z.string().trim().min(3, "Enter the postal code").max(20),
-  isDefault: z.boolean(),
-});
-
 export async function saveAddressAction(_prev: AccountFormState, formData: FormData): Promise<AccountFormState> {
   const id = text(formData, "id");
-  const parsed = addressFormSchema.safeParse({
+  const parsed = saveAddressSchema.safeParse({
     id: id || undefined,
     label: text(formData, "label") || "Home",
     fullName: text(formData, "fullName"),
     phone: text(formData, "phone"),
     address: text(formData, "address"),
+    address2: text(formData, "address2"),
     city: text(formData, "city"),
+    state: text(formData, "state"),
     postalCode: text(formData, "postalCode"),
     isDefault: formData.get("isDefault") === "on",
   });
@@ -132,14 +123,17 @@ export async function buyAgainAction(formData: FormData): Promise<void> {
   const order = await orderService.getByOrderNumber(text(formData, "orderNumber"));
   const products = await productService.getByIds([...new Set(order.items.map((item) => item.productId))]);
   const cart = await readCart();
+  let short = false;
   for (const item of order.items) {
     const product = products.find((candidate) => candidate.id === item.productId);
-    if (!product || product.status !== PRODUCT_STATUS.PUBLISHED || product.stock < 1) {
+    if (!product || product.status !== PRODUCT_STATUS.PUBLISHED || product.stock < 1 || variantProblem(product, item)) {
+      short = true;
       continue;
     }
     const line = { productId: item.productId, size: item.size, color: item.color, customization: item.customization };
     const limit = Math.min(product.stock, CHECKOUT_LIMITS.maxQuantity);
     const existing = cart.items.find((candidate) => sameCartLine(candidate, line));
+    short ||= (existing?.quantity ?? 0) + item.quantity > limit;
     if (existing) {
       existing.quantity = Math.min(limit, existing.quantity + item.quantity);
     } else if (cart.items.length < CHECKOUT_LIMITS.maxItems) {
@@ -147,5 +141,5 @@ export async function buyAgainAction(formData: FormData): Promise<void> {
     }
   }
   await writeCart(cart);
-  redirect("/cart");
+  redirect(short ? "/cart?unavailable=1" : "/cart");
 }

@@ -5,6 +5,8 @@ import { notFound } from "next/navigation";
 import { CustomizationDetails } from "@/components/commerce/customization-details";
 import { OrderTotals } from "@/components/commerce/order-totals";
 import { CmsImage } from "@/components/media/cms-image";
+import { ActionForm } from "@/components/ui/action-form";
+import { DELIVERY_COUNTRY, formatCityLine } from "@/constants/address";
 import { formatOrderDate, PAYMENT_STATUS_LABELS, type PaymentStatus } from "@/constants/order-status";
 import { formatMoney } from "@/constants/storefront";
 import { buyAgainAction } from "@/features/account/account-actions";
@@ -105,12 +107,12 @@ export default async function AccountOrderPage({ params }: Props) {
           currency={currency}
         />
         <div className="account-bag-foot no-print">
-          <form action={buyAgainAction}>
+          <ActionForm action={buyAgainAction} failure="We could not fill your bag. Check your connection and try again.">
             <input type="hidden" name="orderNumber" value={order.orderNumber} />
             <button type="submit" className="luxury-button-solid">
               Buy again
             </button>
-          </form>
+          </ActionForm>
           <PrintButton />
         </div>
       </section>
@@ -120,9 +122,9 @@ export default async function AccountOrderPage({ params }: Props) {
           <h2 className="account-card-title">Delivery</h2>
           <p>{order.customer}</p>
           <p>{order.shipping.address}</p>
-          <p>
-            {order.shipping.city} {order.shipping.postalCode}
-          </p>
+          {order.shipping.address2 ? <p>{order.shipping.address2}</p> : null}
+          <p>{formatCityLine(order.shipping)}</p>
+          <p>{DELIVERY_COUNTRY}</p>
           <p className="account-order-meta">{order.phone}</p>
         </div>
         <div>

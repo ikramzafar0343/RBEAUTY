@@ -1,4 +1,5 @@
 import { OrderTotals } from "@/components/commerce/order-totals";
+import { DELIVERY_COUNTRY, formatAddress } from "@/constants/address";
 import { PAYMENT_STATUS_LABELS, type PaymentStatus } from "@/constants/order-status";
 import { formatMoney } from "@/constants/storefront";
 import { PrintButton } from "@/features/orders/print-button";
@@ -34,7 +35,7 @@ export function OrderSummary({
       </div>
       {order.promoCode ? <p className="mt-3 text-sm text-text-sub">Promo: {order.promoCode}</p> : null}
       <p className="mt-3 text-sm text-text-sub">
-        {order.shipping.address}, {order.shipping.city} {order.shipping.postalCode}
+        {formatAddress(order.shipping)}, {DELIVERY_COUNTRY}
       </p>
       <p className="mt-2 text-sm text-text-sub">
         {order.paymentMethod === "online"

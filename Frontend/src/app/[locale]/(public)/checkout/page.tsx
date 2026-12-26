@@ -3,19 +3,19 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { CustomizationDetails } from "@/components/commerce/customization-details";
-import { OrderTotals } from "@/components/commerce/order-totals";
 import { BackLink } from "@/components/ui/back-link";
-import { PRODUCT_STATUS } from "@/constants/catalog";
 import { calculateOrderTotals, getFreeShippingNote } from "@/constants/commerce";
 import { SUPPORT_EMAIL } from "@/constants/site";
 import { formatMoney } from "@/constants/storefront";
-import { CheckoutForm } from "@/features/checkout/checkout-form";
+import { CheckoutForm, type CheckoutPrefill } from "@/features/checkout/checkout-form";
+import { CheckoutPricingProvider, CheckoutTotals } from "@/features/checkout/checkout-pricing";
 import { accountApi } from "@/lib/api/account";
 import { orderService } from "@/lib/api/orders";
 import { paymentService } from "@/lib/api/payments";
+import { promoService } from "@/lib/api/promo";
 import { createIdempotencyKey } from "@/lib/idempotency";
 import { readOrderReceipt } from "@/lib/order-receipt-cookie";
-import { resolveAndPruneCart } from "@/lib/resolve-cart";
+import { resolveCart, type ResolvedCart } from "@/lib/resolve-cart";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { getShopperUser } from "@/lib/session";
 
@@ -27,7 +27,7 @@ export const metadata: Metadata = pageMetadata({
 });
 
 /** Name, email and default address of a signed-in shopper; nothing for guests or if the lookup fails. */
-async function checkoutPrefill() {
+async function checkoutPrefill(): Promise<CheckoutPrefill | undefined> {
   const user = await getShopperUser();
   if (!user) {
     return undefined;
@@ -37,12 +37,21 @@ async function checkoutPrefill() {
   return {
     fullName: saved?.fullName ?? user.name,
     email: user.email,
-    ...(saved ? { phone: saved.phone, address: saved.address, city: saved.city, postalCode: saved.postalCode } : {}),
+    ...(saved
+      ? {
+          phone: saved.phone,
+          address: saved.address,
+          address2: saved.address2,
+          city: saved.city,
+          state: saved.state,
+          postalCode: saved.postalCode,
+        }
+      : {}),
   };
 }
 
 /** Delivery details of the card order this browser just went back from, so they are not typed twice. */
-async function returnedOrderDetails(orderNumber: string | string[] | undefined) {
+async function returnedOrderDetails(orderNumber: string | string[] | undefined): Promise<CheckoutPrefill | undefined> {
   const receipt = typeof orderNumber === "string" ? await readOrderReceipt() : null;
   if (!receipt || receipt.orderNumber !== orderNumber) {
     return undefined;
@@ -60,39 +69,46 @@ async function returnedOrderDetails(orderNumber: string | string[] | undefined) 
   };
 }
 
+/** The code of the order they came back from, if it still works; otherwise the form shows it unapplied. */
+async function reusablePromo(cart: ResolvedCart, details: CheckoutPrefill | undefined) {
+  if (!details?.promoCode || cart.items.length === 0) {
+    return null;
+  }
+  return promoService
+    .quote({
+      promoCode: details.promoCode,
+      items: cart.items.map(({ productId, quantity }) => ({ productId, quantity })),
+      ...(details.email ? { email: details.email } : {}),
+    })
+    .catch(() => null);
+}
+
 export default async function CheckoutPage({ searchParams }: { searchParams: Promise<{ order?: string | string[] }> }) {
   const { order: returnedOrder } = await searchParams;
-  const [{ items, products }, commerce, payments, saved, returned] = await Promise.all([
-    resolveAndPruneCart(),
+  const [cart, commerce, payments, saved, returned] = await Promise.all([
+    resolveCart(),
     orderService.getCommerceSettings(),
     paymentService.config(),
     checkoutPrefill(),
     returnedOrderDetails(returnedOrder),
   ]);
-  if (items.length === 0) {
+  if (cart.items.length === 0) {
+    // The bag explains what is no longer available.
     redirect("/cart");
   }
-  const lines = items
-    .map((item) => {
-      const product = products.get(item.productId);
-      if (!product || product.status !== PRODUCT_STATUS.PUBLISHED) {
-        return null;
-      }
-      const price = Number(product.effectivePrice ?? product.price ?? 0);
-      return {
-        title: String(product.title),
-        quantity: item.quantity,
-        size: item.size ?? null,
-        customization: item.customization ?? null,
-        lineTotal: price * item.quantity,
-      };
-    })
-    .filter((line): line is NonNullable<typeof line> => line !== null);
-  if (lines.length === 0) {
-    redirect("/cart");
-  }
+  const onSale = new Set(cart.items);
+  const lines = cart.lines.map(({ item, product, problem }) => ({
+    title: product?.title ?? "Item no longer sold",
+    quantity: item.quantity,
+    size: item.size ?? null,
+    customization: item.customization ?? null,
+    lineTotal: product && onSale.has(item) ? product.effectivePrice * item.quantity : 0,
+    problem,
+  }));
   const subtotal = lines.reduce((sum, line) => sum + line.lineTotal, 0);
   const totals = calculateOrderTotals(subtotal, commerce);
+  const initialPromo = await reusablePromo(cart, returned);
+  const blocked = lines.some((line) => line.problem);
 
   return (
     <div className="checkout-page">
@@ -119,51 +135,55 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
             </p>
           )}
         </header>
-        <div className="checkout-layout">
-          <CheckoutForm
-            idempotencyKey={createIdempotencyKey()}
-            methods={{ card: payments.cardEnabled, cod: payments.codEnabled }}
-            prefill={returned ?? saved}
-          />
-          <aside className="checkout-summary">
-            <p className="checkout-summary-title">Order Summary</p>
-            <ul className="checkout-summary-items">
-              {lines.map((line, index) => (
-                <li key={`${line.title}-${index}`} className="checkout-summary-row checkout-summary-line">
-                  <span>
-                    <span className="checkout-summary-line-title">
-                      {line.title} × {line.quantity}
-                      {line.size ? ` · ${line.size}` : ""}
-                    </span>
-                    <CustomizationDetails customization={line.customization} />
-                  </span>
-                  <span>{formatMoney(line.lineTotal, commerce.currency)}</span>
-                </li>
-              ))}
-            </ul>
-            <OrderTotals
-              subtotal={totals.subtotal}
-              shippingFee={totals.shippingFee}
-              taxAmount={totals.taxAmount}
-              taxLabel={totals.taxLabel}
-              total={totals.total}
-              currency={commerce.currency}
+        <CheckoutPricingProvider base={totals} currency={commerce.currency} initialPromo={initialPromo}>
+          <div className="checkout-layout">
+            <CheckoutForm
+              idempotencyKey={createIdempotencyKey()}
+              methods={{ card: payments.cardEnabled, cod: payments.codEnabled }}
+              prefill={returned ?? saved}
+              blocked={blocked}
             />
-            <p className="checkout-note">{getFreeShippingNote(commerce)}</p>
-            <p className="checkout-note">
-              {payments.cardEnabled
-                ? "Card payments are processed securely by Stripe in USD."
-                : `Pay the courier in ${commerce.currency} when your order arrives. No card is charged online.`}
-            </p>
-            <p className="checkout-note">
-              Questions before you place the order? Email{" "}
-              <a href={`mailto:${SUPPORT_EMAIL}`} className="checkout-note-link">
-                {SUPPORT_EMAIL}
-              </a>
-              .
-            </p>
-          </aside>
-        </div>
+            <aside className="checkout-summary">
+              <p className="checkout-summary-title">Order Summary</p>
+              <ul className="checkout-summary-items">
+                {lines.map((line, index) => (
+                  <li key={`${line.title}-${index}`} className="checkout-summary-row checkout-summary-line">
+                    <span>
+                      <span className="checkout-summary-line-title">
+                        {line.title} × {line.quantity}
+                        {line.size ? ` · ${line.size}` : ""}
+                      </span>
+                      <CustomizationDetails customization={line.customization} />
+                      {line.problem ? <span className="cart-item-problem">{line.problem}</span> : null}
+                    </span>
+                    <span>{formatMoney(line.lineTotal, commerce.currency)}</span>
+                  </li>
+                ))}
+              </ul>
+              {blocked ? (
+                <p className="checkout-summary-fix">
+                  <Link href="/cart" className="checkout-note-link">
+                    Edit your bag
+                  </Link>
+                </p>
+              ) : null}
+              <CheckoutTotals />
+              <p className="checkout-note">{getFreeShippingNote(commerce)}</p>
+              <p className="checkout-note">
+                {payments.cardEnabled
+                  ? "Card payments are processed securely by Stripe in USD."
+                  : `Pay the courier in ${commerce.currency} when your order arrives. No card is charged online.`}
+              </p>
+              <p className="checkout-note">
+                Questions before you place the order? Email{" "}
+                <a href={`mailto:${SUPPORT_EMAIL}`} className="checkout-note-link">
+                  {SUPPORT_EMAIL}
+                </a>
+                .
+              </p>
+            </aside>
+          </div>
+        </CheckoutPricingProvider>
       </div>
     </div>
   );

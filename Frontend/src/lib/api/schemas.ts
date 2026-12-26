@@ -126,7 +126,14 @@ export const orderSchema: z.ZodType<OrderRecord> = z.object({
   customer: z.string(),
   email: z.string(),
   phone: z.string(),
-  shipping: z.object({ address: z.string(), city: z.string(), postalCode: z.string() }),
+  shipping: z.object({
+    address: z.string(),
+    address2: z.string().nullable().default(null),
+    city: z.string(),
+    // Missing on orders from before the store asked for it.
+    state: z.string().nullable().default(null),
+    postalCode: z.string(),
+  }),
   paymentMethod: z.string(),
   paymentStatus: z.string().default("not_required"),
   amountPaid: z.number().default(0),

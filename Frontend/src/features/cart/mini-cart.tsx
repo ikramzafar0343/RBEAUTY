@@ -7,6 +7,7 @@ import { useCallback, useEffect, useId, useRef, useState, useTransition } from "
 import { CustomizationDetails } from "@/components/commerce/customization-details";
 import { OrderTotals } from "@/components/commerce/order-totals";
 import { IconClose, IconTrash } from "@/components/icons/icons";
+import { ActionForm } from "@/components/ui/action-form";
 import { ConfirmSubmit } from "@/components/ui/confirm-submit";
 import { formatMoney } from "@/constants/storefront";
 import { removeFromCartAction } from "@/features/cart/actions";
@@ -163,12 +164,12 @@ export function MiniCart({
                     {line.size ? ` · ${line.size}` : ""}
                   </p>
                   <CustomizationDetails customization={line.customization} />
+                  {line.problem ? <p className="cart-item-problem">{line.problem}</p> : null}
                   <p className="mini-cart-price">{formatMoney(line.lineTotal, cart.currency)}</p>
-                  <form
-                    action={async (formData) => {
-                      await removeFromCartAction(formData);
-                      refresh();
-                    }}
+                  <ActionForm
+                    action={removeFromCartAction}
+                    failure="We could not remove this item. Check your connection and try again."
+                    onDone={refresh}
                   >
                     <CartLineHiddenFields
                       productId={line.productId}
@@ -186,7 +187,7 @@ export function MiniCart({
                         </>
                       }
                     />
-                  </form>
+                  </ActionForm>
                 </div>
               </li>
             ))}

@@ -1,5 +1,6 @@
 "use client";
 
+import { unstable_rethrow } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import { IconBag, IconHeart, IconMinus, IconPlus, IconShield, IconTruck } from "@/components/icons/icons";
@@ -179,7 +180,7 @@ export function ProductBuyBox({ product, currency = "USD" }: { product: ProductB
             type="button"
             className="product-qty-btn"
             aria-label="Increase quantity"
-            disabled={soldOut}
+            disabled={soldOut || quantity >= maxQty}
             onClick={() => setQuantity((value) => Math.min(maxQty, value + 1))}
           >
             <IconPlus />
@@ -209,9 +210,14 @@ export function ProductBuyBox({ product, currency = "USD" }: { product: ProductB
         <form
           action={(formData) => {
             startTransition(async () => {
-              const result = await buyNowAction(formData);
-              if (result?.error) {
-                notifyToast(result.error, "error");
+              try {
+                const result = await buyNowAction(formData);
+                if (result?.error) {
+                  notifyToast(result.error, "error");
+                }
+              } catch (error) {
+                unstable_rethrow(error);
+                notifyToast("We could not add this to your bag. Check your connection and try again.", "error");
               }
             });
           }}

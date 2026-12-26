@@ -4,16 +4,18 @@ import Link from "next/link";
 
 import { CustomizationDetails } from "@/components/commerce/customization-details";
 import { OrderTotals } from "@/components/commerce/order-totals";
-import { IconHeart, IconMinus, IconPlus, IconTrash } from "@/components/icons/icons";
+import { IconHeart, IconTrash } from "@/components/icons/icons";
+import { ActionForm } from "@/components/ui/action-form";
 import { ConfirmSubmit } from "@/components/ui/confirm-submit";
 import { CATEGORY_LABELS } from "@/constants/catalog";
 import { calculateOrderTotals, getFreeShippingNote } from "@/constants/commerce";
 import { formatMoney } from "@/constants/storefront";
-import { moveCartItemToWishlistAction,removeFromCartAction, updateCartQuantityAction } from "@/features/cart/actions";
+import { moveCartItemToWishlistAction, removeFromCartAction } from "@/features/cart/actions";
 import { CartLineHiddenFields } from "@/features/cart/cart-line-fields";
+import { QuantityStepper } from "@/features/cart/quantity-stepper";
 import { orderService } from "@/lib/api/orders";
 import { resolvePublicAssetSrc } from "@/lib/public-assets";
-import { resolveAndPruneCart } from "@/lib/resolve-cart";
+import { resolveCart } from "@/lib/resolve-cart";
 import { pageMetadata } from "@/lib/seo/metadata";
 
 export const metadata: Metadata = pageMetadata({
@@ -23,21 +25,19 @@ export const metadata: Metadata = pageMetadata({
   index: false,
 });
 
-export default async function CartPage() {
-  const [{ items, products }, commerce] = await Promise.all([
-    resolveAndPruneCart(),
-    orderService.getCommerceSettings(),
-  ]);
-  const lines = items
-    .map((item) => {
-      const product = products.get(item.productId);
-      if (!product) {
-        return null;
-      }
-      const price = Number(product.effectivePrice ?? product.price ?? 0);
-      return { ...item, product, lineTotal: price * item.quantity };
-    })
-    .filter((line): line is NonNullable<typeof line> => line !== null);
+const UPDATE_FAILED = "We could not update your bag. Check your connection and try again.";
+
+export default async function CartPage({ searchParams }: { searchParams: Promise<{ unavailable?: string | string[] }> }) {
+  const [{ unavailable }, cart, commerce] = await Promise.all([searchParams, resolveCart(), orderService.getCommerceSettings()]);
+  const onSale = new Set(cart.items);
+  const lines = cart.lines.map(({ item, product, problem, limit }) => ({
+    ...item,
+    product,
+    problem,
+    limit,
+    lineTotal: product && onSale.has(item) ? product.effectivePrice * item.quantity : 0,
+  }));
+  const hasProblem = lines.some((line) => line.problem);
   const subtotal = lines.reduce((sum, line) => sum + line.lineTotal, 0);
   const totals = calculateOrderTotals(subtotal, commerce);
   const empty = lines.length === 0;
@@ -45,6 +45,11 @@ export default async function CartPage() {
   return (
     <div className={`cart-page${empty ? " cart-page--empty" : ""}`}>
       <div className="mx-auto max-w-[1600px] px-6 md:px-20">
+        {unavailable ? (
+          <p className="cart-notice" role="status">
+            Some items from that order are sold out or no longer sold, so they were not added in full.
+          </p>
+        ) : null}
         {empty ? (
           <div className="cart-empty">
             <span className="section-intro-eyebrow">Shopping Bag</span>
@@ -71,7 +76,7 @@ export default async function CartPage() {
             <div className="cart-layout">
               <div className="cart-items-list">
                 {lines.map((line) => {
-                  const title = String(line.product?.title ?? "Product");
+                  const title = line.product?.title ?? "Item no longer sold";
                   const image = line.product?.images?.[0]?.url;
                   const category = String(line.product?.category ?? "all");
                   return (
@@ -100,40 +105,15 @@ export default async function CartPage() {
                               {line.size ? <span className="cart-item-size">Size: {line.size}</span> : null}
                             </div>
                             <CustomizationDetails customization={line.customization} />
+                            {line.problem ? <p className="cart-item-problem">{line.problem}</p> : null}
                           </div>
                           <div className="cart-item-side">
-                            <div className="cart-item-qty" aria-label="Quantity">
-                              <form action={updateCartQuantityAction}>
-                                <CartLineHiddenFields
-                                  productId={line.productId}
-                                  size={line.size}
-                                  color={line.color}
-                                  customization={line.customization}
-                                  quantity={line.quantity - 1}
-                                />
-                                <button type="submit" className="cart-item-qty-btn" aria-label="Decrease quantity">
-                                  <IconMinus />
-                                </button>
-                              </form>
-                              <span className="cart-item-qty-value">{line.quantity}</span>
-                              <form action={updateCartQuantityAction}>
-                                <CartLineHiddenFields
-                                  productId={line.productId}
-                                  size={line.size}
-                                  color={line.color}
-                                  customization={line.customization}
-                                  quantity={line.quantity + 1}
-                                />
-                                <button type="submit" className="cart-item-qty-btn" aria-label="Increase quantity">
-                                  <IconPlus />
-                                </button>
-                              </form>
-                            </div>
+                            <QuantityStepper line={line} limit={line.limit} title={title} />
                             <p className="cart-item-price">{formatMoney(line.lineTotal, commerce.currency)}</p>
                           </div>
                         </div>
                         <div className="cart-item-actions">
-                          <form action={moveCartItemToWishlistAction}>
+                          <ActionForm action={moveCartItemToWishlistAction} failure={UPDATE_FAILED}>
                             <CartLineHiddenFields
                               productId={line.productId}
                               size={line.size}
@@ -150,8 +130,8 @@ export default async function CartPage() {
                                 </>
                               }
                             />
-                          </form>
-                          <form action={removeFromCartAction}>
+                          </ActionForm>
+                          <ActionForm action={removeFromCartAction} failure={UPDATE_FAILED}>
                             <CartLineHiddenFields
                               productId={line.productId}
                               size={line.size}
@@ -168,7 +148,7 @@ export default async function CartPage() {
                                 </>
                               }
                             />
-                          </form>
+                          </ActionForm>
                         </div>
                       </div>
                     </article>
@@ -188,9 +168,15 @@ export default async function CartPage() {
                 <p className="checkout-note">{getFreeShippingNote(commerce)}</p>
                 <p className="checkout-note">Cash on delivery at checkout.</p>
                 <div className="cart-summary-actions">
-                  <Link href="/checkout" className="luxury-button-solid">
-                    Checkout
-                  </Link>
+                  {hasProblem ? (
+                    <p className="cart-item-problem" role="status">
+                      Some items can&apos;t be ordered as they are. Fix the marked items to check out.
+                    </p>
+                  ) : (
+                    <Link href="/checkout" className="luxury-button-solid">
+                      Checkout
+                    </Link>
+                  )}
                   <Link href="/collections/all" className="luxury-button-outline">
                     Continue Shopping
                   </Link>

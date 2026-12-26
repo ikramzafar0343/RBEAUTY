@@ -22,6 +22,18 @@ describe("knownErrorMessage", () => {
     );
   });
 
+  it("tells the shopper what to do when stock or prices moved, or the order already exists", () => {
+    assert.equal(knownErrorMessage(new AppError("Only 1 left.", 409, ERROR_CODES.OUT_OF_STOCK)), "Only 1 left.");
+    assert.match(
+      knownErrorMessage(new AppError("The total is now $12.00.", 409, ERROR_CODES.PRICE_CHANGED)) ?? "",
+      /^The total is now \$12\.00\. .*place your order again/,
+    );
+    assert.match(
+      knownErrorMessage(new AppError("x", 409, ERROR_CODES.IDEMPOTENCY_KEY_REUSED)) ?? "",
+      /already went through.*refresh this page/,
+    );
+  });
+
   it("hides internal and unknown failures", () => {
     assert.equal(knownErrorMessage(new AppError("db exploded at 10.0.0.3", 500, ERROR_CODES.INTERNAL)), null);
     assert.equal(knownErrorMessage(new AppError("bad json", 502, ERROR_CODES.UPSTREAM_INVALID)), null);

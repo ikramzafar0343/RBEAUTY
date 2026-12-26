@@ -1,5 +1,6 @@
 "use client";
 
+import { unstable_rethrow } from "next/navigation";
 import { type ReactNode, useTransition } from "react";
 
 import { addToCartAction } from "@/features/cart/actions";
@@ -34,13 +35,18 @@ export function AddToBagForm({
       className={className}
       action={(formData) => {
         startTransition(async () => {
-          const result = await addToCartAction(formData);
-          if (result.error) {
-            notifyToast(result.error, "error");
-            return;
+          try {
+            const result = await addToCartAction(formData);
+            if (result.error) {
+              notifyToast(result.error, "error");
+              return;
+            }
+            notifyToast("Added to bag");
+            notifyBagOpened();
+          } catch (error) {
+            unstable_rethrow(error);
+            notifyToast("We could not add this to your bag. Check your connection and try again.", "error");
           }
-          notifyToast("Added to bag");
-          notifyBagOpened();
         });
       }}
     >

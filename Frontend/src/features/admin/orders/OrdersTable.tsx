@@ -57,7 +57,7 @@ export function OrdersTable({
               </Td>
               <Td className="hidden max-w-[14rem] sm:table-cell">
                 <p className="truncate">{order.customer}</p>
-                <p className="truncate text-[12px] text-(--a-fg-3)">{order.shipping.city}</p>
+                <p className="truncate text-[12px] text-(--a-fg-3)">{[order.shipping.city, order.shipping.state].filter(Boolean).join(", ")}</p>
               </Td>
               <Td className="hidden text-(--a-fg-2) tabular-nums lg:table-cell">
                 {units} item{units === 1 ? "" : "s"}

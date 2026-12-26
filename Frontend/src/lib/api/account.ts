@@ -5,6 +5,7 @@ import { z } from "zod";
 import { apiRequest } from "@/lib/api/client";
 import { pathSegment, toQuery } from "@/lib/api/path";
 import { okSchema, orderListSchema } from "@/lib/api/schemas";
+import type { SaveAddressInput } from "@/schemas/address";
 import { cartStateSchema } from "@/schemas/order";
 
 /** The signed-in customer's own data: orders, saved bag, profile, password and address book. */
@@ -20,7 +21,9 @@ const addressSchema = z
     full_name: z.string(),
     phone: z.string(),
     address: z.string(),
+    address2: z.string().nullable(),
     city: z.string(),
+    state: z.string().nullable(),
     postal_code: z.string(),
     is_default: z.boolean(),
   })
@@ -30,23 +33,14 @@ const addressSchema = z
     fullName: row.full_name,
     phone: row.phone,
     address: row.address,
+    address2: row.address2,
     city: row.city,
+    state: row.state,
     postalCode: row.postal_code,
     isDefault: row.is_default,
   }));
 
 export type SavedAddress = z.output<typeof addressSchema>;
-
-export type AddressInput = {
-  id?: string | undefined;
-  label: string;
-  fullName: string;
-  phone: string;
-  address: string;
-  city: string;
-  postalCode: string;
-  isDefault: boolean;
-};
 
 const addressIdSchema = z.uuid();
 
@@ -61,7 +55,7 @@ export const accountApi = {
   changePassword: async (input: { currentPassword: string; password: string; confirmPassword: string }) =>
     apiRequest("PATCH", "/account/password", { schema: okSchema, body: input }),
   listAddresses: async () => apiRequest("GET", "/account/addresses", { schema: z.array(addressSchema) }),
-  saveAddress: async (input: AddressInput) =>
+  saveAddress: async (input: SaveAddressInput) =>
     apiRequest("POST", "/account/addresses", { schema: addressSchema, body: input }),
   deleteAddress: async (id: string) =>
     apiRequest("DELETE", `/account/addresses/${pathSegment(id, addressIdSchema)}`, { schema: okSchema }),

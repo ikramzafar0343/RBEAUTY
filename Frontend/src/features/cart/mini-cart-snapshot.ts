@@ -1,9 +1,8 @@
 import "server-only";
 
-import { PRODUCT_STATUS } from "@/constants/catalog";
 import { calculateOrderTotals, getFreeShippingNote } from "@/constants/commerce";
 import { orderService } from "@/lib/api/orders";
-import { resolveAndPruneCart } from "@/lib/resolve-cart";
+import { resolveCart } from "@/lib/resolve-cart";
 import type { LineCustomization } from "@/schemas/order";
 
 export type MiniCartLine = {
@@ -15,6 +14,8 @@ export type MiniCartLine = {
   color: string | null;
   customization: LineCustomization | null;
   lineTotal: number;
+  /** Why the line cannot be ordered; null when it can. */
+  problem: string | null;
 };
 
 export type MiniCartSnapshot = {
@@ -31,29 +32,23 @@ export type MiniCartSnapshot = {
 
 /** Read-only view of the visitor's bag; never rewrites the cart cookie. */
 export async function buildMiniCartSnapshot(): Promise<MiniCartSnapshot> {
-  const [{ items, products }, commerce] = await Promise.all([resolveAndPruneCart(), orderService.getCommerceSettings()]);
-  const lines = items.flatMap((item): MiniCartLine[] => {
-    const product = products.get(item.productId);
-    if (!product || product.status !== PRODUCT_STATUS.PUBLISHED) {
-      return [];
-    }
-    return [
-      {
-        productId: item.productId,
-        title: product.title,
-        image: product.images[0]?.url ?? null,
-        quantity: item.quantity,
-        size: item.size ?? null,
-        color: item.color ?? null,
-        customization: item.customization ?? null,
-        lineTotal: product.effectivePrice * item.quantity,
-      },
-    ];
-  });
+  const [cart, commerce] = await Promise.all([resolveCart(), orderService.getCommerceSettings()]);
+  const onSale = new Set(cart.items);
+  const lines = cart.lines.map(({ item, product, problem }): MiniCartLine => ({
+    productId: item.productId,
+    title: product?.title ?? "Item no longer sold",
+    image: product?.images[0]?.url ?? null,
+    quantity: item.quantity,
+    size: item.size ?? null,
+    color: item.color ?? null,
+    customization: item.customization ?? null,
+    lineTotal: product && onSale.has(item) ? product.effectivePrice * item.quantity : 0,
+    problem,
+  }));
   const subtotal = lines.reduce((sum, line) => sum + line.lineTotal, 0);
   return {
     lines,
-    count: lines.reduce((sum, line) => sum + line.quantity, 0),
+    count: cart.count,
     ...calculateOrderTotals(subtotal, commerce),
     freeShippingNote: getFreeShippingNote(commerce),
     currency: commerce.currency,
