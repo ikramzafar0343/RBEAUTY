@@ -3,6 +3,11 @@
  * keys on every write, and typed failures. Only the fields this store reads are typed.
  */
 const STRIPE_API = "https://api.stripe.com/v1";
+/**
+ * Pinned so an account-level upgrade in the Stripe Dashboard cannot change request rules under a
+ * running store. Read https://docs.stripe.com/changelog before raising it.
+ */
+const STRIPE_API_VERSION = "2026-09-30.endive";
 const READ_TIMEOUT_MS = 5_000;
 const WRITE_TIMEOUT_MS = 10_000;
 
@@ -95,7 +100,7 @@ async function request<T>(
   path: string,
   options: { form?: Readonly<Record<string, FormValue>>; idempotencyKey?: string } = {},
 ): Promise<T> {
-  const headers: Record<string, string> = { Authorization: `Bearer ${secretKey}` };
+  const headers: Record<string, string> = { Authorization: `Bearer ${secretKey}`, "Stripe-Version": STRIPE_API_VERSION };
   if (options.form) {
     headers["Content-Type"] = "application/x-www-form-urlencoded";
   }
@@ -144,7 +149,8 @@ export const stripeApi = {
       form: {
         amount: input.amountMinor,
         currency: input.currency.toLowerCase(),
-        "payment_method_types": ["card"],
+        // Cards only. Stripe rejects the older `payment_method_types` with a 400 since 2026-09-30.
+        allowed_payment_method_types: ["card"],
         receipt_email: input.email,
         description: `RBEAUTY order ${input.orderNumber}`,
         metadata: { order_id: input.orderId, order_number: input.orderNumber },
