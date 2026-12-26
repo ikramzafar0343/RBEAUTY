@@ -128,10 +128,10 @@
   gap: 0.75rem;
 }
 
-/* Left on wide screens, because the chat button sits bottom right; full width on phones. */
+/* Beside the chat button; the hero button sits bottom left. Full width on phones (part 15). */
 .cookie-banner {
   position: fixed;
-  left: max(1rem, env(safe-area-inset-left));
+  right: calc(max(1rem, env(safe-area-inset-right)) + 4rem);
   bottom: max(1rem, env(safe-area-inset-bottom));
   z-index: 76;
   display: flex;

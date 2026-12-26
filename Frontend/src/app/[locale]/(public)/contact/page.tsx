@@ -11,7 +11,7 @@ import { getStorefront } from "@/lib/storefront";
 
 export const metadata: Metadata = pageMetadata({
   title: "Contact Us",
-  description: "Questions about an order or a product? Email or WhatsApp our client care team.",
+  description: "Questions about an order or a product? Email or message our client care team.",
   path: "/contact",
 });
 

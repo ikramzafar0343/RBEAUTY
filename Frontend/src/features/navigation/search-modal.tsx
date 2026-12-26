@@ -52,11 +52,15 @@ export function SearchModal({ open, onClose }: { open: boolean; onClose: () => v
     if (!open) {
       return undefined;
     }
+    const opener = document.activeElement;
     const unlock = lockScroll();
     const focusTimer = window.setTimeout(() => inputRef.current?.focus(), 80);
     return () => {
       unlock();
       window.clearTimeout(focusTimer);
+      if (opener instanceof HTMLElement) {
+        opener.focus({ preventScroll: true });
+      }
     };
   }, [open]);
 

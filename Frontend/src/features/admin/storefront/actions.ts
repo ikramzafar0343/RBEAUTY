@@ -3,6 +3,7 @@
 import { z } from "zod";
 
 import { normalizeCurrency, resolveCommerceSettings } from "@/constants/commerce";
+import { supportPhoneProblem } from "@/constants/site";
 import { resolveStorefrontContent, resolveStorefrontTheme } from "@/constants/storefront";
 import type { ActionResult } from "@/features/admin/model/actionResult";
 import { runAdminAction } from "@/features/admin/server/runAdminAction";
@@ -37,7 +38,12 @@ const documentSchema = z.object({
     taxLabel: z.string().trim().max(40),
   }),
   theme: z.record(z.string(), z.unknown()),
-  content: z.record(z.string(), z.unknown()),
+  content: z.record(z.string(), z.unknown()).superRefine((content, ctx) => {
+    const problem = typeof content.supportPhone === "string" ? supportPhoneProblem(content.supportPhone) : null;
+    if (problem) {
+      ctx.addIssue({ code: "custom", path: ["supportPhone"], message: problem });
+    }
+  }),
 });
 
 const versionSchema = z.number().int().min(0);

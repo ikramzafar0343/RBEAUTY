@@ -15,7 +15,7 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default async function ShippingPage() {
-  const [storefront, payments] = await Promise.all([getStorefront(), paymentService.config()]);
+  const [storefront, payments] = await Promise.all([getStorefront(), paymentService.displayOptions()]);
   return (
     <LegalPage
       eyebrow="Policies"
@@ -28,8 +28,7 @@ export default async function ShippingPage() {
         <a href={`mailto:${SUPPORT_EMAIL}`} className="info-page-link">
           {SUPPORT_EMAIL}
         </a>
-        {" "}
-        or WhatsApp if needed.
+        .
       </p>
       <p>{getFreeShippingNote(storefront.commerce)}</p>
       <p>

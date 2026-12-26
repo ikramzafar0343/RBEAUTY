@@ -51,7 +51,7 @@ export default async function HomePage() {
     getStorefront(),
     readWishlist(),
     categoryService.listHomepage(),
-    paymentService.config(),
+    paymentService.displayOptions(),
   ]);
   // Homepage rail follows the product Best seller toggle (newest first, max 3).
   const flagged = await productService.list({

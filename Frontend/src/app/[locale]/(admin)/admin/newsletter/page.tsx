@@ -10,6 +10,7 @@ import { ExportButton } from "@/features/admin/ui/ExportButton";
 import { indexHref, Pagination, SearchBar } from "@/features/admin/ui/IndexControls";
 import { AdminPage, EmptyState, PageHeader } from "@/features/admin/ui/Page";
 import { newsletterService } from "@/lib/api/newsletter";
+import { searchText } from "@/schemas/common";
 
 export const metadata: Metadata = { title: "Newsletter" };
 
@@ -23,7 +24,7 @@ export default async function AdminNewsletterPage({
 }) {
   await requireAdminPage(["MANAGE_CMS"]);
   const params = await searchParams;
-  const search = firstParam(params.q)?.trim().slice(0, 100) ?? "";
+  const search = searchText(firstParam(params.q) ?? "", 100);
   const { subscribers, pagination } = await newsletterService.listAdmin({ page: pageParam(params.page), limit: PAGE_SIZE, search });
   const total = pagination.total ?? subscribers.length;
 

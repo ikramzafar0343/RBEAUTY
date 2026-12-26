@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { supportPhoneProblem } from "@/constants/site";
+
 const CONTENT_MAX_JSON_BYTES = 1_500_000;
 
 /** Request body cap for the storefront save/publish routes (content + theme + commerce + JSON overhead). */
@@ -33,6 +35,10 @@ export const storefrontContentSchema = z
       if (!Object.prototype.hasOwnProperty.call(content, key)) {
         ctx.addIssue({ code: "custom", path: [key], message: `Missing required content key: ${key}` });
       }
+    }
+    const phoneProblem = typeof content.supportPhone === "string" ? supportPhoneProblem(content.supportPhone) : null;
+    if (phoneProblem) {
+      ctx.addIssue({ code: "custom", path: ["supportPhone"], message: phoneProblem });
     }
   });
 

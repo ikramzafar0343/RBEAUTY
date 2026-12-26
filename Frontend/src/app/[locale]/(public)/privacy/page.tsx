@@ -13,7 +13,7 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default async function PrivacyPage() {
-  const { cardEnabled } = await paymentService.config();
+  const { cardEnabled } = await paymentService.displayOptions();
   return (
     <LegalPage
       eyebrow="Policies"

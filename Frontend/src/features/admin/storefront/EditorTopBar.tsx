@@ -29,6 +29,9 @@ export function draftStatus(saveState: SaveState, dirty: boolean, unpublished: b
   if (saveState === "error") {
     return { label: "Not saved", tone: "danger" };
   }
+  if (saveState === "invalid" && dirty) {
+    return { label: "Not saved: check fields", tone: "danger" };
+  }
   if (dirty) {
     return { label: "Unsaved changes", tone: "warning" };
   }

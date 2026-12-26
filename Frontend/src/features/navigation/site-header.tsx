@@ -271,6 +271,8 @@ export function SiteHeader({
             onNavigate={() => setOpen(false)}
             onSearch={() => {
               setOpen(false);
+              // The menu goes away, so closing the search returns focus to the menu button.
+              toggleRef.current?.focus();
               setSearchOpen(true);
             }}
           />

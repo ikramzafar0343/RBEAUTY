@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { hasListingFilters, listingHref } from "@/lib/listing-query";
+import { hasListingFilters, lastPageHref, listingHref } from "@/lib/listing-query";
 import { parseCollectionQuery } from "@/lib/route-params";
 
 describe("listing links", () => {
@@ -25,5 +25,19 @@ describe("parseCollectionQuery", () => {
   it("rejects malformed values", () => {
     assert.equal(parseCollectionQuery({ min: "-5" }), null);
     assert.equal(parseCollectionQuery({ page: ["1", "2"] }), null);
+  });
+
+  it("cleans and shortens the search words", () => {
+    assert.equal(parseCollectionQuery({ q: "\u0000" })?.q, undefined);
+    assert.equal(parseCollectionQuery({ q: "fa\u0000de" })?.q, "fa de");
+    assert.equal(parseCollectionQuery({ q: "a".repeat(400) })?.q?.length, 80);
+  });
+
+  it("sends a page past the end to the last page", () => {
+    const state = { q: "fade", sort: "price-asc" };
+    assert.equal(lastPageHref("/search", state, 9, 3), "/search?q=fade&sort=price-asc&page=3");
+    assert.equal(lastPageHref("/search", state, 2, 0), "/search?q=fade&sort=price-asc");
+    assert.equal(lastPageHref("/search", state, 3, 3), null);
+    assert.equal(lastPageHref("/search", state, 1, 0), null);
   });
 });

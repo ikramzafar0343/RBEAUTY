@@ -1,7 +1,7 @@
 -- The shop sells in the United States and takes the payment methods enabled in settings, but saved
 -- storefront documents still carry copies of older default sentences ("across Pakistan", "cash on
--- delivery" only, 14-day exchange, earlier brand names). Only text that equals an old default is
--- replaced; everything the owner wrote stays as it is. Running this again changes nothing.
+-- delivery" only, 14-day exchange). Only text that equals an old default is replaced; everything
+-- the owner wrote, including cleared (empty) fields, stays as it is. Running this again changes nothing.
 SET LOCAL lock_timeout = '5s';
 
 CREATE OR REPLACE FUNCTION pg_temp.current_default(line text) RETURNS text LANGUAGE sql IMMUTABLE AS $$
@@ -51,28 +51,41 @@ CREATE OR REPLACE FUNCTION pg_temp.current_default(line text) RETURNS text LANGU
   ), line)
 $$;
 
--- Earlier shop names were swapped for RBEAUTY each time a page rendered; store that result instead.
--- Asset paths, links, email addresses and ids are left alone.
-CREATE OR REPLACE FUNCTION pg_temp.current_brand(value text) RETURNS text LANGUAGE sql IMMUTABLE AS $$
-  SELECT CASE
-    WHEN value ~ '^\s*/' OR value ~ '://' OR value ~ '@' OR value ~ '^[a-z0-9-]*$' THEN value
-    ELSE regexp_replace(value, 'zermaé|zermae|saddlera|oak\s*&\s*rein|oakrein|musafir', 'RBEAUTY', 'gi')
-  END
+-- New text for one stored value, or NULL to keep it exactly as it is.
+--  * supportPhone: the old default was saved without a country code; same number, readable form.
+--  * display text that is nothing but an earlier shop name becomes the current name. Names inside
+--    longer text, SKUs, links, files and ids are the owner's and stay.
+--  * whole values, or whole lines of multi-line text, that equal an old default sentence.
+CREATE OR REPLACE FUNCTION pg_temp.new_text(field text, value text) RETURNS text LANGUAGE plpgsql IMMUTABLE AS $$
+DECLARE
+  replaced text;
+BEGIN
+  IF field = 'supportPhone' THEN
+    RETURN CASE WHEN regexp_replace(value, '[ -]', '', 'g') = '03214433514' THEN '+92 321 4433514' END;
+  END IF;
+  IF field IN ('question', 'answer', 'title', 'titleMark', 'headline', 'first', 'second', 'lead', 'intro', 'description',
+               'label', 'alt', 'metaTitle', 'metaDescription', 'productHighlightsMark', 'productHighlightsLead',
+               'footerStatementLead', 'footerStatementEnd', 'aboutCopy')
+     AND value ~* '^\s*(zermaé|zermae|saddlera|oak\s*&\s*rein|oakrein|musafir)\s*$' THEN
+    RETURN 'RBEAUTY';
+  END IF;
+  SELECT string_agg(pg_temp.current_default(line), E'\n' ORDER BY position) INTO replaced
+  FROM unnest(string_to_array(value, E'\n')) WITH ORDINALITY AS part(line, position);
+  -- An empty value has no lines, so replaced is NULL and the value is kept.
+  RETURN NULLIF(replaced, value);
+END
 $$;
 
-CREATE OR REPLACE FUNCTION pg_temp.current_copy(node jsonb) RETURNS jsonb LANGUAGE plpgsql IMMUTABLE AS $$
+CREATE OR REPLACE FUNCTION pg_temp.current_copy(field text, node jsonb) RETURNS jsonb LANGUAGE plpgsql IMMUTABLE AS $$
 BEGIN
   CASE jsonb_typeof(node)
     WHEN 'object' THEN
-      RETURN (SELECT COALESCE(jsonb_object_agg(key, pg_temp.current_copy(value)), '{}'::jsonb) FROM jsonb_each(node));
+      RETURN (SELECT COALESCE(jsonb_object_agg(key, pg_temp.current_copy(key, value)), '{}'::jsonb) FROM jsonb_each(node));
     WHEN 'array' THEN
-      RETURN (SELECT COALESCE(jsonb_agg(pg_temp.current_copy(value) ORDER BY position), '[]'::jsonb)
+      RETURN (SELECT COALESCE(jsonb_agg(pg_temp.current_copy(field, value) ORDER BY position), '[]'::jsonb)
               FROM jsonb_array_elements(node) WITH ORDINALITY AS item(value, position));
     WHEN 'string' THEN
-      RETURN to_jsonb((
-        SELECT string_agg(pg_temp.current_default(pg_temp.current_brand(line)), E'\n' ORDER BY position)
-        FROM string_to_table(node #>> '{}', E'\n') WITH ORDINALITY AS part(line, position)
-      ));
+      RETURN COALESCE(to_jsonb(pg_temp.new_text(field, node #>> '{}')), node);
     ELSE
       RETURN node;
   END CASE;
@@ -80,12 +93,12 @@ END
 $$;
 
 UPDATE storefront_setting
-SET content = pg_temp.current_copy(content)
-WHERE content IS DISTINCT FROM pg_temp.current_copy(content);
+SET content = pg_temp.current_copy('', content)
+WHERE content IS DISTINCT FROM pg_temp.current_copy('', content);
 
 UPDATE storefront_draft
-SET content = pg_temp.current_copy(content)
-WHERE content IS DISTINCT FROM pg_temp.current_copy(content);
+SET content = pg_temp.current_copy('', content)
+WHERE content IS DISTINCT FROM pg_temp.current_copy('', content);
 
 UPDATE product
 SET return_policy = E'Unused items may be returned or exchanged within 30 days of delivery.\nShipping and return terms follow the published store policies.\nPayment options are shown at checkout.'

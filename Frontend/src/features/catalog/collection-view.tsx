@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 import { CmsImage } from "@/components/media/cms-image";
 import { brandName } from "@/constants/brand";
@@ -14,7 +14,7 @@ import { ProductGrid } from "@/features/catalog/product-grid";
 import { RitualFeature } from "@/features/catalog/ritual-feature";
 import { categoryService } from "@/lib/api/categories";
 import { productService } from "@/lib/api/products";
-import { hasListingFilters, type ListingState } from "@/lib/listing-query";
+import { hasListingFilters, lastPageHref, type ListingState } from "@/lib/listing-query";
 import { getStorefront } from "@/lib/storefront";
 import { readWishlist } from "@/lib/wishlist-cookie";
 
@@ -100,6 +100,10 @@ export async function CollectionView({
   );
   // Page-number requests always carry totals; fall back to what the page itself proves.
   let totalPages = result.pagination.totalPages ?? result.pagination.page + (result.pagination.hasNext ? 1 : 0);
+  const lastPage = lastPageHref(basePath, state, currentPage, totalPages);
+  if (lastPage && !lookSlug) {
+    redirect(lastPage);
+  }
   let paginationPage = result.pagination.page;
   let total = result.pagination.total ?? products.length;
 

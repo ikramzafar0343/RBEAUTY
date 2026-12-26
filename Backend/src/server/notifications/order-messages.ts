@@ -56,6 +56,12 @@ function shopPaymentLabel(order: OrderRecord): string {
   return order.paymentMethod === PAYMENT_METHODS.ONLINE ? "card" : "cash on delivery";
 }
 
+/** How to reach the shop: the saved phone if there is one, always the email address. */
+export function contactLine(supportPhone: string | null): string {
+  const phone = formatSupportPhoneDisplay(supportPhone);
+  return phone ? `Questions? Call or WhatsApp ${phone}, or email ${SUPPORT_EMAIL}.` : `Questions? Email ${SUPPORT_EMAIL}.`;
+}
+
 export function customerOrderMessage(order: OrderRecord, supportPhone: string | null): string {
   return [
     `Hi ${order.customer},`,
@@ -69,7 +75,7 @@ export function customerOrderMessage(order: OrderRecord, supportPhone: string | 
     `Payment: ${orderPaymentText(order)}`,
     ``,
     `We will call or WhatsApp you on ${order.phone} if we need anything.`,
-    `Questions? Message us on WhatsApp ${formatSupportPhoneDisplay(supportPhone)} or email ${SUPPORT_EMAIL}.`,
+    contactLine(supportPhone),
     ``,
     `— ${brandName}`,
   ].join("\n");
@@ -86,7 +92,6 @@ function customerWhatsAppSendUrl(order: OrderRecord, supportPhone: string | null
 
 export function shopOrderAlertEmail(order: OrderRecord, supportPhone: string | null): string {
   const sendUrl = customerWhatsAppSendUrl(order, supportPhone);
-  const display = formatSupportPhoneDisplay(supportPhone);
   return [
     `New order ${order.orderNumber} (${shopPaymentLabel(order)})`,
     ``,
@@ -101,7 +106,7 @@ export function shopOrderAlertEmail(order: OrderRecord, supportPhone: string | n
     `Payment: ${orderPaymentText(order)}`,
     ``,
     sendUrl
-      ? `Tap to WhatsApp the customer confirmation from your phone (${display}):\n${sendUrl}`
+      ? `Tap to WhatsApp the customer confirmation:\n${sendUrl}`
       : `Customer phone could not be converted for WhatsApp.`,
     ``,
     `Admin: open the order in /admin/orders/${order.orderNumber}`,
@@ -125,6 +130,7 @@ export function businessOrderMessage(order: OrderRecord): string {
 }
 
 export function orderEmailText(order: OrderRecord, appUrl: string, supportPhone: string | null): string {
+  const whatsAppUrl = supportWhatsAppUrlFromPhone(supportPhone);
   return [
     `Hi ${order.customer},`,
     ``,
@@ -136,8 +142,8 @@ export function orderEmailText(order: OrderRecord, appUrl: string, supportPhone:
     `Payment: ${orderPaymentText(order)}`,
     `Deliver to: ${formatAddress(order.shipping)}`,
     ``,
-    `Need help? Call or WhatsApp ${formatSupportPhoneDisplay(supportPhone)}, or email ${SUPPORT_EMAIL}.`,
-    `WhatsApp: ${supportWhatsAppUrlFromPhone(supportPhone)}`,
+    contactLine(supportPhone),
+    ...(whatsAppUrl ? [`WhatsApp: ${whatsAppUrl}`] : []),
     ``,
     `Order status: ${appUrl.replace(/\/$/, "")}/orders/lookup`,
     `(use this email and order number)`,
