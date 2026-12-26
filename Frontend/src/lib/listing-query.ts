@@ -23,6 +23,12 @@ export function listingHref(basePath: string, state: ListingState, page = 1): st
   return query ? `${basePath}?${query}` : basePath;
 }
 
+/** Where to send a page number past the end (old link, narrower filter); null when the page exists. */
+export function lastPageHref(basePath: string, state: ListingState, page: number, totalPages: number): string | null {
+  const last = Math.max(1, totalPages);
+  return page > last ? listingHref(basePath, state, last) : null;
+}
+
 export function hasListingFilters(state: ListingState): boolean {
   return state.min !== undefined || state.max !== undefined || state.stock !== undefined;
 }

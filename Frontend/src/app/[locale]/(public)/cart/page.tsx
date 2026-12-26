@@ -29,7 +29,7 @@ export default async function CartPage() {
   const [{ items, products }, commerce, payments] = await Promise.all([
     resolveAndPruneCart(),
     orderService.getCommerceSettings(),
-    paymentService.config(),
+    paymentService.displayOptions(),
   ]);
   const lines = items
     .map((item) => {

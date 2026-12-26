@@ -14,7 +14,7 @@ const FIT_TIPS = [
   },
   {
     title: "Ask when unsure",
-    description: "Message us on WhatsApp if you need help picking the right clipper, shear or kit.",
+    description: "Message us if you need help picking the right clipper, shear or kit.",
     Icon: IconBalance,
   },
 ] as const;
