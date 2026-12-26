@@ -3,7 +3,9 @@
 import { Eye, EyeOff, Lock } from "lucide-react";
 import { type FormEvent, useState, useTransition } from "react";
 
+import type { ActionFailure } from "@/features/admin/model/actionResult";
 import { Button } from "@/features/admin/ui/Button";
+import { callAction } from "@/features/admin/ui/callAction";
 import { Field, Input } from "@/features/admin/ui/Field";
 
 import { adminLoginAction, adminVerifyAction } from "./actions";
@@ -25,7 +27,7 @@ export function AdminLoginForm({ next }: { next: string }) {
     const formData = new FormData(event.currentTarget);
     setLoginError(undefined);
     startLogin(async () => {
-      const result = await adminLoginAction(formData);
+      const result = await callAction(() => adminLoginAction(formData));
       if (result.ok) {
         setChallenge({ id: result.challengeId, attempt: 0, error: undefined });
       } else {
@@ -44,11 +46,14 @@ export function AdminLoginForm({ next }: { next: string }) {
     formData.set("next", next);
     startVerify(async () => {
       // A successful verify redirects into the admin, so only failures come back here.
-      const result: Awaited<ReturnType<typeof adminVerifyAction>> | undefined = await adminVerifyAction(formData);
+      const result: Awaited<ReturnType<typeof adminVerifyAction>> | ActionFailure | undefined = await callAction(
+        () => adminVerifyAction(formData),
+        "No connection. Try again.",
+      );
       if (!result) {
         return;
       }
-      if (result.restart) {
+      if ("restart" in result && result.restart) {
         setChallenge(null);
         setLoginError(result.error);
         return;

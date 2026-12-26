@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import type { ActionResult } from "@/features/admin/model/actionResult";
 import { Badge } from "@/features/admin/ui/Badge";
 import { Button } from "@/features/admin/ui/Button";
+import { callAction } from "@/features/admin/ui/callAction";
 import { Card, CardBody, CardHeader } from "@/features/admin/ui/Card";
 import { ConfirmDialog } from "@/features/admin/ui/Dialog";
 import { Field, Input } from "@/features/admin/ui/Field";
@@ -42,7 +43,7 @@ export function PaymentSettingsForm({ initial }: { initial: PaymentSettings }) {
 
   const run = (work: () => Promise<ActionResult<PaymentSettings>>, success: string) =>
     startTransition(async () => {
-      const result = await work();
+      const result = await callAction(work);
       if (!result.ok) {
         setErrors(result.fields ?? {});
         if (result.fields?.confirmOpenPayments) {

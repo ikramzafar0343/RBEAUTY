@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { DISCOUNT_TYPES, type DiscountType } from "@/constants/catalog";
 import { currencySymbol } from "@/constants/commerce";
 import { Button } from "@/features/admin/ui/Button";
+import { callAction, checkListFirst } from "@/features/admin/ui/callAction";
 import { Dialog } from "@/features/admin/ui/Dialog";
 import { AffixInput, Field, Input, Select } from "@/features/admin/ui/Field";
 import { notifyFailure } from "@/features/admin/ui/notifyFailure";
@@ -32,12 +33,12 @@ export function CreatePromoDialog({ currency }: { currency: string }) {
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     startTransition(async () => {
-      const result = await createPromoAction({
+      const result = await callAction(() => createPromoAction({
         code: values.code,
         discountType: values.discountType,
         amount: values.amount === "" ? 0 : Number(values.amount),
         minSubtotal: Number(values.minSubtotal || 0),
-      });
+      }), checkListFirst("the discount list"));
       if (result.ok) {
         toast.success(`Discount ${result.data.code} created`);
         setValues(EMPTY);

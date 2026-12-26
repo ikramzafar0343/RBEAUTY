@@ -5,6 +5,8 @@ import { ChevronDown, ExternalLink, LogOut } from "lucide-react";
 import { useTransition } from "react";
 
 import { adminLogoutAction } from "@/features/admin/auth/actions";
+import { callAction } from "@/features/admin/ui/callAction";
+import { notifyFailure } from "@/features/admin/ui/notifyFailure";
 
 const ROLE_LABELS: Record<string, string> = {
   SUPER_ADMIN: "Owner",
@@ -61,7 +63,12 @@ export function AccountMenu({ name, email, role }: { name: string; email: string
             disabled={pending}
             onSelect={(event) => {
               event.preventDefault();
-              startTransition(() => adminLogoutAction());
+              startTransition(async () => {
+                const failure = await callAction(adminLogoutAction, "No connection. You may still be signed in, try again.");
+                if (failure) {
+                  notifyFailure(failure);
+                }
+              });
             }}
           >
             <LogOut aria-hidden="true" className="size-4 text-(--a-fg-2)" />

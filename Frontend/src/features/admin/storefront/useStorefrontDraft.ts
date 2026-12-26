@@ -5,6 +5,7 @@ import { toast } from "sonner";
 
 import type { CommerceSettings } from "@/constants/commerce";
 import type { StorefrontTheme } from "@/constants/storefront";
+import { callAction, CHECK_FIRST } from "@/features/admin/ui/callAction";
 import { notifyFailure } from "@/features/admin/ui/notifyFailure";
 
 import { discardStorefrontDraftAction, publishStorefrontAction, saveStorefrontDraftAction } from "./actions";
@@ -63,7 +64,7 @@ export function useStorefrontDraft(initial: DraftSnapshot) {
     }
     const run = (async () => {
       setSaveState("saving");
-      const result = await saveStorefrontDraftAction(snapshot, versionRef.current);
+      const result = await callAction(() => saveStorefrontDraftAction(snapshot, versionRef.current));
       if (result.ok) {
         markSaved(json, result.data);
         setSaveState("idle");
@@ -120,7 +121,7 @@ export function useStorefrontDraft(initial: DraftSnapshot) {
       if (!(await save())) {
         return;
       }
-      const result = await publishStorefrontAction(versionRef.current);
+      const result = await callAction(() => publishStorefrontAction(versionRef.current), CHECK_FIRST);
       if (result.ok) {
         versionRef.current = result.data.version;
         setMeta(result.data);
@@ -143,7 +144,7 @@ export function useStorefrontDraft(initial: DraftSnapshot) {
       if (inFlightRef.current) {
         await inFlightRef.current;
       }
-      const result = await discardStorefrontDraftAction();
+      const result = await callAction(() => discardStorefrontDraftAction(), CHECK_FIRST);
       if (!result.ok) {
         notifyFailure(result);
         return;

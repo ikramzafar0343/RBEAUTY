@@ -6,7 +6,9 @@ export type ActionFailureKind =
   | "sessionExpired"
   | "notFound"
   | "rateLimited"
-  | "unavailable";
+  | "unavailable"
+  /** The API gave no (usable) answer: a write may or may not have happened. */
+  | "unanswered";
 
 export const SESSION_EXPIRED_MESSAGE =
   "Your session has ended. Sign in again in a new tab, then save here once more. What you typed is still on this page.";

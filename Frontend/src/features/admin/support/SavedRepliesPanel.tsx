@@ -4,6 +4,7 @@ import { type FormEvent, useId, useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/features/admin/ui/Button";
+import { callAction, checkListFirst } from "@/features/admin/ui/callAction";
 import { Card, CardBody, CardHeader } from "@/features/admin/ui/Card";
 import { ConfirmButton } from "@/features/admin/ui/ConfirmButton";
 import { Field, Input, Textarea } from "@/features/admin/ui/Field";
@@ -22,7 +23,7 @@ export function SavedRepliesPanel({ replies }: { replies: SavedReply[] }) {
   const add = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     startTransition(async () => {
-      const result = await addSavedReplyAction({ title, body });
+      const result = await callAction(() => addSavedReplyAction({ title, body }), checkListFirst("the saved replies"));
       if (!result.ok) {
         notifyFailure(result);
         return;

@@ -20,8 +20,8 @@ export function AlertsNotice() {
       help: "The numbers in the menu may be out of date. Check your connection, then reload this page.",
     });
   }
-  // Hidden until something changes (or the page is reloaded).
-  const signature = problems.map((item) => item.title).join("|");
+  // Hidden until another kind of problem appears (or the page is reloaded); a changed count is not new.
+  const signature = problems.map((item) => item.id).join("|");
   if (problems.length === 0 || hidden === signature) {
     return null;
   }

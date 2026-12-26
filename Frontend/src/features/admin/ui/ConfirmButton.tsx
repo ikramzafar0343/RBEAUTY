@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import type { ActionResult } from "@/features/admin/model/actionResult";
 
 import { Button } from "./Button";
+import { callAction, CHECK_FIRST } from "./callAction";
 import { ConfirmDialog } from "./Dialog";
 import { notifyFailure } from "./notifyFailure";
 
@@ -35,7 +36,7 @@ export function ConfirmButton({
 
   const confirm = () =>
     startTransition(async () => {
-      const result = await action();
+      const result = await callAction(action, CHECK_FIRST);
       setOpen(false);
       if (result.ok) {
         toast.success(success);

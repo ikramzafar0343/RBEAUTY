@@ -1,3 +1,4 @@
+import { storeDay } from "@/features/admin/model/dates";
 import { newsletterService } from "@/lib/api/newsletter";
 import { toCsv } from "@/lib/csv";
 import { csvResponse, errorResponse, jsonResponse } from "@/lib/http/route-response";
@@ -10,7 +11,7 @@ export async function GET(request: Request): Promise<Response> {
     if (truncated) {
       return jsonResponse({ error: `More than ${limit} subscribers match. Search for a part of the address and export again.` }, 422);
     }
-    return csvResponse(toCsv(["Email", "Signed up"], subscribers.map((row) => [row.email, row.createdAt.slice(0, 10)])), "newsletter.csv");
+    return csvResponse(toCsv(["Email", "Signed up"], subscribers.map((row) => [row.email, storeDay(row.createdAt)])), "newsletter.csv");
   } catch (error) {
     return errorResponse(error, "admin.newsletter.export");
   }

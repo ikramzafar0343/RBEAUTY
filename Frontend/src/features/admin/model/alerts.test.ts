@@ -28,4 +28,11 @@ describe("admin alerts", () => {
     assert.deepEqual(problems.map((item) => item.id), ["email-off", "whatsapp-failed", "stuck"]);
     assert.match(problems[0]?.title ?? "", /3 emails not sent/);
   });
+
+  it("names an unconnected WhatsApp without a count that grows with every order", () => {
+    const whatsapp = { configured: false, failed: 0, skipped: 12, stuck: 0 };
+    const [problem] = deliveryProblems({ ...alerts, delivery: { days: 7, email: ok, whatsapp } });
+    assert.equal(problem?.id, "whatsapp-failed");
+    assert.doesNotMatch(`${problem?.title} ${problem?.help}`, /\d/);
+  });
 });

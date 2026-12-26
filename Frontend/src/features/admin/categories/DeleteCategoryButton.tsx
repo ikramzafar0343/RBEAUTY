@@ -6,6 +6,7 @@ import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/features/admin/ui/Button";
+import { callAction, CHECK_FIRST } from "@/features/admin/ui/callAction";
 import { ConfirmDialog } from "@/features/admin/ui/Dialog";
 import { notifyFailure } from "@/features/admin/ui/notifyFailure";
 import type { CategoryRow } from "@/lib/api/categories";
@@ -20,7 +21,7 @@ export function DeleteCategoryButton({ category }: { category: CategoryRow }) {
 
   const confirm = () => {
     startTransition(async () => {
-      const result = await deleteCategoryAction(category.id);
+      const result = await callAction(() => deleteCategoryAction(category.id), CHECK_FIRST);
       if (!result.ok) {
         notifyFailure(result);
         return;

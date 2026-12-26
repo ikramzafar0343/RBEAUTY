@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { formatMoney } from "@/constants/commerce";
 import { fulfilmentBlockReason, heldPayment, isPaymentOpen, ORDER_STATUS_LABELS, ORDER_STATUS_TRANSITIONS, type OrderStatus } from "@/constants/order-status";
 import { Button } from "@/features/admin/ui/Button";
+import { callAction, CHECK_FIRST, moneyOutcomeUnknown } from "@/features/admin/ui/callAction";
 import { ConfirmDialog } from "@/features/admin/ui/Dialog";
 import { notifyFailure } from "@/features/admin/ui/notifyFailure";
 import type { OrderRecord } from "@/types/order";
@@ -104,7 +105,7 @@ export function OrderStatusActions({
 
   /** Resolves to false when the order was not cancelled; the dialog then shows why. */
   const cancelOrder = async (): Promise<boolean> => {
-    const result = await cancelOrderAction(order.id, holdsMoney ? refunds : null);
+    const result = await callAction(() => cancelOrderAction(order.id, holdsMoney ? refunds : null), moneyOutcomeUnknown("cancellation"));
     if (!result.ok) {
       setError(result.error);
       return false;
@@ -131,7 +132,7 @@ export function OrderStatusActions({
           return;
         }
       } else {
-        const result = await updateOrderStatusAction(order.id, target);
+        const result = await callAction(() => updateOrderStatusAction(order.id, target), CHECK_FIRST);
         if (!result.ok) {
           notifyFailure(result);
           return;

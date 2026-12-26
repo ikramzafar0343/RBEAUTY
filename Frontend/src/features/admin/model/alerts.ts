@@ -68,10 +68,12 @@ export function deliveryProblems(alerts: AdminAlerts | null): DeliveryProblem[] 
   if (whatsapp.failed + whatsapp.skipped > 0) {
     problems.push({
       id: "whatsapp-failed",
-      title: `${countOf(whatsapp.failed + whatsapp.skipped, "WhatsApp message")} not sent ${lastDays}.`,
+      title: whatsapp.configured
+        ? `${countOf(whatsapp.failed + whatsapp.skipped, "WhatsApp message")} not sent ${lastDays}.`
+        : "WhatsApp is not connected: WhatsApp messages are not sent.",
       help: whatsapp.configured
         ? "Check that the WhatsApp account is still connected and its access token on the server is valid. These messages are not sent again."
-        : "WhatsApp is not connected. Ask whoever runs your server to add the WhatsApp settings to the backend, or contact customers by email.",
+        : "Ask whoever runs your server to add the WhatsApp settings to the backend, or contact customers by email.",
     });
   }
   const stuck = email.stuck + whatsapp.stuck;

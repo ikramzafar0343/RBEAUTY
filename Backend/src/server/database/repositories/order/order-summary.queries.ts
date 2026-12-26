@@ -21,6 +21,9 @@ export type OrderSummary = Omit<CurrencyTotals, "currency"> & {
   paymentAlerts: PaymentAlert[];
 };
 
+/** An order the shop may pack: cash on delivery, or a card payment that arrived and was not returned. */
+export const READY_TO_PACK = `(payment_method = 'cod' OR payment_status IN ('paid', 'partially_refunded'))`;
+
 /**
  * A sale: not deleted or cancelled, and either cash on delivery or a card payment that was not fully
  * returned. Cash orders count their total, card orders what was paid minus refunds.
@@ -57,7 +60,7 @@ async function topProducts(days: number | null, currency: string): Promise<Order
 async function statusCounts(): Promise<{ byStatus: OrderSummary["byStatus"]; toFulfil: number }> {
   const result = await query<{ status: string; count: string; payable: string }>(
     `SELECT status, COUNT(*)::text AS count,
-       COUNT(*) FILTER (WHERE payment_method = 'cod' OR payment_status IN ('paid', 'partially_refunded'))::text AS payable
+       COUNT(*) FILTER (WHERE ${READY_TO_PACK})::text AS payable
      FROM sales_order WHERE deleted_at IS NULL
      GROUP BY status ORDER BY COUNT(*) DESC`,
   );

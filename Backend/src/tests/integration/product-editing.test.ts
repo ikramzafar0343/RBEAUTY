@@ -37,6 +37,18 @@ describe("product editing next to live sales (real PostgreSQL)", () => {
     assert.equal((await productService.update(TEST_ACTOR, productId, { version: 1, stock: 12, expectedStock: 6 })).stock, 12);
   });
 
+  it("refuses a different stock number sent without the number it was based on", async () => {
+    const productId = await insertProduct({ stock: 10 });
+    await checkout(checkoutInput([{ productId, quantity: 4 }]), null, randomUUID());
+    // A page from before the deploy still sends the stock it was loaded with.
+    await expectAppError(
+      () => productService.update(TEST_ACTOR, productId, { version: 1, title: "Old page", stock: 10 }),
+      ERROR_CODES.VERSION_CONFLICT,
+    );
+    assert.equal(await productStock(productId), 6);
+    assert.equal((await productService.update(TEST_ACTOR, productId, { version: 1, title: "Same number", stock: 6 })).stock, 6);
+  });
+
   it("saves a product that sits in a switched-off collection, but does not add it to another one", async () => {
     const assigned = await insertProduct({ stock: 1 });
     await productService.update(TEST_ACTOR, assigned, { version: 1, category: "clippers-trimmers", categories: ["clippers-trimmers"] });

@@ -15,6 +15,9 @@ const KIND_BY_CODE: Partial<Record<ErrorCode, ActionFailureKind>> = {
   [ERROR_CODES.UNAUTHORIZED]: "permission",
   [ERROR_CODES.NOT_FOUND]: "notFound",
   [ERROR_CODES.RATE_LIMITED]: "rateLimited",
+  [ERROR_CODES.UPSTREAM_TIMEOUT]: "unanswered",
+  [ERROR_CODES.UPSTREAM_INVALID]: "unanswered",
+  [ERROR_CODES.INTERNAL]: "unanswered",
 };
 
 export function sessionExpired(): ActionFailure {
