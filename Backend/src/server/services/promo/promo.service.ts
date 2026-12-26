@@ -2,7 +2,8 @@ import type { PoolClient } from "pg";
 
 import { majorToMinor, minorToDecimal } from "@/constants/money";
 import { AppError } from "@/lib/app-error";
-import type { PromoInput } from "@/schemas/promo";
+import { domainErrors } from "@/lib/domain-errors";
+import type { PromoInput, PromoUpdate } from "@/schemas/promo";
 import { withTransaction } from "@/server/database/query";
 import { adminAuditRepository, type AuditActor } from "@/server/database/repositories/audit/admin-audit.repository";
 import { promoRepository, type PromoRow, type PromoWrite } from "@/server/database/repositories/promo/promo.repository";
@@ -71,9 +72,12 @@ export class PromoService {
   }
 
   /** Orders already placed keep the discount they were given. */
-  async update(actor: AuditActor, id: string, input: PromoInput): Promise<PromoRow> {
+  async update(actor: AuditActor, id: string, input: PromoUpdate): Promise<PromoRow> {
     return withTransaction(async (client) => {
       const before = await lockPromo(id, client);
+      if (before.version !== input.version) {
+        throw domainErrors.versionConflict(`Discount ${before.code}`);
+      }
       const after = await promoRepository.update(id, toWrite(input), client);
       await audit(actor, "promo.updated", { id, before, after }, client);
       return after;

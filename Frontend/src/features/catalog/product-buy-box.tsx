@@ -1,6 +1,5 @@
 "use client";
 
-import { unstable_rethrow } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import { IconBag, IconHeart, IconMinus, IconPlus, IconShield, IconTruck } from "@/components/icons/icons";
@@ -14,6 +13,7 @@ import { showProductImage } from "@/features/catalog/product-view-events";
 import { ShareProduct } from "@/features/catalog/share-product";
 import { SizeGuide } from "@/features/catalog/size-guide";
 import { toggleWishlistAction } from "@/features/wishlist/actions";
+import { actionFailureMessage } from "@/lib/action-failure";
 import { notifyToast } from "@/lib/bag-events";
 import { uploadCustomLogo } from "@/lib/upload-client";
 import type { LineCustomization } from "@/schemas/order";
@@ -247,8 +247,7 @@ export function ProductBuyBox({ product, currency = "USD" }: { product: ProductB
                   notifyToast(result.error, "error");
                 }
               } catch (error) {
-                unstable_rethrow(error);
-                notifyToast("We could not add this to your bag. Check your connection and try again.", "error");
+                notifyToast(actionFailureMessage(error, "We could not add this to your bag. Check your connection and try again."), "error");
               }
             });
           }}

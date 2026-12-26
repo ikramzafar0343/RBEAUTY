@@ -10,7 +10,6 @@ import { toUserErrorMessage } from "@/lib/errors/action-error";
 import { readOrderReceipt } from "@/lib/order-receipt-cookie";
 import { restoreBagLines } from "@/lib/restore-bag";
 import { revalidateCatalog } from "@/lib/revalidate-storefront";
-import { cartStateSchema } from "@/schemas/order";
 
 const inputSchema = z.object({ orderNumber: orderNumberSchema, destination: z.enum(["checkout", "cancelled"]) });
 
@@ -33,7 +32,7 @@ export async function leaveCardPaymentAction(
     const order = await paymentService.cancelCardOrder(receipt.orderNumber, receipt.email);
     if (order.paymentStatus === "canceled") {
       const bag = await readCart();
-      await writeCart(cartStateSchema.parse({ items: restoreBagLines(bag.items, order.items) }));
+      await writeCart({ items: restoreBagLines(bag.items, order.items) });
       // The reserved stock is free again.
       revalidateCatalog();
       if (input.data.destination === "checkout") {

@@ -80,14 +80,12 @@ export async function checkoutAction(formData: FormData): Promise<CheckoutAction
   }
   let target: string;
   try {
-    const { items } = await readCart();
-    if (items.length === 0) {
-      const receipt = await readOrderReceipt();
-      if (receipt?.intentKey !== key.data) {
-        return { error: "Your bag is empty." };
-      }
+    const [{ items }, receipt] = await Promise.all([readCart(), readOrderReceipt()]);
+    if (receipt?.intentKey === key.data) {
       // The order went through, but its answer never reached the browser.
       target = `/order-confirmation/${encodeURIComponent(receipt.orderNumber)}`;
+    } else if (items.length === 0) {
+      return { error: "Your bag is empty." };
     } else {
       const values = readValues(formData);
       // Every line is sent: the API names the ones that cannot be bought instead of dropping them.

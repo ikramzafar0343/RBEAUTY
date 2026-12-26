@@ -23,13 +23,16 @@ export type ResolvedCart = {
   items: CartItem[];
   products: Map<string, SerializedProduct>;
   count: number;
+  /** Lines saved on the account only, and lines that fitted nowhere (see `writeCart`). */
+  more: number;
+  lost: number;
 };
 
 /** The visitor's bag with current product data. Reads only: an unavailable line stays and is flagged. */
 export async function resolveCart(): Promise<ResolvedCart> {
-  const { items } = await readCart();
+  const { items, more, lost } = await readCart();
   if (items.length === 0) {
-    return { lines: [], items: [], products: new Map(), count: 0 };
+    return { lines: [], items: [], products: new Map(), count: 0, more, lost };
   }
   const products = new Map((await productService.getByIds([...new Set(items.map((item) => item.productId))])).map((product) => [product.id, product]));
   const lines = items.map((item): ResolvedLine => {
@@ -47,5 +50,7 @@ export async function resolveCart(): Promise<ResolvedCart> {
     items: items.filter((item) => products.get(item.productId)?.status === PRODUCT_STATUS.PUBLISHED),
     products,
     count: items.reduce((sum, item) => sum + item.quantity, 0),
+    more,
+    lost,
   };
 }

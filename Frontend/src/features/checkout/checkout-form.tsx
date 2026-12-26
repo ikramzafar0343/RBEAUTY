@@ -1,24 +1,36 @@
 "use client";
 
 import { unstable_rethrow } from "next/navigation";
-import { type FormEvent, useRef, useState, useTransition } from "react";
+import { type FormEvent, useRef, useState, useSyncExternalStore, useTransition } from "react";
 
 import { AddressFields, type DeliveryFieldName, PhoneField } from "@/components/forms/delivery-fields";
 import { TextField } from "@/components/forms/text-field";
 import { useFocusFirstError } from "@/components/forms/use-focus-first-error";
 import { checkoutAction, type CheckoutActionState } from "@/features/checkout/actions";
-import { closeIntent, openIntent, UNCERTAIN_ORDER_MESSAGE } from "@/features/checkout/checkout-intent";
+import {
+  closeIntent,
+  isOrderUnconfirmed,
+  openIntent,
+  subscribeIntent,
+  UNCERTAIN_ORDER_MESSAGE,
+  UNCONFIRMED_ORDER_NOTE,
+} from "@/features/checkout/checkout-intent";
 import { useCheckoutPricing } from "@/features/checkout/checkout-pricing";
 import { type CheckoutPaymentMethod, PaymentMethodOptions } from "@/features/checkout/payment-method-options";
 import { PromoCodeField, typedEmail } from "@/features/checkout/promo-code-field";
+import { isOutdatedPage, OUTDATED_PAGE_MESSAGE } from "@/lib/action-failure";
+
+const isUnconfirmedNow = () => isOrderUnconfirmed();
 
 export type CheckoutPrefill = Partial<Record<DeliveryFieldName | "email", string | null>> & { promoCode?: string };
 
 /**
- * Sends the order and closes the intent once its outcome is known. A lost connection is an outcome
- * we do not know: the key is kept, so pressing the button again returns the same order.
+ * Sends the order. The intent closes only when the shopper gets to see the order (redirect) or is told it
+ * exists; without an answer it stays open, so pressing the button again returns the same order.
  */
-async function placeOrder(formData: FormData): Promise<CheckoutActionState> {
+async function placeOrder(formData: FormData, freshKey: string): Promise<CheckoutActionState> {
+  const intent = openIntent(freshKey);
+  formData.set("idempotencyKey", intent.key);
   let result: CheckoutActionState;
   try {
     result = await checkoutAction(formData);
@@ -30,10 +42,16 @@ async function placeOrder(formData: FormData): Promise<CheckoutActionState> {
       closeIntent();
       throw navigation;
     }
+    if (isOutdatedPage(error)) {
+      intent.settle();
+      return { error: OUTDATED_PAGE_MESSAGE };
+    }
     return { error: UNCERTAIN_ORDER_MESSAGE, uncertain: true };
   }
-  if (!result.uncertain) {
+  if (result.keyUsed) {
     closeIntent();
+  } else if (!result.uncertain) {
+    intent.settle();
   }
   return result;
 }
@@ -62,11 +80,13 @@ export function CheckoutForm({
   const [state, setState] = useState<CheckoutActionState>({});
   const [notice, setNotice] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const unconfirmed = useSyncExternalStore(subscribeIntent, isUnconfirmedNow, () => false);
   const pricing = useCheckoutPricing();
   useFocusFirstError(formRef, state);
   const errors = state.fields ?? {};
   // While an order may exist, the button must stay usable: its own stock can make the bag look sold out.
-  const locked = pending || pricing.pending || (blocked && !state.uncertain) || Boolean(state.keyUsed);
+  const stopped = blocked && !unconfirmed;
+  const locked = pending || pricing.pending || stopped || Boolean(state.keyUsed);
 
   const submit = (formData: FormData) => {
     if (locked) {
@@ -79,15 +99,19 @@ export function CheckoutForm({
         // A code was typed but not applied: show the new total before anything is ordered.
         const accepted = await pricing.apply(typedCode, typedEmail(formRef.current));
         setState({});
-        setNotice(accepted ? "Your code is applied. Check the new total, then place your order." : null);
+        setNotice(
+          accepted
+            ? "Your code is applied. Check the new total, then place your order."
+            : "Your order was not placed. Remove the code to order without it.",
+        );
         return;
       }
-      formData.set("idempotencyKey", openIntent(intentKey));
       formData.set("promoCode", pricing.promo?.code ?? "");
       formData.set("expectedTotal", String(pricing.totals.total));
-      const result = await placeOrder(formData);
+      const result = await placeOrder(formData, intentKey);
       if (result.fields?.promoCode) {
         pricing.reject(result.fields.promoCode);
+        setNotice("Your order was not placed. Remove the code to order without it.");
       } else if (result.repriced && pricing.promo) {
         await pricing.apply(pricing.promo.code, typedEmail(formRef.current));
       }
@@ -149,7 +173,12 @@ export function CheckoutForm({
             {state.error}
           </p>
         ) : null}
-        {blocked && !state.uncertain ? (
+        {unconfirmed && !pending && !state.uncertain ? (
+          <p className="auth-form-error checkout-form-error" role="status">
+            {UNCONFIRMED_ORDER_NOTE}
+          </p>
+        ) : null}
+        {stopped ? (
           <p className="auth-form-error checkout-form-error" role="status">
             Your bag has an item that can&apos;t be ordered as it is. See the order summary.
           </p>

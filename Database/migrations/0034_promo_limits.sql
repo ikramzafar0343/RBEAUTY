@@ -5,7 +5,9 @@ ALTER TABLE promo_code
   ADD COLUMN IF NOT EXISTS starts_on date,
   ADD COLUMN IF NOT EXISTS ends_on date,
   ADD COLUMN IF NOT EXISTS max_uses integer CHECK (max_uses > 0),
-  ADD COLUMN IF NOT EXISTS max_uses_per_customer integer CHECK (max_uses_per_customer > 0);
+  ADD COLUMN IF NOT EXISTS max_uses_per_customer integer CHECK (max_uses_per_customer > 0),
+  -- Bumped by every edit, so two admins cannot overwrite each other unnoticed.
+  ADD COLUMN IF NOT EXISTS version integer NOT NULL DEFAULT 1;
 
 ALTER TABLE promo_code DROP CONSTRAINT IF EXISTS promo_code_dates_check;
 ALTER TABLE promo_code ADD CONSTRAINT promo_code_dates_check CHECK (ends_on >= starts_on);

@@ -34,6 +34,11 @@ export const promoInputSchema = z
 
 export type PromoInput = z.output<typeof promoInputSchema>;
 
+/** `version`: the promo version the admin form was opened with. */
+export const promoUpdateSchema = promoInputSchema.and(z.object({ version: z.number().int().min(1) }));
+
+export type PromoUpdate = z.output<typeof promoUpdateSchema>;
+
 /** Read-only price check of a code for the current bag. */
 export const promoQuoteSchema = z.object({
   promoCode: z.string().trim().min(1, "Enter a promo code.").max(40, "This code is not valid."),

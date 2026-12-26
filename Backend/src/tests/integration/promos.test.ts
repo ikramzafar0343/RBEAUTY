@@ -99,9 +99,9 @@ describe("promo codes (real PostgreSQL)", () => {
     const productId = await insertProduct({ stock: 9, price: "40.00" });
     const promo = await promoService.create(TEST_ACTOR, promoInput({ endsOn: "2020-01-31" }));
     assert.match(await refusal(() => place(productId)), /expired/);
-    await promoService.update(TEST_ACTOR, promo.id, promoInput({ startsOn: "2999-01-01" }));
+    await promoService.update(TEST_ACTOR, promo.id, { ...promoInput({ startsOn: "2999-01-01" }), version: 1 });
     assert.match(await refusal(() => place(productId)), /can't be used yet/);
-    await promoService.update(TEST_ACTOR, promo.id, promoInput({ minSubtotal: 50 }));
+    await promoService.update(TEST_ACTOR, promo.id, { ...promoInput({ minSubtotal: 50 }), version: 2 });
     assert.match(await refusal(() => place(productId)), /\$50\.00/);
     assert.match(await refusal(() => place(productId, "a@example.com", "cod", { promoCode: "NOPE" })), /not valid/);
   });
@@ -120,6 +120,17 @@ describe("promo codes (real PostgreSQL)", () => {
     assert.deepEqual(await cardPaymentService.reconcileOpenAttempts(), { checked: 1, canceled: 1 });
     assert.equal(await countRows(USED), 0);
     await place(productId);
+  });
+
+  it("refuses an edit made from an outdated form", async () => {
+    const promo = await promoService.create(TEST_ACTOR, promoInput());
+    const first = await promoService.update(TEST_ACTOR, promo.id, { ...promoInput({ maxUses: 5 }), version: promo.version });
+    await expectAppError(
+      () => promoService.update(TEST_ACTOR, promo.id, { ...promoInput({ maxUses: 99 }), version: promo.version }),
+      ERROR_CODES.VERSION_CONFLICT,
+    );
+    assert.equal(first.max_uses, 5);
+    assert.equal(await countRows("SELECT max_uses AS count FROM promo_code"), 5);
   });
 
   it("deletes an unused code, keeps a used one, and audits both changes", async () => {

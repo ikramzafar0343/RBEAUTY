@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 
+import { BagOverflowNote } from "@/components/commerce/bag-overflow-note";
 import { CustomizationDetails } from "@/components/commerce/customization-details";
 import { OrderTotals } from "@/components/commerce/order-totals";
 import { IconHeart, IconTrash } from "@/components/icons/icons";
@@ -45,6 +46,7 @@ export default async function CartPage({ searchParams }: { searchParams: Promise
   return (
     <div className={`cart-page${empty ? " cart-page--empty" : ""}`}>
       <div className="mx-auto max-w-[1600px] px-6 md:px-20">
+        <BagOverflowNote more={cart.more} lost={cart.lost} />
         {unavailable ? (
           <p className="cart-notice" role="status">
             Some items from that order are sold out or no longer sold, so they were not added in full.

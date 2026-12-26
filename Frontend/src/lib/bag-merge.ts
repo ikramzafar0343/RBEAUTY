@@ -1,7 +1,7 @@
 import type { z } from "zod";
 
 import { sameCartLine } from "@/lib/cart-line";
-import { type cartStateSchema,CHECKOUT_LIMITS } from "@/schemas/order";
+import type { cartStateSchema } from "@/schemas/order";
 
 type CartState = z.infer<typeof cartStateSchema>;
 
@@ -23,5 +23,5 @@ export function mergeBags(local: CartState, saved: CartState): CartState {
       items.push({ ...line });
     }
   }
-  return { items: items.slice(0, CHECKOUT_LIMITS.maxItems) };
+  return { items };
 }

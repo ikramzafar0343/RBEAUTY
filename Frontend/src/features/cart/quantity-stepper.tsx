@@ -1,11 +1,11 @@
 "use client";
 
-import { unstable_rethrow } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import { IconMinus, IconPlus } from "@/components/icons/icons";
 import { updateCartQuantityAction } from "@/features/cart/actions";
 import { CartLineHiddenFields } from "@/features/cart/cart-line-fields";
+import { actionFailureMessage } from "@/lib/action-failure";
 import { CHECKOUT_LIMITS, type LineCustomization } from "@/schemas/order";
 
 type Line = {
@@ -29,8 +29,7 @@ export function QuantityStepper({ line, limit, title }: { line: Line; limit: num
       try {
         setMessage((await updateCartQuantityAction(formData)).error ?? null);
       } catch (error) {
-        unstable_rethrow(error);
-        setMessage("We could not update your bag. Check your connection and try again.");
+        setMessage(actionFailureMessage(error, "We could not update your bag. Check your connection and try again."));
       }
     });
 

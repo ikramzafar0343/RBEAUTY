@@ -1,7 +1,6 @@
 "use client";
 
 import { Pencil, Plus, Shuffle } from "lucide-react";
-import { unstable_rethrow } from "next/navigation";
 import { type FormEvent, type ReactNode, useState, useTransition } from "react";
 import { toast } from "sonner";
 
@@ -10,6 +9,7 @@ import { currencySymbol } from "@/constants/commerce";
 import { Button } from "@/features/admin/ui/Button";
 import { Dialog } from "@/features/admin/ui/Dialog";
 import { AffixInput, Field, Input, Select } from "@/features/admin/ui/Field";
+import { actionFailureMessage } from "@/lib/action-failure";
 import type { PromoRow } from "@/lib/api/promo";
 
 import { savePromoAction } from "./actions";
@@ -27,12 +27,14 @@ export function PromoDialog({ currency, promo }: { currency: string; promo?: Pro
   const [open, setOpen] = useState(false);
   const [values, setValues] = useState<PromoFormValues>(EMPTY_PROMO);
   const [errors, setErrors] = useState<Readonly<Record<string, string>>>({});
+  const [version, setVersion] = useState(0);
   const [pending, startTransition] = useTransition();
   const symbol = currencySymbol(currency);
   const fixed = values.discountType === DISCOUNT_TYPES.FIXED;
   const set = (patch: Partial<PromoFormValues>) => setValues((current) => ({ ...current, ...patch }));
 
   const openDialog = () => {
+    setVersion(promo?.version ?? 0);
     setValues(promo ? toPromoForm(promo) : EMPTY_PROMO);
     setErrors({});
     setOpen(true);
@@ -43,7 +45,7 @@ export function PromoDialog({ currency, promo }: { currency: string; promo?: Pro
     const form = event.currentTarget;
     startTransition(async () => {
       try {
-        const result = await savePromoAction(promo?.id ?? null, toPromoInput(values));
+        const result = await savePromoAction(promo ? { id: promo.id, version } : null, toPromoInput(values));
         if (result.ok) {
           toast.success(`Discount ${result.data.code} ${promo ? "saved" : "created"}`);
           setOpen(false);
@@ -56,8 +58,7 @@ export function PromoDialog({ currency, promo }: { currency: string; promo?: Pro
           toast.error(result.error);
         }
       } catch (error) {
-        unstable_rethrow(error);
-        toast.error("The discount was not saved. Check your connection and try again.");
+        toast.error(actionFailureMessage(error, "The discount was not saved. Check your connection and try again."));
       }
     });
   };

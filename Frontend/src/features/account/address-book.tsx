@@ -1,6 +1,5 @@
 "use client";
 
-import { unstable_rethrow } from "next/navigation";
 import { type FormEvent, useRef, useState, useTransition } from "react";
 
 import { AddressFields, PhoneField } from "@/components/forms/delivery-fields";
@@ -9,6 +8,7 @@ import { useFocusFirstError } from "@/components/forms/use-focus-first-error";
 import { formatCityLine } from "@/constants/address";
 import { type AccountFormState, deleteAddressAction, saveAddressAction } from "@/features/account/account-actions";
 import { FormError, SubmitButton } from "@/features/account/auth-forms";
+import { actionFailureMessage } from "@/lib/action-failure";
 import type { SavedAddress } from "@/lib/api/account";
 
 function AddressForm({ address, onDone }: { address: SavedAddress | null; onDone: () => void }) {
@@ -31,8 +31,7 @@ function AddressForm({ address, onDone }: { address: SavedAddress | null; onDone
         }
         setState(result);
       } catch (error) {
-        unstable_rethrow(error);
-        setState({ error: "We could not save this address. Check your connection and try again." });
+        setState({ error: actionFailureMessage(error, "We could not save this address. Check your connection and try again.") });
       }
     });
   };

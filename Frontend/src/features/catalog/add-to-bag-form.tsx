@@ -1,9 +1,9 @@
 "use client";
 
-import { unstable_rethrow } from "next/navigation";
 import { type ReactNode, useTransition } from "react";
 
 import { addToCartAction } from "@/features/cart/actions";
+import { actionFailureMessage } from "@/lib/action-failure";
 import { notifyBagOpened, notifyToast } from "@/lib/bag-events";
 import type { LineCustomization } from "@/schemas/order";
 
@@ -44,8 +44,7 @@ export function AddToBagForm({
             notifyToast("Added to bag");
             notifyBagOpened();
           } catch (error) {
-            unstable_rethrow(error);
-            notifyToast("We could not add this to your bag. Check your connection and try again.", "error");
+            notifyToast(actionFailureMessage(error, "We could not add this to your bag. Check your connection and try again."), "error");
           }
         });
       }}

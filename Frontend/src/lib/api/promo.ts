@@ -5,7 +5,7 @@ import { z } from "zod";
 import { apiRequest } from "@/lib/api/client";
 import { pathSegment } from "@/lib/api/path";
 import { okSchema } from "@/lib/api/schemas";
-import type { PromoInput, PromoQuoteInput } from "@/schemas/promo";
+import type { PromoInput, PromoQuoteInput, PromoUpdate } from "@/schemas/promo";
 
 /** Postgres NUMERIC columns arrive as strings; accept numbers too so a typed backend stays compatible. */
 const numericText = z.union([z.string(), z.number()]).transform(String);
@@ -21,6 +21,7 @@ const promoSchema = z.object({
   ends_on: z.string().nullable(),
   max_uses: z.number().int().nullable(),
   max_uses_per_customer: z.number().int().nullable(),
+  version: z.number().int(),
 });
 
 const promoRowSchema = promoSchema.extend({
@@ -47,7 +48,7 @@ const promoPath = (id: string) => `/admin/promos/${pathSegment(id, z.uuid())}`;
 export const promoService = {
   list: async () => apiRequest("GET", "/admin/promos", { schema: z.array(promoRowSchema) }),
   create: async (input: PromoInput) => apiRequest("POST", "/admin/promos", { schema: promoSchema, body: input }),
-  update: async (id: string, input: PromoInput) => apiRequest("PUT", promoPath(id), { schema: promoSchema, body: input }),
+  update: async (id: string, input: PromoUpdate) => apiRequest("PUT", promoPath(id), { schema: promoSchema, body: input }),
   setActive: async (id: string, active: boolean) =>
     apiRequest("PATCH", promoPath(id), { schema: okSchema, body: { active } }),
   remove: async (id: string) => apiRequest("DELETE", promoPath(id), { schema: okSchema }),

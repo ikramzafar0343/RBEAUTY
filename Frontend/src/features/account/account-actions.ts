@@ -136,7 +136,7 @@ export async function buyAgainAction(formData: FormData): Promise<void> {
     short ||= (existing?.quantity ?? 0) + item.quantity > limit;
     if (existing) {
       existing.quantity = Math.min(limit, existing.quantity + item.quantity);
-    } else if (cart.items.length < CHECKOUT_LIMITS.maxItems) {
+    } else {
       cart.items.push({ ...line, colorHex: item.colorHex, quantity: Math.min(limit, item.quantity) });
     }
   }

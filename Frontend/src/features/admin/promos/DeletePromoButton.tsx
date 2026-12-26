@@ -1,12 +1,12 @@
 "use client";
 
 import { Trash2 } from "lucide-react";
-import { unstable_rethrow } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/features/admin/ui/Button";
 import { ConfirmDialog } from "@/features/admin/ui/Dialog";
+import { actionFailureMessage } from "@/lib/action-failure";
 
 import { deletePromoAction } from "./actions";
 
@@ -26,8 +26,7 @@ export function DeletePromoButton({ promoId, code }: { promoId: string; code: st
         }
         setOpen(false);
       } catch (error) {
-        unstable_rethrow(error);
-        toast.error("The discount was not deleted. Check your connection and try again.");
+        toast.error(actionFailureMessage(error, "The discount was not deleted. Check your connection and try again."));
       }
     });
 

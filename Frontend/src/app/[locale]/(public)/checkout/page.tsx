@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { BagOverflowNote } from "@/components/commerce/bag-overflow-note";
 import { CustomizationDetails } from "@/components/commerce/customization-details";
 import { BackLink } from "@/components/ui/back-link";
 import { calculateOrderTotals, getFreeShippingNote } from "@/constants/commerce";
@@ -136,6 +137,7 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
             </p>
           )}
         </header>
+        <BagOverflowNote more={cart.more} lost={cart.lost} />
         <CheckoutPricingProvider base={totals} currency={commerce.currency} initialPromo={initialPromo}>
           <div className="checkout-layout">
             <CheckoutForm

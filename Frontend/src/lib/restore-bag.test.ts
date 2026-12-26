@@ -25,8 +25,3 @@ test("items added since stay, and other sizes are separate lines", () => {
   const bag = [line("b", 1), line("a", 3, "S")];
   assert.deepEqual(restoreBagLines(bag, [line("a", 1, "S"), line("a", 1, "L")]), [line("b", 1), line("a", 3, "S"), line("a", 1, "L")]);
 });
-
-test("the bag never grows past its line limit", () => {
-  const full = Array.from({ length: 50 }, (_, index) => line(`p${index}`, 1));
-  assert.equal(restoreBagLines(full, [line("extra", 1)]).length, 50);
-});

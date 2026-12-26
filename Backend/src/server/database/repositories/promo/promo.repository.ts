@@ -14,6 +14,7 @@ export type PromoRow = {
   ends_on: string | null;
   max_uses: number | null;
   max_uses_per_customer: number | null;
+  version: number;
   created_at: Date;
 };
 
@@ -29,7 +30,7 @@ export type PromoWrite = {
 };
 
 const COLUMNS = `id, code, discount_type, amount, min_subtotal, active, starts_on::text AS starts_on,
-  ends_on::text AS ends_on, max_uses, max_uses_per_customer, created_at`;
+  ends_on::text AS ends_on, max_uses, max_uses_per_customer, version, created_at`;
 const MAX_PROMOS = 500;
 
 function writeValues(input: PromoWrite): unknown[] {
@@ -92,7 +93,7 @@ export class PromoRepository {
     const result = await query<PromoRow>(
       `UPDATE promo_code
        SET code = $1, discount_type = $2, amount = $3, min_subtotal = $4, starts_on = $5, ends_on = $6,
-           max_uses = $7, max_uses_per_customer = $8
+           max_uses = $7, max_uses_per_customer = $8, version = version + 1
        WHERE id = $9 RETURNING ${COLUMNS}`,
       [...writeValues(input), id],
       client,

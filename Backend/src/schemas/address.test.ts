@@ -22,9 +22,19 @@ describe("delivery address rules", () => {
   it("accepts names and cities as phones type them, storing plain characters", () => {
     assert.equal(check({ fullName: "Conor O\u2019Brien" }).data?.fullName, "Conor O'Brien");
     assert.equal(check({ city: "Coeur d\u2019Alene" }).data?.city, "Coeur d'Alene");
-    for (const fullName of ["Smith, Jr.", "José Núñez-Pérez", "Bob Smith 3rd", "Smith & Sons (Shop)"]) {
+    for (const fullName of ["Smith, Jr.", "José Núñez-Pérez", "Bob Smith 3rd", "Smith & Sons (Shop)", "Bob's Cuts #2", "Fade: \"The Shop\" + Co", "Studio 54/B"]) {
       assert.equal(check({ fullName }).success, true, fullName);
     }
+  });
+
+  it("ignores invisible characters and accepts pasted phone numbers", () => {
+    assert.equal(check({ city: "\u200BAustin\uFEFF" }).data?.city, "Austin");
+    assert.equal(check({ postalCode: "20874\u20111234" }).data?.postalCode, "20874-1234");
+    for (const phone of ["tel:+1-301-555-0123", "\u202A301\u2011555\u20130123\u202C", "(301)\u00A0555-0123"]) {
+      assert.equal(check({ phone }).data?.phone, "+1 301-555-0123", phone);
+    }
+    assert.equal(check({ fullName: "\u200B\u200B" }).success, false);
+    assert.equal(check({ fullName: "#2 + 3" }).success, false);
   });
 
   it("accepts short, PO box, rural and military style addresses", () => {

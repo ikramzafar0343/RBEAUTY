@@ -1,8 +1,8 @@
 "use client";
 
-import { unstable_rethrow } from "next/navigation";
 import type { ReactNode } from "react";
 
+import { actionFailureMessage } from "@/lib/action-failure";
 import { notifyToast } from "@/lib/bag-events";
 
 /**
@@ -31,8 +31,7 @@ export function ActionForm({
           }
           onDone?.();
         } catch (error) {
-          unstable_rethrow(error);
-          notifyToast(failure, "error");
+          notifyToast(actionFailureMessage(error, failure), "error");
         }
       }}
     >

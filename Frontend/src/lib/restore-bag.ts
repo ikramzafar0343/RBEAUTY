@@ -1,5 +1,5 @@
 import { customizationFingerprint, sameCartLine } from "@/lib/cart-line";
-import { CHECKOUT_LIMITS, type LineCustomization } from "@/schemas/order";
+import type { LineCustomization } from "@/schemas/order";
 
 type BagLine = {
   productId: string;
@@ -22,7 +22,7 @@ export function restoreBagLines(bag: readonly BagLine[], ordered: readonly Order
     const existing = lines.find((line) => sameCartLine(line, { productId, size, color, customization }));
     if (existing) {
       existing.quantity = Math.max(existing.quantity, quantity);
-    } else if (lines.length < CHECKOUT_LIMITS.maxItems) {
+    } else {
       lines.push({ productId, quantity, size, color, colorHex, customization: customizationFingerprint(customization) ? customization : null });
     }
   }

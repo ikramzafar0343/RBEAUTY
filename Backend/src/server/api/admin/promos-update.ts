@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { parseSchema } from "@/lib/parse-schema";
-import { promoInputSchema } from "@/schemas/promo";
+import { promoUpdateSchema } from "@/schemas/promo";
 import type { RouteDefinition } from "@/server/http/load-routes";
 import type { RequestContext } from "@/server/http/respond";
 import { requirePermission } from "@/server/middleware/authorize";
@@ -16,6 +16,6 @@ export const definition: RouteDefinition = {
 export async function handler(ctx: RequestContext) {
   const actor = requirePermission(await authService.getUserFromSession(ctx.sessionToken), "MANAGE_PRODUCTS");
   const params = parseSchema(z.object({ id: z.uuid() }), ctx.params);
-  const body = parseSchema(promoInputSchema, ctx.body);
+  const body = parseSchema(promoUpdateSchema, ctx.body);
   return promoService.update(actor, params.id, body);
 }

@@ -1,10 +1,10 @@
 "use client";
 
-import { unstable_rethrow } from "next/navigation";
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
 import { OrderTotals } from "@/components/commerce/order-totals";
 import { quotePromoAction } from "@/features/checkout/actions";
+import { actionFailureMessage } from "@/lib/action-failure";
 
 export type CheckoutTotalsValue = {
   subtotal: number;
@@ -73,8 +73,7 @@ export function CheckoutPricingProvider({
       setApplied({ promo: result.quote, pricedFor: base.subtotal });
       return true;
     } catch (cause) {
-      unstable_rethrow(cause);
-      setError("We could not check this code. Check your connection and try again.");
+      setError(actionFailureMessage(cause, "We could not check this code. Check your connection and try again."));
       return false;
     } finally {
       setPending(false);

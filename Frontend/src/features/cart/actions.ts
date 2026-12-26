@@ -85,7 +85,7 @@ async function applyCartItem(formData: FormData): Promise<CartActionResult> {
   } else {
     cart.items.push({ ...item, quantity: nextQuantity });
   }
-  if (cart.items.length > CHECKOUT_LIMITS.maxItems || !fitsCartCookie(cart)) {
+  if (!fitsCartCookie(cart.items)) {
     return { error: "Your bag is full. Check out or remove an item before adding another." };
   }
   await writeCart(cart);

@@ -9,17 +9,23 @@ import { promoService } from "@/lib/api/promo";
 import { AppError } from "@/lib/app-error";
 import { parseSchema } from "@/lib/parse-schema";
 import { type PromoInput, promoInputSchema } from "@/schemas/promo";
+import { ERROR_CODES } from "@/types/api";
 
-/** Creates a code, or replaces the settings of an existing one. */
-export async function savePromoAction(promoId: string | null, input: PromoInput): Promise<ActionResult<{ code: string }>> {
-  return runAdminAction(["MANAGE_PRODUCTS"], promoId ? "admin.promo.update" : "admin.promo.create", async () => {
+/** Creates a code, or replaces the settings of an existing one (`version`: as the form showed it). */
+export async function savePromoAction(
+  saved: { id: string; version: number } | null,
+  input: PromoInput,
+): Promise<ActionResult<{ code: string }>> {
+  return runAdminAction(["MANAGE_PRODUCTS"], saved ? "admin.promo.update" : "admin.promo.create", async () => {
     const parsed = parseSchema(promoInputSchema, input);
     try {
-      const saved = promoId ? await promoService.update(promoId, parsed) : await promoService.create(parsed);
+      const { code } = saved
+        ? await promoService.update(saved.id, { ...parsed, version: parseSchema(z.number().int(), saved.version) })
+        : await promoService.create(parsed);
       refresh();
-      return { code: saved.code };
+      return { code };
     } catch (error) {
-      if (error instanceof AppError && error.statusCode === 409) {
+      if (error instanceof AppError && error.code === ERROR_CODES.CONFLICT) {
         throw AppError.validation([{ field: "code", message: `${parsed.code} already exists. Pick another code.` }]);
       }
       throw error;

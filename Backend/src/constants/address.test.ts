@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { formatAddress, normalizeUsPhone } from "@/constants/address";
+import { toWhatsAppDigits } from "@/constants/site/support";
 
 describe("normalizeUsPhone", () => {
   it("writes every US format the same way", () => {
@@ -28,5 +29,12 @@ describe("formatAddress", () => {
     const parts = { address: "1600 W Madison St", city: "Chicago", postalCode: "60612" };
     assert.equal(formatAddress({ ...parts, address2: "Apt 4", state: "IL" }), "1600 W Madison St, Apt 4, Chicago, IL 60612");
     assert.equal(formatAddress({ ...parts, address2: null, state: null }), "1600 W Madison St, Chicago, 60612");
+  });
+});
+
+describe("WhatsApp number of a stored phone", () => {
+  it("leaves the extension out", () => {
+    assert.equal(toWhatsAppDigits(normalizeUsPhone("(301) 555-0123 x12") ?? ""), "13015550123");
+    assert.equal(toWhatsAppDigits("+1 301-555-0123"), "13015550123");
   });
 });
