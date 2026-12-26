@@ -13,7 +13,7 @@ import { outboxRepository } from "@/server/database/repositories/outbox/outbox.r
 import { paymentRepository } from "@/server/database/repositories/payment/payment.repository";
 import { refundRepository, type RefundRow } from "@/server/database/repositories/payment/refund.repository";
 import { paymentAlerts } from "@/server/notifications/payment-alerts";
-import { stripeApi, StripeApiError } from "@/server/payments/stripe-client";
+import { stripeApi, StripeApiError, StripeUnknownOutcomeError } from "@/server/payments/stripe-client";
 import { applyStripeRefund } from "@/server/services/payments/apply-stripe-refund";
 import { paymentSettingsService } from "@/server/services/payments/payment-settings.service";
 import type { OrderRecord } from "@/types/order";
@@ -83,7 +83,7 @@ async function sendToStripe(row: RefundRow, intentId: string, orderNumber: strin
  * Finds out what happened to a refund without an answer: looks it up at Stripe first, asks again with
  * the same key only while Stripe still remembers that key, and otherwise ends it as not made.
  */
-async function resolvePending(row: RefundRow, secretKey: string, notifyOwner: boolean): Promise<void> {
+export async function resolvePendingRefund(row: RefundRow, secretKey: string, notifyOwner: boolean): Promise<void> {
   if (row.provider_refund_id) {
     await applyStripeRefund(await stripeApi.retrieveRefund(secretKey, row.provider_refund_id));
     return;
@@ -116,6 +116,24 @@ async function resolvePending(row: RefundRow, secretKey: string, notifyOwner: bo
     }
     await failRefund(row, error.message, notifyOwner);
   }
+}
+
+/** Not resolved: queued again. After the key expired nothing can be resent, so the owner has to know. */
+async function keepPending(row: RefundRow, error: unknown): Promise<void> {
+  const reason = (error instanceof Error ? error.message : String(error)).slice(0, 300);
+  logger.error({ refundId: row.id, err: reason }, "Refund could not be reconciled; it is tried again");
+  const noAnswer = error instanceof StripeUnknownOutcomeError || error instanceof AppError;
+  if (noAnswer || Date.now() - row.created_at.getTime() < KEY_SAFE_MS) {
+    await refundRepository.touch(row.id);
+    return;
+  }
+  await withTransaction(async (client) => {
+    await refundRepository.touch(row.id, reason, client);
+    const order = await orderQueries.findById(row.sales_order_id, client);
+    if (order) {
+      await outboxRepository.enqueue([paymentAlerts.refundUnchecked(order, row.id, minorToMajor(Number(row.amount_minor)), reason)], client);
+    }
+  });
 }
 
 export const refundService = {
@@ -159,13 +177,13 @@ export const refundService = {
   },
 
   /** Sends a freshly reserved refund. Without an answer it stays pending and the worker settles it. */
-  async dispatch(row: RefundRow, order: OrderRecord, secretKey: string): Promise<RefundRow> {
+  async dispatch(row: RefundRow, order: OrderRecord, secretKey: string, options: { notifyOwner?: boolean } = {}): Promise<RefundRow> {
     const attempt = await paymentRepository.findAttemptByOrder(row.sales_order_id);
     try {
       await sendToStripe(row, attempt?.provider_intent_id ?? "", order.orderNumber, secretKey);
     } catch (error) {
       if (isRefusal(error)) {
-        await failRefund(row, error.message, false);
+        await failRefund(row, error.message, options.notifyOwner ?? false);
       } else {
         logger.error({ refundId: row.id, err: error instanceof Error ? error.message : String(error) }, "Refund outcome unknown; the worker checks it");
       }
@@ -206,7 +224,7 @@ export const refundService = {
       row = await this.dispatch(row, reserved.order, secretKey);
     } else if (row.status === "pending") {
       try {
-        await resolvePending(row, secretKey, false);
+        await resolvePendingRefund(row, secretKey, false);
       } catch (error) {
         logger.warn({ refundId: row.id, err: error instanceof Error ? error.message : String(error) }, "Refund still has no answer");
       }
@@ -227,10 +245,9 @@ export const refundService = {
     const secretKey = await paymentSettingsService.secretKey();
     for (const row of rows) {
       try {
-        await resolvePending(row, secretKey, true);
+        await resolvePendingRefund(row, secretKey, true);
       } catch (error) {
-        logger.error({ refundId: row.id, err: error instanceof Error ? error.message : String(error) }, "Refund could not be reconciled; it is tried again");
-        await refundRepository.touch(row.id);
+        await keepPending(row, error);
       }
     }
     return { checked: rows.length };

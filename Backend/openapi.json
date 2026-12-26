@@ -2082,6 +2082,7 @@
     "/admin/payments/keys": {
       "put": {
         "operationId": "adminPaymentsKeysSave",
+        "description": "Saves the given Stripe keys. A different secret key is refused with 409 while card payments or refunds are open with the old key. If Stripe rejects the old key, the 409 names the field confirmOpenPayments; send it as true to go on.",
         "tags": [
           "admin"
         ],
@@ -2106,7 +2107,15 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object"
+                "type": "object",
+                "required": ["version"],
+                "properties": {
+                  "publishableKey": { "type": "string" },
+                  "secretKey": { "type": "string" },
+                  "webhookSecret": { "type": "string" },
+                  "confirmOpenPayments": { "type": "boolean" },
+                  "version": { "type": "integer", "minimum": 1 }
+                }
               }
             }
           }

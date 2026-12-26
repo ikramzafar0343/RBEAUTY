@@ -54,7 +54,7 @@ export const PAYMENT_STATUS = {
 export type PaymentStatus = (typeof PAYMENT_STATUS)[keyof typeof PAYMENT_STATUS];
 
 export const PAYMENT_STATUS_LABELS: Record<PaymentStatus, string> = {
-  not_required: "Cash on delivery",
+  not_required: "No card payment recorded",
   awaiting_payment: "Awaiting payment",
   processing: "Payment processing",
   paid: "Paid",
@@ -70,6 +70,14 @@ export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
 };
 
 type OrderPaymentState = { readonly paymentMethod: string; readonly paymentStatus: string };
+
+/** Payment state in one short label. Old card orders from before Stripe have no payment on record. */
+export function paymentStatusLabel(order: OrderPaymentState): string {
+  if (order.paymentMethod === PAYMENT_METHODS.COD) {
+    return PAYMENT_METHOD_LABELS.cod;
+  }
+  return PAYMENT_STATUS_LABELS[order.paymentStatus as PaymentStatus] ?? order.paymentStatus;
+}
 
 /** How an order is paid, in words for messages to customers and the shop. */
 export function orderPaymentText(order: OrderPaymentState): string {
@@ -88,6 +96,8 @@ export function orderPaymentText(order: OrderPaymentState): string {
       return "Card payment canceled, nothing was charged";
     case PAYMENT_STATUS.PROCESSING:
       return "Card payment is being confirmed";
+    case PAYMENT_STATUS.NOT_REQUIRED:
+      return PAYMENT_STATUS_LABELS.not_required;
     default:
       return "Card payment not completed yet";
   }
@@ -106,21 +116,28 @@ const DELIVERABLE: readonly string[] = [...FULFILLABLE, PAYMENT_STATUS.REFUNDED,
 
 /**
  * Why a card order may not move forward yet, or null. A parcel already on its way can still be marked
- * delivered after a refund or dispute. Enforced by the API; the admin panel shows the same text.
+ * delivered after a refund or dispute. `afterRefunds` is the payment minus finished and waiting refunds.
+ * Enforced by the API; the admin panel shows the same text.
  */
-export function fulfilmentBlockReason(order: OrderPaymentState, target: OrderStatus): string | null {
+export function fulfilmentBlockReason(order: OrderPaymentState, target: OrderStatus, afterRefunds?: number): string | null {
   if (order.paymentMethod !== PAYMENT_METHODS.ONLINE || target === ORDER_STATUS.CANCELLED) {
     return null;
   }
   const allowed = target === ORDER_STATUS.DELIVERED ? DELIVERABLE : FULFILLABLE;
   if (allowed.includes(order.paymentStatus)) {
-    return null;
+    return target !== ORDER_STATUS.DELIVERED && afterRefunds !== undefined && afterRefunds <= 0
+      ? "A refund of the whole payment is waiting for Stripe, so this order can't be fulfilled now."
+      : null;
   }
   switch (order.paymentStatus) {
     case PAYMENT_STATUS.REFUNDED:
       return "This order was refunded in full, so it can't be fulfilled.";
     case PAYMENT_STATUS.DISPUTED:
       return "The customer disputed this payment. Answer the dispute in Stripe before sending anything.";
+    case PAYMENT_STATUS.CANCELED:
+      return "The card payment was canceled, so this order can't be fulfilled. Cancel the order.";
+    case PAYMENT_STATUS.NOT_REQUIRED:
+      return "This order has no card payment on record, so it can't move forward. Check with the customer, or cancel it.";
     default:
       return "This card order is not paid yet. You can continue once the payment is confirmed.";
   }

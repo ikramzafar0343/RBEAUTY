@@ -1,5 +1,5 @@
 import { formatMoney } from "@/constants/commerce";
-import { ORDER_STATUS_LABELS, type OrderStatus, PAYMENT_STATUS_LABELS, type PaymentStatus } from "@/constants/order-status";
+import { ORDER_STATUS_LABELS, type OrderStatus, paymentStatusLabel } from "@/constants/order-status";
 import { logger } from "@/lib/logger";
 import { openSecret } from "@/lib/secret-box";
 import { orderQueries } from "@/server/database/repositories/order/order.queries";
@@ -87,7 +87,7 @@ async function lookupOrder(orderNumber: string, email: string) {
     ? {
         orderNumber: order.orderNumber,
         status: ORDER_STATUS_LABELS[order.status as OrderStatus] ?? order.status,
-        paymentStatus: PAYMENT_STATUS_LABELS[order.paymentStatus as PaymentStatus] ?? order.paymentStatus,
+        paymentStatus: paymentStatusLabel(order),
         trackingNumber: order.trackingNumber,
         trackingUrl: order.trackingUrl,
       }

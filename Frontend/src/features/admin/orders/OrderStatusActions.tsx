@@ -76,12 +76,14 @@ export function OrderStatusActions({
   const offerRefund = canRefund && refundable > 0;
   const [target, setTarget] = useState<TargetStatus | null>(null);
   const [choice, setChoice] = useState<CancelChoice>(order.paymentStatus === "disputed" ? "keep" : "refund");
+  const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const next = ORDER_STATUS_TRANSITIONS[status].filter(isTarget);
   const forward = next.filter((value) => value !== "cancelled");
   const canCancel = next.includes("cancelled");
 
-  if (next.length === 0) {
+  // An open dialog stays: it shows why the last try was refused, even when the order has changed since.
+  if (next.length === 0 && target === null) {
     return (
       <p className="text-[13.5px] text-(--a-fg-2)">
         This order is {ORDER_STATUS_LABELS[status].toLowerCase()}. No further status changes are possible.
@@ -89,16 +91,22 @@ export function OrderStatusActions({
     );
   }
 
-  const blocked = forward[0] ? fulfilmentBlockReason(order, forward[0]) : null;
+  const blocked = forward[0] ? fulfilmentBlockReason(order, forward[0], refundable) : null;
   const holdsMoney = heldPayment(order) > 0;
   const refunds = target === "cancelled" && offerRefund && choice === "refund";
   const refundText = formatMoney(refundable, order.currency);
 
-  const cancelOrder = async () => {
+  const openDialog = (value: TargetStatus | null) => {
+    setError(null);
+    setTarget(value);
+  };
+
+  /** Resolves to false when the order was not cancelled; the dialog then shows why. */
+  const cancelOrder = async (): Promise<boolean> => {
     const result = await cancelOrderAction(order.id, holdsMoney ? refunds : null);
     if (!result.ok) {
-      toast.error(result.error);
-      return;
+      setError(result.error);
+      return false;
     }
     const refund = result.data;
     if (refund?.status === "failed") {
@@ -108,15 +116,19 @@ export function OrderStatusActions({
     } else {
       toast.success(refund ? `Order cancelled and ${formatMoney(refund.amount, order.currency)} refunded` : STEP_COPY.cancelled.done);
     }
+    return true;
   };
 
   const confirm = () => {
     if (!target) {
       return;
     }
+    setError(null);
     startTransition(async () => {
       if (target === "cancelled") {
-        await cancelOrder();
+        if (!(await cancelOrder())) {
+          return;
+        }
       } else {
         const result = await updateOrderStatusAction(order.id, target);
         if (result.ok) {
@@ -138,13 +150,13 @@ export function OrderStatusActions({
             variant="primary"
             disabled={blocked !== null}
             aria-describedby={blocked ? "order-step-blocked" : undefined}
-            onClick={() => setTarget(value)}
+            onClick={() => openDialog(value)}
           >
             {STEP_COPY[value].action}
           </Button>
         ))}
         {canCancel ? (
-          <Button variant="dangerGhost" onClick={() => setTarget("cancelled")}>
+          <Button variant="dangerGhost" onClick={() => openDialog("cancelled")}>
             {STEP_COPY.cancelled.action}
           </Button>
         ) : null}
@@ -158,7 +170,7 @@ export function OrderStatusActions({
         open={target !== null}
         onOpenChange={(open) => {
           if (!open && !pending) {
-            setTarget(null);
+            openDialog(null);
           }
         }}
         title={target ? STEP_COPY[target].title : ""}
@@ -171,6 +183,11 @@ export function OrderStatusActions({
       >
         {target === "cancelled" && holdsMoney ? (
           <CancelRefundChoice amount={refundText} offerRefund={offerRefund} canRefund={canRefund} choice={choice} onChange={setChoice} disabled={pending} />
+        ) : null}
+        {error ? (
+          <p role="alert" className="mt-4 rounded-[9px] bg-(--a-danger-soft) px-3.5 py-2.5 text-[13.5px]">
+            {error}
+          </p>
         ) : null}
       </ConfirmDialog>
     </>

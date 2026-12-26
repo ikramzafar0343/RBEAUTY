@@ -20,7 +20,10 @@ function refundStateText(refund: RefundRecord): string {
   if (refund.status === "failed") {
     return `Failed, nothing was refunded: ${refund.error ?? "no reason given"}`;
   }
-  return refund.status === "pending" ? "Waiting for Stripe" : "Refunded";
+  if (refund.status === "pending") {
+    return refund.error ? `Not confirmed yet, check it in Stripe: ${refund.error}` : "Waiting for Stripe";
+  }
+  return "Refunded";
 }
 
 /** Payment method, Stripe status, amounts, refunds history and (with permission) the refund form. */
@@ -45,7 +48,7 @@ export function OrderPaymentCard({
           id="order-payment-heading"
           title="Payment"
           description={method}
-          action={<PaymentStatusBadge status={order.paymentStatus} />}
+          action={<PaymentStatusBadge order={order} />}
         />
         <CardBody className="flex flex-col gap-4">
           {order.paymentMethod === "online" ? (

@@ -28,6 +28,10 @@ export class FakeStripe {
   refund: RefundBehaviour = "succeeded";
   payBeforeCancel = false;
   offline = false;
+  /** Stripe cancels the PaymentIntent, but its answer never arrives. */
+  loseCancelAnswer = false;
+  /** missing = the key belongs to another account (404 resource_missing), revoked = key no longer valid (401). */
+  key: "valid" | "missing" | "revoked" = "valid";
 
   install(): this {
     mock.method(globalThis, "fetch", async (url: string | URL, init: RequestInit = {}) => this.answer(new URL(url), init));
@@ -50,6 +54,12 @@ export class FakeStripe {
     this.calls.push(`${method} ${path.replace(/(pi|re|we)_\w+/, "$1")}`);
     if (this.offline) {
       throw new Error("socket hang up");
+    }
+    if (this.key === "revoked") {
+      return Response.json({ error: { type: "invalid_request_error", message: "Expired API Key provided" } }, { status: 401 });
+    }
+    if (this.key === "missing" && (/^\/(payment_intents|refunds)\/./.test(path) || url.searchParams.has("payment_intent"))) {
+      return Response.json({ error: { type: "invalid_request_error", code: "resource_missing", message: "No such payment_intent" } }, { status: 404 });
     }
     const form = new URLSearchParams(typeof init.body === "string" ? init.body : "");
     if (path === "/account") {
@@ -130,6 +140,9 @@ export class FakeStripe {
         return Response.json({ error: { type: "invalid_request_error", message: "Already succeeded" } }, { status: 400 });
       }
       this.intents.set(id, { ...(this.intents.get(id) as StripePaymentIntent), status: "canceled" });
+      if (this.loseCancelAnswer) {
+        throw new Error("socket hang up");
+      }
     }
     return Response.json(this.intents.get(id));
   }

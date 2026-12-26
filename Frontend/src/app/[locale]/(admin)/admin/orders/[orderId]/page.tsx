@@ -78,7 +78,7 @@ export default async function AdminOrderDetailPage({ params }: { params: OrderPa
         meta={
           <span className="inline-flex flex-wrap items-center gap-1.5">
             <OrderStatusBadge status={order.status} />
-            <PaymentStatusBadge status={order.paymentStatus} />
+            <PaymentStatusBadge order={order} />
           </span>
         }
         description={`Placed ${formatAdminDate(order.createdAt)} by ${order.customer}`}

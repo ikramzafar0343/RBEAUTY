@@ -15,7 +15,7 @@ export async function withProviderAnswer<T>(work: () => Promise<T>): Promise<T> 
   } catch (error) {
     if (error instanceof StripeUnknownOutcomeError) {
       logger.warn({ err: error.message }, "Stripe did not answer an admin request");
-      throw providerError("Stripe did not answer, so nothing was changed here. Try again in a minute.", 503);
+      throw providerError("Stripe did not answer, so the outcome is not known yet. Reload this page in a minute, then try again if nothing changed.", 503);
     }
     if (error instanceof StripeApiError) {
       throw providerError(`Stripe refused this: ${error.message}`);

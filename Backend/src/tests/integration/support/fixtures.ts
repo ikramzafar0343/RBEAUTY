@@ -38,7 +38,7 @@ export async function resetData(): Promise<void> {
   await pool.query(`TRUNCATE ${TRANSACTIONAL_TABLES.join(", ")} RESTART IDENTITY CASCADE`);
   await pool.query(
     `UPDATE payment_settings SET cod_enabled = true, stripe_enabled = false, stripe_publishable_key = '',
-       stripe_secret_key_enc = NULL, stripe_webhook_secret_enc = NULL, stripe_webhook_secret_last4 = '',
+       stripe_secret_key_enc = NULL, stripe_secret_key_last4 = '', stripe_webhook_secret_enc = NULL, stripe_webhook_secret_last4 = '',
        stripe_webhook_endpoint_id = NULL, stripe_account_id = NULL, stripe_verified_at = NULL WHERE id = 1`,
   );
 }

@@ -1,7 +1,8 @@
 import { formatAddress } from "@/constants/address";
 import { brandName } from "@/constants/brand";
 import { formatMoney } from "@/constants/commerce";
-import { heldPayment, ORDER_STATUS, type OrderStatus, PAYMENT_METHODS } from "@/constants/order-status";
+import { ORDER_STATUS, type OrderStatus, PAYMENT_METHODS } from "@/constants/order-status";
+import { sha256Hex } from "@/lib/crypto";
 import { getEnv } from "@/lib/env";
 import { orderItemLines } from "@/server/notifications/order-messages";
 import { OUTBOX_TOPICS, type OutboxEntry } from "@/server/notifications/outbox-messages";
@@ -39,26 +40,18 @@ function trackingLines(order: OrderRecord): string[] {
   ];
 }
 
-/** Identifies the tracking details in an email, so saving the same details again sends nothing. */
-function trackingKey(order: OrderRecord): string {
-  return `order:${order.id}:tracking:${order.trackingNumber ?? order.trackingUrl ?? ""}`;
-}
-
-/** What a customer reads about the money when the shop cancels the order. */
-function cancelledPaymentLine(order: OrderRecord, refundAmount: number): string {
+/** What a customer reads about the money when the shop cancels the order. Promises no refund: Stripe may refuse it. */
+function cancelledPaymentLine(order: OrderRecord): string {
   if (order.paymentMethod !== PAYMENT_METHODS.ONLINE) {
     return "You do not have to pay anything.";
   }
-  if (refundAmount > 0) {
-    return `We are refunding ${formatMoney(refundAmount, order.currency)} to your card. You will get another email when the refund is sent.`;
-  }
-  return heldPayment(order) > 0
-    ? "If you have a question about your payment, reply to this email."
+  return order.amountPaid > 0
+    ? "If a refund is sent to your card, you will get another email. If you have a question about your payment, reply to this email."
     : "Your card was not charged for this order.";
 }
 
 /** One email per status change made by the shop. The key makes a repeated change send nothing. */
-export function orderStatusEmail(order: OrderRecord, status: OrderStatus, refundAmount = 0): OutboxEntry[] {
+export function orderStatusEmail(order: OrderRecord, status: OrderStatus): OutboxEntry[] {
   const key = `order:${order.id}:${status}`;
   const number = order.orderNumber;
   switch (status) {
@@ -75,21 +68,24 @@ export function orderStatusEmail(order: OrderRecord, status: OrderStatus, refund
     case ORDER_STATUS.DELIVERED:
       return [customerEmail(order, { key, subject: `Your order ${number} was delivered`, body: [`Your order ${number} was delivered. Thank you for shopping with ${brandName}.`] })];
     case ORDER_STATUS.CANCELLED:
-      return [customerEmail(order, { key, subject: `Your order ${number} was cancelled`, body: [`Your order ${number} was cancelled.`, cancelledPaymentLine(order, refundAmount)] })];
+      return [customerEmail(order, { key, subject: `Your order ${number} was cancelled`, body: [`Your order ${number} was cancelled.`, cancelledPaymentLine(order)] })];
     default:
       return [];
   }
 }
 
-/** Tracking details added or corrected after the parcel left. */
+/**
+ * Tracking details added or corrected after the parcel left. The caller compares under the order lock;
+ * the key holds the order version, so going back to earlier details is a new email.
+ */
 export function trackingEmail(before: OrderRecord, order: OrderRecord): OutboxEntry[] {
-  const changed = trackingKey(before) !== trackingKey(order);
+  const changed = before.trackingNumber !== order.trackingNumber || before.trackingUrl !== order.trackingUrl;
   if (order.status !== ORDER_STATUS.SHIPPED || !changed || trackingLines(order).length === 0) {
     return [];
   }
   return [
     customerEmail(order, {
-      key: trackingKey(order),
+      key: `order:${order.id}:tracking:v${order.version}:${sha256Hex(`${order.trackingNumber ?? ""}\n${order.trackingUrl ?? ""}`)}`,
       subject: `Tracking for your order ${order.orderNumber}`,
       body: [`You can now follow your order ${order.orderNumber}.`, ...trackingLines(order)],
     }),

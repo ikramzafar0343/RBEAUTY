@@ -56,7 +56,7 @@ export function RefundForm({ orderId, maxAmount, currency }: { orderId: string; 
       }
       setRequestKey(crypto.randomUUID());
       const money = formatMoney(result.data.amount, currency);
-      toast.success(result.data.status === "succeeded" ? `${money} refunded` : `Stripe has not confirmed the refund of ${money} yet. The list below updates when it does.`);
+      toast.success(result.data.status === "succeeded" ? `${money} refunded` : `Stripe has not confirmed the refund of ${money} yet. Reload this page in a few minutes to see the result.`);
     });
   };
 

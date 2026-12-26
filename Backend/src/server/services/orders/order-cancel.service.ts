@@ -1,18 +1,19 @@
 import { randomUUID } from "node:crypto";
 
+import type { PoolClient } from "pg";
+
 import { formatMoney } from "@/constants/commerce";
-import { minorToMajor } from "@/constants/money";
+import { majorToMinor } from "@/constants/money";
 import { heldPayment, isPaymentOpen, ORDER_STATUS, ORDER_STATUS_TRANSITIONS, type OrderStatus, PAYMENT_STATUS } from "@/constants/order-status";
 import { AppError } from "@/lib/app-error";
 import { domainErrors } from "@/lib/domain-errors";
 import { withTransaction } from "@/server/database/query";
-import { adminAuditRepository, type AuditActor } from "@/server/database/repositories/audit/admin-audit.repository";
+import type { AuditActor } from "@/server/database/repositories/audit/admin-audit.repository";
 import { orderQueries } from "@/server/database/repositories/order/order.queries";
 import { orderRepository } from "@/server/database/repositories/order/order.repository";
-import { outboxRepository } from "@/server/database/repositories/outbox/outbox.repository";
-import type { RefundRow } from "@/server/database/repositories/payment/refund.repository";
-import { orderStatusEmail } from "@/server/notifications/order-status-emails";
+import { refundRepository, type RefundRow } from "@/server/database/repositories/payment/refund.repository";
 import { withProviderAnswer } from "@/server/payments/provider-answer";
+import { finishAdminCancellation, recordCancellation, recordCancelRequest } from "@/server/services/orders/admin-cancellation";
 import { orderAuditSummary, releaseOrderStock, STOCK_HELD_STATUSES } from "@/server/services/orders/order.service";
 import { closeOpenPayment } from "@/server/services/payments/card-payment.service";
 import { paymentSettingsService } from "@/server/services/payments/payment-settings.service";
@@ -29,8 +30,16 @@ function assertCancellable(order: OrderRecord): void {
   }
 }
 
+/** Cancelling again never starts a refund: say so while money is held that no refund has reserved. */
+async function assertNoRefundWanted(order: OrderRecord, refund: boolean | undefined, client?: PoolClient): Promise<void> {
+  if (refund && majorToMinor(order.amountPaid) > (await refundRepository.reservedMinor(order.id, client))) {
+    throw AppError.conflict("Already cancelled; refund it below.");
+  }
+}
+
 /** Closes an unpaid card payment at Stripe first. Returns the order when that already cancelled it. */
 async function closePaymentFirst(actor: AuditActor, order: OrderRecord): Promise<OrderRecord | null> {
+  await recordCancelRequest(actor, order);
   const latest = await withProviderAnswer(() => closeOpenPayment(order));
   if (latest.paymentStatus === PAYMENT_STATUS.PROCESSING) {
     throw AppError.conflict("The customer's payment is being processed right now, so the order was not cancelled. Check again in a few minutes.");
@@ -44,13 +53,7 @@ async function closePaymentFirst(actor: AuditActor, order: OrderRecord): Promise
   if (latest.status !== ORDER_STATUS.CANCELLED) {
     return null;
   }
-  await withTransaction(async (client) => {
-    await adminAuditRepository.record(
-      { actor, action: "order.status_changed", entityType: "order", entityId: order.id, before: orderAuditSummary(order), after: orderAuditSummary(latest) },
-      client,
-    );
-    await outboxRepository.enqueue(orderStatusEmail(latest, ORDER_STATUS.CANCELLED), client);
-  });
+  await finishAdminCancellation(order.id);
   return latest;
 }
 
@@ -66,6 +69,8 @@ export const orderCancelService = {
       throw AppError.notFound("Order not found");
     }
     if (order.status === ORDER_STATUS.CANCELLED) {
+      await assertNoRefundWanted(order, options.refund);
+      await finishAdminCancellation(id);
       return { ...order, refund: null };
     }
     assertCancellable(order);
@@ -83,6 +88,7 @@ export const orderCancelService = {
           throw AppError.notFound("Order not found");
         }
         if (locked.status === ORDER_STATUS.CANCELLED) {
+          await assertNoRefundWanted(locked, options.refund, client);
           return { order: locked, refund: null };
         }
         assertCancellable(locked);
@@ -98,14 +104,7 @@ export const orderCancelService = {
             ? await refundService.reserve({ actor, order: locked, amountMinor: "rest", reason: "Order cancelled", requestKey: randomUUID() }, client)
             : null;
         const updated = await orderRepository.updateStatus(id, ORDER_STATUS.CANCELLED, new Date(), client);
-        await adminAuditRepository.record(
-          { actor, action: "order.status_changed", entityType: "order", entityId: id, before: orderAuditSummary(locked), after: orderAuditSummary(updated) },
-          client,
-        );
-        await outboxRepository.enqueue(
-          orderStatusEmail(updated, ORDER_STATUS.CANCELLED, refund ? minorToMajor(Number(refund.amount_minor)) : 0),
-          client,
-        );
+        await recordCancellation(actor, orderAuditSummary(locked), updated, client);
         return { order: updated, refund };
       },
       { retries: 2 },
@@ -113,7 +112,7 @@ export const orderCancelService = {
     if (!result.refund || !secretKey) {
       return { ...result.order, refund: null };
     }
-    const refund = await refundService.dispatch(result.refund, result.order, secretKey);
+    const refund = await refundService.dispatch(result.refund, result.order, secretKey, { notifyOwner: true });
     return { ...((await orderQueries.findById(id)) ?? result.order), refund: toRefundView(refund) };
   },
 };

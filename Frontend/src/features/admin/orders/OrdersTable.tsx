@@ -25,7 +25,7 @@ function PaymentCell({ order }: { order: OrderRecord }) {
   const notice = orderMoneyNotice(order);
   return (
     <div className="flex flex-col items-start gap-1">
-      <PaymentStatusBadge status={order.paymentStatus} />
+      <PaymentStatusBadge order={order} />
       {notice && order.paymentStatus !== "disputed" ? <Badge tone="danger">{notice.label}</Badge> : null}
     </div>
   );

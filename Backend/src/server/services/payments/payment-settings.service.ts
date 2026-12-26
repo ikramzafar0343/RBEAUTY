@@ -1,5 +1,7 @@
 import { randomUUID } from "node:crypto";
 
+import type { PoolClient } from "pg";
+
 import { AppError } from "@/lib/app-error";
 import { domainErrors } from "@/lib/domain-errors";
 import { getEnv } from "@/lib/env";
@@ -14,7 +16,7 @@ import {
 } from "@/server/database/repositories/payment/payment-settings.repository";
 import { providerError, withProviderAnswer } from "@/server/payments/provider-answer";
 import { STRIPE_WEBHOOK_EVENTS, stripeApi, StripeApiError } from "@/server/payments/stripe-client";
-import { modeOf, type PaymentKeysInput, planKeyChange, type StripeMode } from "@/server/services/payments/payment-keys";
+import { modeOf, type StripeMode } from "@/server/services/payments/payment-keys";
 
 export type PaymentSettingsView = {
   readonly codEnabled: boolean;
@@ -79,9 +81,17 @@ function mapSettingsConstraint(error: unknown): never {
   throw error;
 }
 
-async function save(actor: AuditActor, version: number, action: string, patch: PaymentSettingsPatch): Promise<PaymentSettingsView> {
+/** Compare-and-swap save with its audit row; `verify` runs first, with the settings row locked. */
+export async function savePaymentSettings(
+  actor: AuditActor,
+  version: number,
+  action: string,
+  patch: PaymentSettingsPatch,
+  verify?: (client: PoolClient) => Promise<void>,
+): Promise<PaymentSettingsView> {
   return withTransaction(async (client) => {
     const before = await paymentSettingsRepository.get(client, { forUpdate: true });
+    await verify?.(client);
     let after: PaymentSettingsRow | null;
     try {
       after = await paymentSettingsRepository.update(patch, version, client);
@@ -148,12 +158,6 @@ export const paymentSettingsService = {
     return row.stripe_webhook_secret_enc ? openSecret(row.stripe_webhook_secret_enc) : null;
   },
 
-  /** Saves any provided key. A different secret key needs a new test and a new webhook. */
-  async saveKeys(actor: AuditActor, input: PaymentKeysInput & { version: number }): Promise<PaymentSettingsView> {
-    const { patch, notices } = planKeyChange(await paymentSettingsRepository.get(), input);
-    return { ...(await save(actor, input.version, "payments.keys_saved", patch)), notices };
-  },
-
   /** Calls Stripe with the saved secret key and records the account it belongs to. */
   async testConnection(actor: AuditActor, version: number): Promise<PaymentSettingsView & { chargesEnabled: boolean }> {
     const secretKey = await this.secretKey();
@@ -174,7 +178,7 @@ export const paymentSettingsService = {
       ]);
     }
     const name = account.settings?.dashboard?.display_name ?? account.business_profile?.name ?? "";
-    const view = await save(actor, version, "payments.connection_verified", {
+    const view = await savePaymentSettings(actor, version, "payments.connection_verified", {
       stripe_account_id: account.id,
       stripe_account_name: name.slice(0, 120),
       stripe_verified_at: new Date(),
@@ -194,7 +198,7 @@ export const paymentSettingsService = {
     if (!endpoint.secret) {
       throw providerError("Stripe did not return a signing secret. Try again.");
     }
-    const view = await save(actor, version, "payments.webhook_created", {
+    const view = await savePaymentSettings(actor, version, "payments.webhook_created", {
       stripe_webhook_endpoint_id: endpoint.id,
       stripe_webhook_secret_enc: sealSecret(endpoint.secret),
       stripe_webhook_secret_last4: secretHint(endpoint.secret),
@@ -204,7 +208,7 @@ export const paymentSettingsService = {
   },
 
   async setMethods(actor: AuditActor, input: { codEnabled: boolean; cardEnabled: boolean; version: number }): Promise<PaymentSettingsView> {
-    return save(actor, input.version, "payments.methods_changed", {
+    return savePaymentSettings(actor, input.version, "payments.methods_changed", {
       cod_enabled: input.codEnabled,
       stripe_enabled: input.cardEnabled,
     });

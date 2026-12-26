@@ -58,11 +58,19 @@ function changeNotices(current: PaymentSettingsRow, webhookSaved: boolean): stri
   ];
 }
 
+export type KeyChange = {
+  readonly patch: PaymentSettingsPatch;
+  readonly notices: string[];
+  readonly secretChanged: boolean;
+  /** The secret key in use so far; null when there is none or it can't be read. */
+  readonly oldSecretKey: string | null;
+};
+
 /**
  * Validates new keys against the saved ones. Saving the same secret key again changes nothing; a
  * different one clears everything that belonged to the old key, and the notices tell the admin so.
  */
-export function planKeyChange(current: PaymentSettingsRow, input: PaymentKeysInput): { patch: PaymentSettingsPatch; notices: string[] } {
+export function planKeyChange(current: PaymentSettingsRow, input: PaymentKeysInput): KeyChange {
   const fields: Array<{ field: string; message: string }> = [];
   if (input.publishableKey !== undefined && !PUBLISHABLE.test(input.publishableKey)) {
     fields.push({ field: "publishableKey", message: "Paste the publishable key (starts with pk_test_ or pk_live_)." });
@@ -92,5 +100,5 @@ export function planKeyChange(current: PaymentSettingsRow, input: PaymentKeysInp
     patch.stripe_webhook_secret_enc = sealSecret(input.webhookSecret);
     patch.stripe_webhook_secret_last4 = secretHint(input.webhookSecret);
   }
-  return { patch, notices: secretChanged ? changeNotices(current, input.webhookSecret !== undefined) : [] };
+  return { patch, secretChanged, oldSecretKey: stored, notices: secretChanged ? changeNotices(current, input.webhookSecret !== undefined) : [] };
 }

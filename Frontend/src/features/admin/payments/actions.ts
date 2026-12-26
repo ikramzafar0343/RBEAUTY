@@ -15,6 +15,7 @@ const keysSchema = z.object({
   publishableKey: key,
   secretKey: key,
   webhookSecret: key,
+  confirmOpenPayments: z.boolean(),
   version,
 });
 
@@ -22,7 +23,10 @@ const keysSchema = z.object({
 export async function savePaymentKeysAction(input: z.input<typeof keysSchema>): Promise<ActionResult<PaymentSettings>> {
   return runAdminAction(["MANAGE_INTEGRATIONS"], "admin.payments.keys", async () => {
     const body = parseSchema(keysSchema, input);
-    const payload: { publishableKey?: string; secretKey?: string; webhookSecret?: string; version: number } = { version: body.version };
+    const payload: { publishableKey?: string; secretKey?: string; webhookSecret?: string; confirmOpenPayments: boolean; version: number } = {
+      version: body.version,
+      confirmOpenPayments: body.confirmOpenPayments,
+    };
     if (body.publishableKey) {
       payload.publishableKey = body.publishableKey;
     }

@@ -78,8 +78,8 @@ export const paymentService = {
   cancelCardOrder: async (orderNumber: string, email: string) =>
     apiRequest("POST", "/payments/card-cancel", { schema: orderSchema, body: { orderNumber, email }, timeoutMs: STRIPE_WRITE_TIMEOUT_MS }),
   settings: async () => apiRequest("GET", "/admin/payments/settings", { schema: paymentSettingsSchema }),
-  saveKeys: async (body: { publishableKey?: string; secretKey?: string; webhookSecret?: string; version: number }) =>
-    apiRequest("PUT", "/admin/payments/keys", { schema: paymentSettingsSchema, body }),
+  saveKeys: async (body: { publishableKey?: string; secretKey?: string; webhookSecret?: string; confirmOpenPayments: boolean; version: number }) =>
+    apiRequest("PUT", "/admin/payments/keys", { schema: paymentSettingsSchema, body, timeoutMs: STRIPE_WRITE_TIMEOUT_MS }),
   testConnection: async (version: number) =>
     apiRequest("POST", "/admin/payments/test", { schema: paymentSettingsSchema, body: { version } }),
   setupWebhook: async (version: number) =>

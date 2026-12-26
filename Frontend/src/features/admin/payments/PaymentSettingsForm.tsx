@@ -8,6 +8,7 @@ import type { ActionResult } from "@/features/admin/model/actionResult";
 import { Badge } from "@/features/admin/ui/Badge";
 import { Button } from "@/features/admin/ui/Button";
 import { Card, CardBody, CardHeader } from "@/features/admin/ui/Card";
+import { ConfirmDialog } from "@/features/admin/ui/Dialog";
 import { Field, Input } from "@/features/admin/ui/Field";
 import { Switch } from "@/features/admin/ui/Switch";
 import type { PaymentSettings } from "@/lib/api/payments";
@@ -34,6 +35,8 @@ export function PaymentSettingsForm({ initial }: { initial: PaymentSettings }) {
   const [keys, setKeys] = useState({ publishableKey: "", secretKey: "", webhookSecret: "" });
   const [errors, setErrors] = useState<Readonly<Record<string, string>>>({});
   const [notices, setNotices] = useState<readonly string[]>([]);
+  /** Why the admin must confirm the new secret key; null = nothing to confirm. */
+  const [confirmText, setConfirmText] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
   const run = (work: () => Promise<ActionResult<PaymentSettings>>, success: string) =>
@@ -41,6 +44,10 @@ export function PaymentSettingsForm({ initial }: { initial: PaymentSettings }) {
       const result = await work();
       if (!result.ok) {
         setErrors(result.fields ?? {});
+        if (result.fields?.confirmOpenPayments) {
+          setConfirmText(result.fields.confirmOpenPayments);
+          return;
+        }
         toast.error(result.error);
         return;
       }
@@ -50,15 +57,19 @@ export function PaymentSettingsForm({ initial }: { initial: PaymentSettings }) {
       toast.success(success);
     });
 
-  const saveKeys = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  const saveKeys = (confirmOpenPayments: boolean) =>
     run(async () => {
-      const result = await savePaymentKeysAction({ ...keys, version: settings.version });
+      const result = await savePaymentKeysAction({ ...keys, confirmOpenPayments, version: settings.version });
+      setConfirmText(null);
       if (result.ok) {
         setKeys({ publishableKey: "", secretKey: "", webhookSecret: "" });
       }
       return result;
     }, "Keys saved");
+
+  const submitKeys = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    saveKeys(false);
   };
 
   const keysSaved = Boolean(settings.publishableKey && settings.secretKeyLast4);
@@ -129,7 +140,7 @@ export function PaymentSettingsForm({ initial }: { initial: PaymentSettings }) {
             />
           </ol>
 
-          <form className="flex flex-col gap-3" onSubmit={saveKeys} autoComplete="off">
+          <form className="flex flex-col gap-3" onSubmit={submitKeys} autoComplete="off">
             <Field label="Publishable key" htmlFor={`${id}-pk`} error={errors.publishableKey} hint={settings.publishableKey || "pk_test_… or pk_live_…"}>
               <Input
                 id={`${id}-pk`}
@@ -195,6 +206,21 @@ export function PaymentSettingsForm({ initial }: { initial: PaymentSettings }) {
           </form>
         </CardBody>
       </Card>
+      <ConfirmDialog
+        open={confirmText !== null}
+        onOpenChange={(open) => {
+          if (!open && !pending) {
+            setConfirmText(null);
+          }
+        }}
+        title="Change the secret key anyway?"
+        description={confirmText ?? ""}
+        confirmLabel="Change key"
+        cancelLabel="Keep the old key"
+        tone="danger"
+        pending={pending}
+        onConfirm={() => saveKeys(true)}
+      />
     </div>
   );
 }

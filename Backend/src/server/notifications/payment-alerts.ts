@@ -51,6 +51,28 @@ export const paymentAlerts = {
     };
   },
 
+  paymentNotFound(order: AlertOrder, intentId: string): OutboxEntry {
+    return ownerAlert(order, {
+      key: `${intentId}:not_found`,
+      subject: `payment not found for order ${order.orderNumber}`,
+      lines: [
+        `The saved Stripe key can't find payment ${intentId} of order ${order.orderNumber}, so the unpaid order was cancelled and its stock returned.`,
+        `If you changed the Stripe account, look for this payment in the old account. If it was paid, refund it there or contact the customer.`,
+      ],
+    });
+  },
+
+  refundUnchecked(order: AlertOrder, refundId: string, amount: number, reason: string): OutboxEntry {
+    return ownerAlert(order, {
+      key: `${refundId}:unchecked`,
+      subject: `refund needs checking for order ${order.orderNumber}`,
+      lines: [
+        `The store can't find out whether the refund of ${formatMoney(amount, order.currency)} for order ${order.orderNumber} was made. Reason: ${reason}`,
+        `Look for it in the Stripe Dashboard of the account that took the payment. The store keeps trying.`,
+      ],
+    });
+  },
+
   mismatch(order: AlertOrder & { total: number }, intentId: string, received: string): OutboxEntry {
     return ownerAlert(order, {
       key: `${intentId}:mismatch`,

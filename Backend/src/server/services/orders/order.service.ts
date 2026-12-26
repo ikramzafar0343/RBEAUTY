@@ -1,6 +1,6 @@
 import type { PoolClient } from "pg";
 
-import { minorToMajor } from "@/constants/money";
+import { majorToMinor, minorToMajor } from "@/constants/money";
 import { deleteBlockReason, fulfilmentBlockReason, ORDER_STATUS, ORDER_STATUS_TRANSITIONS, type OrderStatus } from "@/constants/order-status";
 import { ADMIN_ROLES, type Role } from "@/constants/roles";
 import { AppError } from "@/lib/app-error";
@@ -128,7 +128,8 @@ export class OrderService {
       if (!ORDER_STATUS_TRANSITIONS[current].includes(status)) {
         throw domainErrors.invalidTransition(current, status);
       }
-      const blocked = fulfilmentBlockReason(order, status);
+      const reserved = await refundRepository.reservedMinor(id, client);
+      const blocked = fulfilmentBlockReason(order, status, minorToMajor(majorToMinor(order.amountPaid) - reserved));
       if (blocked) {
         throw AppError.conflict(blocked);
       }

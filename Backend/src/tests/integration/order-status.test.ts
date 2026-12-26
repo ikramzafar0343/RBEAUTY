@@ -42,7 +42,7 @@ describe("admin order steps (real PostgreSQL)", () => {
     await orderService.updateTracking(TEST_ACTOR, order.id, "1Z999", "");
     await orderService.updateStatus(TEST_ACTOR, order.id, "delivered");
     await orderService.updateTracking(TEST_ACTOR, order.id, "1Z000", "");
-    const counts = await Promise.all(["preparing", "has shipped", "Tracking for", "delivered"].map(countEmails));
+    const counts = await Promise.all(["preparing", "has shipped", "Tracking for", "was delivered"].map(countEmails));
     assert.deepEqual(counts, [1, 1, 1, 1]);
   });
 

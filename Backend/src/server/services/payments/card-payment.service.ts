@@ -8,6 +8,7 @@ import { orderQueries } from "@/server/database/repositories/order/order.queries
 import { type PaymentAttemptRow, paymentRepository } from "@/server/database/repositories/payment/payment.repository";
 import { stripeApi, StripeApiError, type StripePaymentIntent, StripeUnknownOutcomeError } from "@/server/payments/stripe-client";
 import { applyPaymentIntent } from "@/server/services/payments/apply-payment-intent";
+import { closeMissingPayment, isExpired, isMissingAtStripe } from "@/server/services/payments/close-missing-payment";
 import { cancelUnpaidOrder } from "@/server/services/payments/order-money";
 import { paymentSettingsService } from "@/server/services/payments/payment-settings.service";
 import { ERROR_CODES } from "@/types/api";
@@ -89,12 +90,53 @@ export async function closeOpenPayment(order: OrderRecord): Promise<OrderRecord>
     throw new Error(`Card order ${order.orderNumber} has no payment attempt`);
   }
   const secretKey = await paymentSettingsService.secretKey();
-  await applyPaymentIntent(await cancelIntent(await intentFor(attempt, order, secretKey), secretKey));
+  try {
+    await applyPaymentIntent(await cancelIntent(await intentFor(attempt, order, secretKey), secretKey));
+  } catch (error) {
+    if (!isMissingAtStripe(error) || !isExpired(attempt)) {
+      throw error;
+    }
+    await closeMissingPayment(attempt.id, order.id);
+  }
   const latest = await orderQueries.findById(order.id);
   if (!latest) {
     throw AppError.notFound("Order not found");
   }
   return latest;
+}
+
+/**
+ * Brings one attempt up to date with Stripe and cancels it when its payment window passed. Never
+ * charges or re-creates anything. Returns whether this call cancelled the payment.
+ */
+export async function reconcileAttempt(attempt: PaymentAttemptRow, secretKey: string): Promise<{ canceled: boolean }> {
+  const expired = isExpired(attempt);
+  if (!attempt.provider_intent_id) {
+    if (expired) {
+      await withTransaction(async (client) => {
+        await paymentRepository.setAttemptStatus(attempt.id, "canceled", "Payment window expired before checkout started", client);
+        await cancelUnpaidOrder(attempt.sales_order_id, client);
+      });
+    }
+    return { canceled: expired };
+  }
+  let intent: StripePaymentIntent;
+  let canceled = false;
+  try {
+    intent = await stripeApi.retrievePaymentIntent(secretKey, attempt.provider_intent_id);
+    if (expired && UNPAID_INTENT.has(intent.status)) {
+      intent = await cancelIntent(intent, secretKey);
+      canceled = intent.status === "canceled";
+    }
+  } catch (error) {
+    if (!isMissingAtStripe(error) || !expired) {
+      throw error;
+    }
+    await closeMissingPayment(attempt.id, attempt.sales_order_id);
+    return { canceled: true };
+  }
+  await applyPaymentIntent(intent);
+  return { canceled };
 }
 
 export const cardPaymentService = {
@@ -173,28 +215,13 @@ export const cardPaymentService = {
     const secretKey = await paymentSettingsService.secretKey();
     let canceled = 0;
     for (const attempt of attempts) {
-      const expired = attempt.expires_at.getTime() <= Date.now();
-      if (!attempt.provider_intent_id) {
-        if (expired) {
-          await withTransaction(async (client) => {
-            await paymentRepository.setAttemptStatus(attempt.id, "canceled", "Payment window expired before checkout started", client);
-            await cancelUnpaidOrder(attempt.sales_order_id, client);
-          });
-          canceled += 1;
-        }
-        continue;
-      }
       // One failing attempt must not keep the others from expiring.
       try {
-        let intent = await stripeApi.retrievePaymentIntent(secretKey, attempt.provider_intent_id);
-        if (expired && UNPAID_INTENT.has(intent.status)) {
-          intent = await cancelIntent(intent, secretKey);
-          canceled += intent.status === "canceled" ? 1 : 0;
-        }
-        await applyPaymentIntent(intent);
+        canceled += (await reconcileAttempt(attempt, secretKey)).canceled ? 1 : 0;
       } catch (error) {
         logger.error({ err: error, attemptId: attempt.id }, "Payment attempt could not be reconciled; it is tried again next run");
       }
+      await paymentRepository.touchAttempt(attempt.id);
     }
     return { checked: attempts.length, canceled };
   },

@@ -6,6 +6,7 @@ import { sealSecret } from "@/lib/secret-box";
 import { closePool, pool } from "@/server/database/pool";
 import { checkout } from "@/server/services/orders/checkout.service";
 import { orderService } from "@/server/services/orders/order.service";
+import { savePaymentKeys } from "@/server/services/payments/payment-key-change.service";
 import { paymentSettingsService } from "@/server/services/payments/payment-settings.service";
 import { refundService } from "@/server/services/payments/refund.service";
 import { FakeStripe, insertTestActor, openCardOrder, paidCardOrder } from "@/tests/integration/support/fake-stripe";
@@ -64,7 +65,7 @@ describe("sales figures and Stripe settings (real PostgreSQL)", () => {
 
   it("clears the webhook and the account when the secret key changes, and says what it switched", async () => {
     const before = await configuredStripe(false);
-    const after = await paymentSettingsService.saveKeys(TEST_ACTOR, { secretKey: NEW_KEY, version: before.version });
+    const after = await savePaymentKeys(TEST_ACTOR, { secretKey: NEW_KEY, version: before.version });
     assert.deepEqual([after.webhookConfigured, after.webhookSecretLast4, after.accountId, after.stripeEnabled, after.codEnabled], [false, "", null, false, true]);
     assert.match((after.notices ?? []).join(" "), /Card payments were switched off.*Cash on delivery was switched on.*webhook again/);
     await expectAppError(
@@ -75,7 +76,7 @@ describe("sales figures and Stripe settings (real PostgreSQL)", () => {
 
   it("changes nothing when the same secret key is saved again", async () => {
     const before = await configuredStripe(false);
-    const after = await paymentSettingsService.saveKeys(TEST_ACTOR, { secretKey: OLD_KEY, version: before.version });
+    const after = await savePaymentKeys(TEST_ACTOR, { secretKey: OLD_KEY, version: before.version });
     assert.deepEqual([after.webhookConfigured, after.accountId, after.stripeEnabled, after.codEnabled], [true, "acct_old", true, false]);
     assert.deepEqual(after.notices, []);
   });

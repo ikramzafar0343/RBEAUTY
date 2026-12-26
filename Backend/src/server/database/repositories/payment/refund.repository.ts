@@ -22,7 +22,7 @@ export type RefundRow = {
   created_at: Date;
 };
 
-const REFUND_COLUMNS = `id, sales_order_id, payment_attempt_id, request_key, provider_refund_id, amount_minor, reason, status,
+export const REFUND_COLUMNS = `id, sales_order_id, payment_attempt_id, request_key, provider_refund_id, amount_minor, reason, status,
   source, last_error, created_at`;
 
 async function sumMinor(orderId: string, statuses: readonly RefundStatus[], client?: PoolClient): Promise<number> {
@@ -87,7 +87,7 @@ export class RefundRepository {
   }
 
   /** Refunds that are pending or succeeded (reserved against the paid amount). */
-  async reservedMinor(orderId: string, client: PoolClient): Promise<number> {
+  async reservedMinor(orderId: string, client?: PoolClient): Promise<number> {
     return sumMinor(orderId, ["pending", "succeeded"], client);
   }
 
@@ -112,9 +112,13 @@ export class RefundRepository {
     );
   }
 
-  /** Moves a refund to the back of the reconcile queue after an attempt without an answer. */
-  async touch(id: string): Promise<void> {
-    await query(`UPDATE payment_refund SET updated_at = now() WHERE id = $1 AND status = 'pending'`, [id]);
+  /** Moves a refund to the back of the reconcile queue; `lastError` says why it could not be checked. */
+  async touch(id: string, lastError: string | null = null, client?: PoolClient): Promise<void> {
+    await query(
+      `UPDATE payment_refund SET updated_at = now(), last_error = coalesce($2, last_error) WHERE id = $1 AND status = 'pending'`,
+      [id, lastError],
+      client,
+    );
   }
 
   /** Pending refunds without an answer for 2 minutes, or already known to Stripe for an hour. */

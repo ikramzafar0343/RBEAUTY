@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { deleteBlockReason, fulfilmentBlockReason, heldPayment, orderPaymentText } from "@/constants/order-status";
+import { deleteBlockReason, fulfilmentBlockReason, heldPayment, orderPaymentText, paymentStatusLabel } from "@/constants/order-status";
 
 const card = (paymentStatus: string, amountPaid = 0, amountRefunded = 0) => ({ paymentMethod: "online", paymentStatus, amountPaid, amountRefunded });
 const cash = { paymentMethod: "cod", paymentStatus: "not_required", amountPaid: 0, amountRefunded: 0 };
@@ -23,6 +23,22 @@ describe("order payment rules", () => {
     }
     assert.equal(fulfilmentBlockReason(card("refunded"), "delivered"), null);
     assert.equal(fulfilmentBlockReason(card("awaiting_payment"), "cancelled"), null);
+  });
+
+  it("explains why a card order can't move forward", () => {
+    assert.match(fulfilmentBlockReason(card("awaiting_payment"), "processing") ?? "", /once the payment is confirmed/);
+    assert.match(fulfilmentBlockReason(card("canceled"), "processing") ?? "", /payment was canceled/);
+    assert.match(fulfilmentBlockReason(card("not_required"), "processing") ?? "", /no card payment on record/);
+    assert.match(fulfilmentBlockReason(card("paid", 20), "processing", 0) ?? "", /waiting for Stripe/);
+    assert.equal(fulfilmentBlockReason(card("paid", 20), "processing", 5), null);
+    assert.equal(fulfilmentBlockReason(card("paid", 20), "delivered", 0), null);
+  });
+
+  it("does not call an old card order cash on delivery", () => {
+    assert.equal(paymentStatusLabel(cash), "Cash on delivery");
+    assert.equal(paymentStatusLabel(card("not_required")), "No card payment recorded");
+    assert.equal(paymentStatusLabel(card("paid")), "Paid");
+    assert.equal(orderPaymentText(card("not_required")), "No card payment recorded");
   });
 
   it("protects orders that can be paid or hold money from deletion", () => {
