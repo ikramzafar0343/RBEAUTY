@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import { SUPPORT_PHONE, SUPPORT_PHONE_DIGITS } from "@/constants/site";
 import { businessOrderMessage, customerOrderMessage, orderEmailText, shopOrderAlertEmail } from "@/server/notifications/order-messages";
 import type { OrderRecord } from "@/types/order";
 
@@ -20,8 +21,8 @@ const order = {
 } as unknown as OrderRecord;
 
 const allTexts = (input: OrderRecord) => [
-  customerOrderMessage(input),
-  orderEmailText(input, "https://shop.example.com"),
+  customerOrderMessage(input, null),
+  orderEmailText(input, "https://shop.example.com", null),
   businessOrderMessage(input),
   shopOrderAlertEmail(input, null),
 ];
@@ -34,13 +35,25 @@ describe("order messages", () => {
       assert.doesNotMatch(text, /cash on delivery|\bCOD\b|working days|Assalam/i);
     }
     assert.match(businessOrderMessage(order), /Address: 12 Main St, Germantown, MD 20874/);
-    assert.match(customerOrderMessage(order), /^Hi Dana Smith,/);
-    assert.match(orderEmailText(order, "https://shop.example.com"), /Germantown, MD 20874/);
+    assert.match(customerOrderMessage(order, null), /^Hi Dana Smith,/);
+    assert.match(orderEmailText(order, "https://shop.example.com", null), /Germantown, MD 20874/);
   });
 
   it("says cash on delivery for cash orders", () => {
     for (const text of allTexts({ ...order, paymentMethod: "cod", paymentStatus: "not_required" })) {
       assert.match(text, /Payment: Cash on delivery/);
+    }
+  });
+
+  it("names the saved shop number and falls back to the default", () => {
+    const texts = (phone: string | null) => [customerOrderMessage(order, phone), orderEmailText(order, "https://shop.example.com", phone), decodeURIComponent(shopOrderAlertEmail(order, phone))];
+    for (const text of texts("(301) 555-0199")) {
+      assert.match(text, /\+1 301 555 0199/);
+      assert.doesNotMatch(text, new RegExp(SUPPORT_PHONE_DIGITS));
+    }
+    assert.match(orderEmailText(order, "https://shop.example.com", "(301) 555-0199"), /wa\.me\/13015550199/);
+    for (const text of texts("")) {
+      assert.ok(text.includes(SUPPORT_PHONE));
     }
   });
 });

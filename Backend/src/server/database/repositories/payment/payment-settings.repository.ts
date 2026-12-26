@@ -32,9 +32,10 @@ const WRITABLE_COLUMNS = new Set(
 export type PaymentSettingsPatch = Partial<Omit<PaymentSettingsRow, "version" | "updated_at">>;
 
 export class PaymentSettingsRepository {
-  async get(client?: PoolClient, options: { forUpdate?: boolean } = {}): Promise<PaymentSettingsRow> {
+  async get(client?: PoolClient, options: { lock?: "update" | "share" } = {}): Promise<PaymentSettingsRow> {
+    const lock = options.lock ? ` FOR ${options.lock === "update" ? "UPDATE" : "SHARE"}` : "";
     const result = await query<PaymentSettingsRow>(
-      `SELECT ${COLUMNS} FROM payment_settings WHERE id = 1${options.forUpdate ? " FOR UPDATE" : ""}`,
+      `SELECT ${COLUMNS} FROM payment_settings WHERE id = 1${lock}`,
       [],
       client,
     );

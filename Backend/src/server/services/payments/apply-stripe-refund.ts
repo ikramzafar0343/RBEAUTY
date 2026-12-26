@@ -13,6 +13,7 @@ import { refundSentEmail } from "@/server/notifications/order-status-emails";
 import { paymentAlerts } from "@/server/notifications/payment-alerts";
 import type { StripeRefund } from "@/server/payments/stripe-client";
 import { settleOrderMoney } from "@/server/services/payments/order-money";
+import { storefrontService } from "@/server/services/storefront/storefront.service";
 
 /** Stripe's status, never moving backwards: "failed" is final and a late "pending" event is stale. */
 function nextStatus(row: RefundRow, refund: StripeRefund): RefundStatus {
@@ -78,7 +79,7 @@ export async function applyStripeRefund(refund: StripeRefund): Promise<void> {
         await outboxRepository.enqueue([paymentAlerts.refundFailed(order, row.id, amount, reason ?? "")], client);
       } else if (status === "succeeded") {
         await outboxRepository.enqueue(
-          [refundSentEmail(order, { id: row.id, amount }), ...(row.source === "stripe" ? [paymentAlerts.refundedInStripe(order, row.id, amount)] : [])],
+          [refundSentEmail(order, { id: row.id, amount }, await storefrontService.getSupportPhone(client)), ...(row.source === "stripe" ? [paymentAlerts.refundedInStripe(order, row.id, amount)] : [])],
           client,
         );
       }

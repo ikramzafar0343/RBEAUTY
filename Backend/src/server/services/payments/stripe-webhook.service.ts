@@ -1,11 +1,9 @@
 import { AppError } from "@/lib/app-error";
 import { logger } from "@/lib/logger";
 import { withTransaction } from "@/server/database/query";
-import { paymentRepository } from "@/server/database/repositories/payment/payment.repository";
 import { webhookInboxRepository } from "@/server/database/repositories/payment/webhook-inbox.repository";
 import type { StripeDispute, StripePaymentIntent, StripeRefund } from "@/server/payments/stripe-client";
 import { verifyStripeSignature } from "@/server/payments/stripe-signature";
-import { finishAdminCancellation } from "@/server/services/orders/admin-cancellation";
 import { applyDispute } from "@/server/services/payments/apply-dispute";
 import { applyPaymentIntent } from "@/server/services/payments/apply-payment-intent";
 import { applyStripeRefund } from "@/server/services/payments/apply-stripe-refund";
@@ -51,14 +49,7 @@ export async function receiveStripeWebhook(rawBody: string, signature: string | 
 async function applyEvent(event: StripeEvent): Promise<void> {
   const object = event.data.object;
   if (event.type.startsWith("payment_intent.")) {
-    const intent = object as unknown as StripePaymentIntent;
-    await applyPaymentIntent(intent);
-    if (event.type === "payment_intent.canceled") {
-      const attempt = await paymentRepository.findAttemptByIntent(intent.id);
-      if (attempt) {
-        await finishAdminCancellation(attempt.sales_order_id);
-      }
-    }
+    await applyPaymentIntent(object as unknown as StripePaymentIntent);
     return;
   }
   if (event.type.startsWith("refund.")) {

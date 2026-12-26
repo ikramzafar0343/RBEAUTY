@@ -198,7 +198,6 @@ describe("recovering payments and prices (real PostgreSQL)", () => {
     const canceled = stripe.intents.get(intentId);
     assert.ok(canceled);
     await applyPaymentIntent(canceled);
-    assert.equal(await countEmails("was cancelled"), 0);
     await Promise.all([1, 2].map(() => orderCancelService.cancel(TEST_ACTOR, order.id)));
     assert.equal(await countEmails("was cancelled"), 1);
     assert.equal(await countRows("SELECT COUNT(*) FROM admin_audit_log WHERE entity_id = $1 AND action = 'order.status_changed'", [order.id]), 1);

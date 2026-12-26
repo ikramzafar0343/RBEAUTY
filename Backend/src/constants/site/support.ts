@@ -34,10 +34,6 @@ export const SUPPORT_PHONE_E164 = SUPPORT_CONTACTS[0]!.e164;
 export const SUPPORT_PHONE_DIGITS = SUPPORT_CONTACTS[0]!.digits;
 export const SUPPORT_WHATSAPP_URL = `https://wa.me/${SUPPORT_PHONE_DIGITS}`;
 
-export function formatSupportContactsLine(): string {
-  return SUPPORT_CONTACTS.map((item) => item.display).join(" / ");
-}
-
 export function supportWhatsAppUrl(prefill?: string): string {
   if (!prefill?.trim()) {
     return SUPPORT_WHATSAPP_URL;

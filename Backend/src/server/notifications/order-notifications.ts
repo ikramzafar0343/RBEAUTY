@@ -24,7 +24,7 @@ export function orderPlacedNotifications(order: OrderRecord, supportPhone: strin
       payload: {
         to: order.email,
         subject: `${brandName} order ${order.orderNumber}`,
-        text: orderEmailText(order, env.APP_URL),
+        text: orderEmailText(order, env.APP_URL, supportPhone),
         replyTo: env.SUPPORT_EMAIL,
       },
     },
@@ -38,7 +38,7 @@ export function orderPlacedNotifications(order: OrderRecord, supportPhone: strin
         replyTo: null,
       },
     },
-    { ...aggregate, topic: OUTBOX_TOPICS.WHATSAPP, payload: { to: order.phone, body: customerOrderMessage(order) } },
+    { ...aggregate, topic: OUTBOX_TOPICS.WHATSAPP, payload: { to: order.phone, body: customerOrderMessage(order, supportPhone) } },
     { ...aggregate, topic: OUTBOX_TOPICS.WHATSAPP, payload: { to: shopWhatsAppDigits(), body: businessOrderMessage(order) } },
   ];
 }

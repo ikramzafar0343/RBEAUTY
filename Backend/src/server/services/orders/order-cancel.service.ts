@@ -53,7 +53,6 @@ async function closePaymentFirst(actor: AuditActor, order: OrderRecord): Promise
   if (latest.status !== ORDER_STATUS.CANCELLED) {
     return null;
   }
-  await finishAdminCancellation(order.id);
   return latest;
 }
 
@@ -70,7 +69,7 @@ export const orderCancelService = {
     }
     if (order.status === ORDER_STATUS.CANCELLED) {
       await assertNoRefundWanted(order, options.refund);
-      await finishAdminCancellation(id);
+      await withTransaction((client) => finishAdminCancellation(id, client), { retries: 2 });
       return { ...order, refund: null };
     }
     assertCancellable(order);

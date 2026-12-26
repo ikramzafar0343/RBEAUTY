@@ -90,7 +90,7 @@ export async function savePaymentSettings(
   verify?: (client: PoolClient) => Promise<void>,
 ): Promise<PaymentSettingsView> {
   return withTransaction(async (client) => {
-    const before = await paymentSettingsRepository.get(client, { forUpdate: true });
+    const before = await paymentSettingsRepository.get(client, { lock: "update" });
     await verify?.(client);
     let after: PaymentSettingsRow | null;
     try {

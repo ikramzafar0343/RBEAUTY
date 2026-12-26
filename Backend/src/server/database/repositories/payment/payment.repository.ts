@@ -21,11 +21,21 @@ export type PaymentAttemptRow = {
 /** Marks an attempt that needs a person: Stripe charged a different amount than the order. */
 export const AMOUNT_MISMATCH_ERROR = "Amount mismatch with Stripe";
 
+/** Marks a closed attempt the saved key could not find at Stripe. Nobody knows yet whether it was paid. */
+export const NOT_FOUND_ERROR = "Not found at Stripe with the saved key";
+
+/** Such attempts are looked up again every hour for a week after they ended or the key changed. */
+const RECHECK_DUE = `status = 'canceled' AND last_error = '${NOT_FOUND_ERROR}'
+  AND expires_at > now() - interval '7 days' AND updated_at <= now() - interval '1 hour'`;
+
 const ATTEMPT_COLUMNS = `id, sales_order_id, provider_intent_id, amount_minor, currency, status, last_error,
   mismatch_received_minor, expires_at, created_at`;
 
-/** A payment that can still go through at Stripe: it has a PaymentIntent and its order waits for it. */
-const OPEN_AT_STRIPE = `provider_intent_id IS NOT NULL AND mismatch_received_minor IS NULL
+/**
+ * A payment that can still go through at Stripe: its order waits for it, and it has a PaymentIntent or
+ * may be getting one right now (creation stops with the window; the extra minute covers a late answer).
+ */
+const OPEN_AT_STRIPE = `(provider_intent_id IS NOT NULL OR expires_at > now() - interval '1 minute') AND mismatch_received_minor IS NULL
   AND status IN ('created', 'requires_action', 'processing', 'failed')
   AND EXISTS (SELECT 1 FROM sales_order o
     WHERE o.id = payment_attempt.sales_order_id AND o.payment_status IN ('awaiting_payment', 'processing'))`;
@@ -58,7 +68,7 @@ export class PaymentRepository {
     return result.rows[0] ?? null;
   }
 
-  async findAttemptByIntent(intentId: string, client?: PoolClient, options: { forUpdate?: boolean } = {}): Promise<PaymentAttemptRow | null> {
+  async findAttemptByIntent(intentId: string, client: PoolClient, options: { forUpdate?: boolean } = {}): Promise<PaymentAttemptRow | null> {
     const result = await query<PaymentAttemptRow>(
       `SELECT ${ATTEMPT_COLUMNS} FROM payment_attempt WHERE provider_intent_id = $1${options.forUpdate ? " FOR UPDATE" : ""}`,
       [intentId],
@@ -117,7 +127,8 @@ export class PaymentRepository {
   /**
    * Open attempts that need a server-side look (abandoned, or no webhook arrived yet). A declined card
    * ("failed") stays open: the customer can try again until the payment window ends. Least recently
-   * checked first, so rows that keep failing never hold up the others (see touchAttempt).
+   * checked first, so rows that keep failing never hold up the others (see touchAttempt). Attempts
+   * closed without knowing whether they were paid come back too (RECHECK_DUE).
    */
   async listAttemptsToReconcile(olderThan: Date, limit: number, client?: PoolClient): Promise<PaymentAttemptRow[]> {
     const result = await query<PaymentAttemptRow>(
@@ -127,6 +138,7 @@ export class PaymentRepository {
              SELECT 1 FROM sales_order o
              WHERE o.id = payment_attempt.sales_order_id AND o.payment_status IN ('awaiting_payment', 'processing'))))
          AND (expires_at <= now() OR created_at <= $1)
+          OR (${RECHECK_DUE})
        ORDER BY updated_at ASC, id LIMIT $2`,
       [olderThan, limit, AMOUNT_MISMATCH_ERROR],
       client,
@@ -136,6 +148,15 @@ export class PaymentRepository {
 
   async touchAttempt(attemptId: string): Promise<void> {
     await query(`UPDATE payment_attempt SET updated_at = now() WHERE id = $1`, [attemptId]);
+  }
+
+  /** A new key may find what the old one could not: checks those attempts now and for another week. */
+  async recheckNotFound(client: PoolClient): Promise<void> {
+    await query(
+      `UPDATE payment_attempt SET expires_at = now(), updated_at = now() - interval '1 hour' WHERE status = 'canceled' AND last_error = $1`,
+      [NOT_FOUND_ERROR],
+      client,
+    );
   }
 
   /** Open payments and pending refunds that only the current Stripe key can settle. */

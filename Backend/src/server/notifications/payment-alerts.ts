@@ -56,8 +56,9 @@ export const paymentAlerts = {
       key: `${intentId}:not_found`,
       subject: `payment not found for order ${order.orderNumber}`,
       lines: [
-        `The saved Stripe key can't find payment ${intentId} of order ${order.orderNumber}, so the unpaid order was cancelled and its stock returned.`,
-        `If you changed the Stripe account, look for this payment in the old account. If it was paid, refund it there or contact the customer.`,
+        `The saved Stripe key can't find payment ${intentId} of order ${order.orderNumber}. We could not check whether it was paid.`,
+        `The order was cancelled and its stock returned. The store looks for the payment again for 7 days, and after every change of the Stripe key.`,
+        `If you changed the Stripe account, look for this payment in the old account too. If it was paid, refund it there or contact the customer.`,
       ],
     });
   },

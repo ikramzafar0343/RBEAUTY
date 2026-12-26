@@ -9,7 +9,7 @@ import { withTransaction } from "@/server/database/query";
 import { orderQueries } from "@/server/database/repositories/order/order.queries";
 import { orderRepository } from "@/server/database/repositories/order/order.repository";
 import { outboxRepository } from "@/server/database/repositories/outbox/outbox.repository";
-import { type PaymentAttemptRow, paymentRepository } from "@/server/database/repositories/payment/payment.repository";
+import { NOT_FOUND_ERROR, type PaymentAttemptRow, paymentRepository } from "@/server/database/repositories/payment/payment.repository";
 import { orderPlacedNotifications } from "@/server/notifications/order-notifications";
 import { paymentAlerts } from "@/server/notifications/payment-alerts";
 import type { StripePaymentIntent } from "@/server/payments/stripe-client";
@@ -100,6 +100,10 @@ export async function applyPaymentIntent(intent: StripePaymentIntent): Promise<v
         return;
       }
       if (attempt.status === "succeeded" || (attempt.status === "canceled" && intent.status !== "succeeded")) {
+        if (attempt.last_error === NOT_FOUND_ERROR && intent.status === "canceled") {
+          // Known now: it was never paid and can't be any more.
+          await paymentRepository.setAttemptStatus(attempt.id, "canceled", null, client);
+        }
         return;
       }
       await paymentRepository.setAttemptStatus(attempt.id, attemptStatusFor(intent), intent.last_payment_error?.message?.slice(0, 300) ?? null, client);

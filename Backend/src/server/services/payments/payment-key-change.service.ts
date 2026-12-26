@@ -1,4 +1,5 @@
 import type { AuditActor } from "@/server/database/repositories/audit/admin-audit.repository";
+import { paymentRepository } from "@/server/database/repositories/payment/payment.repository";
 import { paymentSettingsRepository } from "@/server/database/repositories/payment/payment-settings.repository";
 import { type PaymentKeysInput, planKeyChange } from "@/server/services/payments/payment-keys";
 import { type PaymentSettingsView, savePaymentSettings } from "@/server/services/payments/payment-settings.service";
@@ -19,7 +20,14 @@ export async function savePaymentKeys(
     input.version,
     "payments.keys_saved",
     patch,
-    unreachable ? (client) => assertNothingUnsettled(unreachable, client) : undefined,
+    secretChanged
+      ? async (client) => {
+          if (unreachable) {
+            await assertNothingUnsettled(unreachable, client);
+          }
+          await paymentRepository.recheckNotFound(client);
+        }
+      : undefined,
   );
   return { ...view, notices };
 }

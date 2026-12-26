@@ -7,9 +7,13 @@ import { orderRepository } from "@/server/database/repositories/order/order.repo
 import { disputeRepository } from "@/server/database/repositories/payment/dispute.repository";
 import { paymentRepository } from "@/server/database/repositories/payment/payment.repository";
 import { refundRepository } from "@/server/database/repositories/payment/refund.repository";
+import { finishAdminCancellation } from "@/server/services/orders/admin-cancellation";
 import { releaseOrderStock } from "@/server/services/orders/order.service";
 
-/** Cancels an unpaid card order and returns its stock (stock is held only while pending/processing). */
+/**
+ * Cancels an unpaid card order and returns its stock (stock is held only while pending/processing). When
+ * an admin asked for it, the email and audit row are written here too, whoever brought Stripe's answer.
+ */
 export async function cancelUnpaidOrder(orderId: string, client: PoolClient): Promise<void> {
   const order = await orderQueries.findById(orderId, client, { forUpdate: true });
   if (!order || !isPaymentOpen(order)) {
@@ -20,6 +24,7 @@ export async function cancelUnpaidOrder(orderId: string, client: PoolClient): Pr
     await orderRepository.updateStatus(order.id, ORDER_STATUS.CANCELLED, new Date(), client);
   }
   await paymentRepository.setOrderPaymentStatus(order.id, { paymentStatus: PAYMENT_STATUS.CANCELED }, client);
+  await finishAdminCancellation(order.id, client);
 }
 
 /**

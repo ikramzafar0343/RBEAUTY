@@ -118,7 +118,7 @@ export class OrderService {
         { actor, action: "order.tracking_updated", entityType: "order", entityId: id, before: orderAuditSummary(before), after: orderAuditSummary(updated) },
         client,
       );
-      await outboxRepository.enqueue(trackingEmail(before, updated), client);
+      await outboxRepository.enqueue(trackingEmail(before, updated, await storefrontService.getSupportPhone(client)), client);
       return updated;
     });
   }
@@ -148,7 +148,7 @@ export class OrderService {
         { actor, action: "order.status_changed", entityType: "order", entityId: id, before: orderAuditSummary(order), after: orderAuditSummary(updated) },
         client,
       );
-      await outboxRepository.enqueue(orderStatusEmail(updated, status), client);
+      await outboxRepository.enqueue(orderStatusEmail(updated, status, { supportPhone: await storefrontService.getSupportPhone(client) }), client);
       return updated;
     });
   }

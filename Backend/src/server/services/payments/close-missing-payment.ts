@@ -1,7 +1,7 @@
 import { withTransaction } from "@/server/database/query";
 import { orderQueries } from "@/server/database/repositories/order/order.queries";
 import { outboxRepository } from "@/server/database/repositories/outbox/outbox.repository";
-import { type PaymentAttemptRow, paymentRepository } from "@/server/database/repositories/payment/payment.repository";
+import { NOT_FOUND_ERROR, type PaymentAttemptRow, paymentRepository } from "@/server/database/repositories/payment/payment.repository";
 import { paymentAlerts } from "@/server/notifications/payment-alerts";
 import { StripeApiError } from "@/server/payments/stripe-client";
 import { cancelUnpaidOrder } from "@/server/services/payments/order-money";
@@ -12,9 +12,9 @@ export function isMissingAtStripe(error: unknown): boolean {
 }
 
 /**
- * Ends a payment whose window has passed and that the saved key can't find: cancels the unpaid order,
- * returns its stock and asks the owner to check the previous account. A payment reported later still
- * reaches the order (applyPaymentIntent accepts "succeeded" on a canceled attempt).
+ * Closes a payment whose window has passed and that the saved key can't find: cancels the order, returns
+ * its stock and tells the owner that nobody knows whether it was paid. The attempt stays marked
+ * NOT_FOUND_ERROR, so the worker looks it up again; money found later reaches the cancelled order.
  */
 export async function closeMissingPayment(attemptId: string, orderId: string): Promise<void> {
   await withTransaction(
@@ -23,7 +23,7 @@ export async function closeMissingPayment(attemptId: string, orderId: string): P
       if (attempt?.id !== attemptId || attempt.status === "succeeded" || attempt.status === "canceled") {
         return;
       }
-      await paymentRepository.setAttemptStatus(attempt.id, "canceled", "Not found at Stripe with the saved key", client);
+      await paymentRepository.setAttemptStatus(attempt.id, "canceled", NOT_FOUND_ERROR, client);
       await cancelUnpaidOrder(orderId, client);
       const order = await orderQueries.findById(orderId, client);
       if (order) {

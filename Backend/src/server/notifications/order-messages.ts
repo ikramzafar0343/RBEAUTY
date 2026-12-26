@@ -3,10 +3,10 @@ import { brandName } from "@/constants/brand";
 import { formatMoney } from "@/constants/commerce";
 import { orderPaymentText, PAYMENT_METHODS } from "@/constants/order-status";
 import {
-  formatSupportContactsLine,
   formatSupportPhoneDisplay,
   SUPPORT_CONTACTS,
   SUPPORT_EMAIL,
+  supportWhatsAppUrlFromPhone,
   toWhatsAppDigits,
 } from "@/constants/site";
 import type { LineCustomization } from "@/schemas/order";
@@ -56,7 +56,7 @@ function shopPaymentLabel(order: OrderRecord): string {
   return order.paymentMethod === PAYMENT_METHODS.ONLINE ? "card" : "cash on delivery";
 }
 
-export function customerOrderMessage(order: OrderRecord): string {
+export function customerOrderMessage(order: OrderRecord, supportPhone: string | null): string {
   return [
     `Hi ${order.customer},`,
     ``,
@@ -69,23 +69,23 @@ export function customerOrderMessage(order: OrderRecord): string {
     `Payment: ${orderPaymentText(order)}`,
     ``,
     `We will call or WhatsApp you on ${order.phone} if we need anything.`,
-    `Questions? Message us on WhatsApp ${formatSupportContactsLine()} or email ${SUPPORT_EMAIL}.`,
+    `Questions? Message us on WhatsApp ${formatSupportPhoneDisplay(supportPhone)} or email ${SUPPORT_EMAIL}.`,
     ``,
     `— ${brandName}`,
   ].join("\n");
 }
 
 /** One-tap link: opens WhatsApp on the shop phone with the customer confirmation ready to send. */
-function customerWhatsAppSendUrl(order: OrderRecord): string | null {
+function customerWhatsAppSendUrl(order: OrderRecord, supportPhone: string | null): string | null {
   const digits = toWhatsAppDigits(order.phone);
   if (!digits) {
     return null;
   }
-  return `https://wa.me/${digits}?text=${encodeURIComponent(customerOrderMessage(order))}`;
+  return `https://wa.me/${digits}?text=${encodeURIComponent(customerOrderMessage(order, supportPhone))}`;
 }
 
 export function shopOrderAlertEmail(order: OrderRecord, supportPhone: string | null): string {
-  const sendUrl = customerWhatsAppSendUrl(order);
+  const sendUrl = customerWhatsAppSendUrl(order, supportPhone);
   const display = formatSupportPhoneDisplay(supportPhone);
   return [
     `New order ${order.orderNumber} (${shopPaymentLabel(order)})`,
@@ -124,7 +124,7 @@ export function businessOrderMessage(order: OrderRecord): string {
   ].join("\n");
 }
 
-export function orderEmailText(order: OrderRecord, appUrl: string): string {
+export function orderEmailText(order: OrderRecord, appUrl: string, supportPhone: string | null): string {
   return [
     `Hi ${order.customer},`,
     ``,
@@ -136,8 +136,8 @@ export function orderEmailText(order: OrderRecord, appUrl: string): string {
     `Payment: ${orderPaymentText(order)}`,
     `Deliver to: ${formatAddress(order.shipping)}`,
     ``,
-    `Need help? Call or WhatsApp ${formatSupportContactsLine()}, or email ${SUPPORT_EMAIL}.`,
-    `WhatsApp: https://wa.me/${shopWhatsAppDigits()}`,
+    `Need help? Call or WhatsApp ${formatSupportPhoneDisplay(supportPhone)}, or email ${SUPPORT_EMAIL}.`,
+    `WhatsApp: ${supportWhatsAppUrlFromPhone(supportPhone)}`,
     ``,
     `Order status: ${appUrl.replace(/\/$/, "")}/orders/lookup`,
     `(use this email and order number)`,

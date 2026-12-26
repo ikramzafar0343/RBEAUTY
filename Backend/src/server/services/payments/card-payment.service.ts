@@ -30,10 +30,16 @@ export type CardPaymentSession = {
 /** Stripe states in which nothing was charged and the PaymentIntent can still be canceled. */
 const UNPAID_INTENT = new Set<string>(["requires_payment_method", "requires_action", "requires_confirmation"]);
 
-/** Returns the attempt's PaymentIntent, creating it once (the attempt id is Stripe's idempotency key). */
+/**
+ * Returns the attempt's PaymentIntent, creating it once (the attempt id is Stripe's idempotency key) and
+ * only inside the payment window: a key change relies on no payment starting after it.
+ */
 async function intentFor(attempt: PaymentAttemptRow, order: { id: string; orderNumber: string; email: string }, secretKey: string) {
   if (attempt.provider_intent_id) {
     return stripeApi.retrievePaymentIntent(secretKey, attempt.provider_intent_id);
+  }
+  if (isExpired(attempt)) {
+    throw AppError.conflict("The time to pay for this order has ended. Please place the order again.");
   }
   const intent = await stripeApi.createPaymentIntent(
     secretKey,
@@ -90,13 +96,10 @@ export async function closeOpenPayment(order: OrderRecord): Promise<OrderRecord>
     throw new Error(`Card order ${order.orderNumber} has no payment attempt`);
   }
   const secretKey = await paymentSettingsService.secretKey();
-  try {
+  if (isExpired(attempt)) {
+    await reconcileAttempt(attempt, secretKey);
+  } else {
     await applyPaymentIntent(await cancelIntent(await intentFor(attempt, order, secretKey), secretKey));
-  } catch (error) {
-    if (!isMissingAtStripe(error) || !isExpired(attempt)) {
-      throw error;
-    }
-    await closeMissingPayment(attempt.id, order.id);
   }
   const latest = await orderQueries.findById(order.id);
   if (!latest) {
@@ -133,7 +136,7 @@ export async function reconcileAttempt(attempt: PaymentAttemptRow, secretKey: st
       throw error;
     }
     await closeMissingPayment(attempt.id, attempt.sales_order_id);
-    return { canceled: true };
+    return { canceled: attempt.status !== "canceled" };
   }
   await applyPaymentIntent(intent);
   return { canceled };

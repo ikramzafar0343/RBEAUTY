@@ -53,6 +53,11 @@ export function storefrontAuditSummary(state: StorefrontState, version: number):
   return { version, commerce: state.commerce, contentBytes: JSON.stringify(state.content).length };
 }
 
+function supportPhoneOf(content: unknown): string | null {
+  const phone = (content as { supportPhone?: unknown } | null | undefined)?.supportPhone;
+  return typeof phone === "string" ? phone : null;
+}
+
 export class StorefrontService {
   async getFull(): Promise<StorefrontState> {
     const row = await storefrontRepository.findLive();
@@ -70,8 +75,12 @@ export class StorefrontService {
       throw domainErrors.unavailable("Store settings are not configured");
     }
     const state = rowToState(row);
-    const supportPhone = (state.content as { supportPhone?: unknown }).supportPhone;
-    return { commerce: state.commerce, supportPhone: typeof supportPhone === "string" ? supportPhone : null };
+    return { commerce: state.commerce, supportPhone: supportPhoneOf(state.content) };
+  }
+
+  /** The shop phone the owner saved, for customer messages; null means the default number. */
+  async getSupportPhone(client: PoolClient): Promise<string | null> {
+    return supportPhoneOf((await storefrontRepository.findLive(client))?.content);
   }
 
   /**
