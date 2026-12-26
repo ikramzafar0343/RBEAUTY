@@ -6,11 +6,13 @@ import { closePool, pool } from "@/server/database/pool";
 import { checkout } from "@/server/services/orders/checkout.service";
 import { orderService } from "@/server/services/orders/order.service";
 import { orderCancelService } from "@/server/services/orders/order-cancel.service";
+import { applyPaymentIntent } from "@/server/services/payments/apply-payment-intent";
+import { applyStripeRefund } from "@/server/services/payments/apply-stripe-refund";
 import { cardPaymentService } from "@/server/services/payments/card-payment.service";
 import { savePaymentKeys } from "@/server/services/payments/payment-key-change.service";
 import { paymentSettingsService } from "@/server/services/payments/payment-settings.service";
 import { refundService } from "@/server/services/payments/refund.service";
-import { CARD_EMAIL, countEmails, FakeStripe, insertTestActor, openCardOrder, orderState, paidCardOrder } from "@/tests/integration/support/fake-stripe";
+import { CARD_EMAIL, countEmails, dashboardRefund, FakeStripe, insertTestActor, openCardOrder, orderState, paidCardOrder } from "@/tests/integration/support/fake-stripe";
 import { checkoutInput, countRows, expectAppError, insertProduct, resetData, TEST_ACTOR } from "@/tests/integration/support/fixtures";
 import { ERROR_CODES } from "@/types/api";
 
@@ -137,6 +139,15 @@ describe("payments that need another look (real PostgreSQL)", () => {
     await orderCancelService.cancel(TEST_ACTOR, order.id);
     assert.deepEqual([await countEmails("was cancelled"), await cancellations(order.id)], [1, 1]);
     assert.match(await texts("was cancelled"), /Your card was not charged/);
+  });
+
+  it("does not say nothing was charged when Stripe took and returned a wrong amount", async () => {
+    const { order, intentId } = await openCardOrder();
+    await applyPaymentIntent(stripe.pay(intentId, 100));
+    await expectAppError(() => orderCancelService.cancel(TEST_ACTOR, order.id), ERROR_CODES.CONFLICT);
+    await applyStripeRefund(dashboardRefund(intentId, 100));
+    assert.equal(await countEmails("was cancelled"), 1);
+    assert.doesNotMatch(await texts("was cancelled"), /not charged/);
   });
 
   it("finishes it for a payment that can't be found, without saying nothing was charged", async () => {

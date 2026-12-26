@@ -33,9 +33,10 @@ export async function recordCancellation(actor: AuditActor, before: unknown, ord
     client,
   );
   const attempt = await paymentRepository.findAttemptByOrder(order.id, client);
+  const mismatched = attempt !== null && attempt.mismatch_received_minor !== null;
   const email = orderStatusEmail(order, ORDER_STATUS.CANCELLED, {
     supportPhone: await storefrontService.getSupportPhone(client),
-    paymentUnknown: attempt?.last_error === NOT_FOUND_ERROR,
+    payment: mismatched ? "mismatched" : attempt?.last_error === NOT_FOUND_ERROR ? "unknown" : undefined,
   });
   await outboxRepository.enqueue(email, client);
 }

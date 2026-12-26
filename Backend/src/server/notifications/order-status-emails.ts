@@ -42,14 +42,14 @@ function trackingLines(order: OrderRecord): string[] {
 }
 
 /** What a customer reads about the money when the shop cancels the order. Promises no refund: Stripe may refuse it. */
-function cancelledPaymentLine(order: OrderRecord, paymentUnknown: boolean): string {
+function cancelledPaymentLine(order: OrderRecord, payment: "unknown" | "mismatched" | undefined): string {
   if (order.paymentMethod !== PAYMENT_METHODS.ONLINE) {
     return "You do not have to pay anything.";
   }
-  if (paymentUnknown) {
+  if (payment === "unknown") {
     return "If you see a charge for this order on your card, reply to this email.";
   }
-  return order.amountPaid > 0
+  return order.amountPaid > 0 || payment === "mismatched"
     ? "If a refund is sent to your card, you will get another email. If you have a question about your payment, reply to this email."
     : "Your card was not charged for this order.";
 }
@@ -58,8 +58,8 @@ function cancelledPaymentLine(order: OrderRecord, paymentUnknown: boolean): stri
 export function orderStatusEmail(
   order: OrderRecord,
   status: OrderStatus,
-  /** `paymentUnknown`: the store could not find out whether a cancelled order was paid. */
-  options: { supportPhone: string | null; paymentUnknown?: boolean },
+  /** `payment` of a cancelled order: `unknown` could not be looked up, `mismatched` is a charge of another amount. */
+  options: { supportPhone: string | null; payment?: "unknown" | "mismatched" | undefined },
 ): OutboxEntry[] {
   const { supportPhone } = options;
   const key = `order:${order.id}:${status}`;
@@ -78,7 +78,7 @@ export function orderStatusEmail(
     case ORDER_STATUS.DELIVERED:
       return [customerEmail(order, supportPhone, { key, subject: `Your order ${number} was delivered`, body: [`Your order ${number} was delivered. Thank you for shopping with ${brandName}.`] })];
     case ORDER_STATUS.CANCELLED:
-      return [customerEmail(order, supportPhone, { key, subject: `Your order ${number} was cancelled`, body: [`Your order ${number} was cancelled.`, cancelledPaymentLine(order, options.paymentUnknown ?? false)] })];
+      return [customerEmail(order, supportPhone, { key, subject: `Your order ${number} was cancelled`, body: [`Your order ${number} was cancelled.`, cancelledPaymentLine(order, options.payment)] })];
     default:
       return [];
   }

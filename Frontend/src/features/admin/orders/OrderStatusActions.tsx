@@ -108,6 +108,9 @@ export function OrderStatusActions({
     const result = await callAction(() => cancelOrderAction(order.id, holdsMoney ? refunds : null), moneyOutcomeUnknown("cancellation"));
     if (!result.ok) {
       setError(result.error);
+      if (result.kind === "sessionExpired") {
+        notifyFailure(result);
+      }
       return false;
     }
     const refund = result.data;
