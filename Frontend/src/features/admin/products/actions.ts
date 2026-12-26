@@ -10,6 +10,7 @@ import { runAdminAction } from "@/features/admin/server/runAdminAction";
 import { productService } from "@/lib/api/products";
 import { parseSchema } from "@/lib/parse-schema";
 import { revalidateStorefront } from "@/lib/revalidate-storefront";
+import type { SerializedProduct } from "@/types/product";
 
 import type { ProductPayload } from "./model/productDraft";
 
@@ -60,36 +61,57 @@ export async function createProductAction(payload: ProductPayload): Promise<Acti
   });
 }
 
+/** The version (and stock number) the form was loaded with; see the API's optimistic locking. */
+export type ProductEditBase = { version: number; stock: number };
+
+const editBaseSchema: z.ZodType<ProductEditBase> = z.object({ version: versionSchema, stock: stockSchema });
+
+/** `stockTouched` false leaves the stock out, so sales made while the form was open are kept. */
 export async function updateProductAction(
   productId: string,
   payload: ProductPayload,
-  version: number,
-): Promise<ActionResult<{ version: number }>> {
+  base: ProductEditBase,
+  stockTouched: boolean,
+): Promise<ActionResult<SerializedProduct>> {
   return runAdminAction(["MANAGE_PRODUCTS", "MANAGE_INVENTORY"], "admin.product.update", async () => {
     const id = parseSchema(productIdSchema, productId);
-    const body = { ...parseSchema(productPayloadSchema, payload), version: parseSchema(versionSchema, version) };
-    const product = await productService.update(id, body);
+    const { stock, ...fields } = parseSchema(productPayloadSchema, payload);
+    const { version, stock: expectedStock } = parseSchema(editBaseSchema, base);
+    const product = await productService.update(id, {
+      ...fields,
+      version,
+      ...(parseSchema(z.boolean(), stockTouched) ? { stock, expectedStock } : {}),
+    });
     revalidateStorefront(id);
     refresh();
-    return { version: product.version };
+    return product;
   });
+}
+
+/** Current server copy, read after a save conflict so the editor can merge it with the typed text. */
+export async function loadProductAction(productId: string): Promise<ActionResult<SerializedProduct>> {
+  return runAdminAction(["MANAGE_PRODUCTS", "MANAGE_INVENTORY"], "admin.product.reload", () =>
+    productService.getAdmin(parseSchema(productIdSchema, productId)),
+  );
 }
 
 /** Inline quantity edit from the products table. */
 export async function updateProductStockAction(
   productId: string,
   stock: number,
-  version: number,
-): Promise<ActionResult<{ stock: number; version: number }>> {
+  base: ProductEditBase,
+): Promise<ActionResult<{ stock: number }>> {
   return runAdminAction(["MANAGE_PRODUCTS", "MANAGE_INVENTORY"], "admin.product.stock", async () => {
     const id = parseSchema(productIdSchema, productId);
-    const product = await productService.update(id, {
-      stock: parseSchema(stockSchema, stock),
-      version: parseSchema(versionSchema, version),
-    });
-    revalidateStorefront(id);
-    refresh();
-    return { stock: product.stock, version: product.version };
+    const { version, stock: expectedStock } = parseSchema(editBaseSchema, base);
+    try {
+      const product = await productService.update(id, { stock: parseSchema(stockSchema, stock), version, expectedStock });
+      revalidateStorefront(id);
+      return { stock: product.stock };
+    } finally {
+      // Also after a conflict: the row then shows the number that is really in stock.
+      refresh();
+    }
   });
 }
 

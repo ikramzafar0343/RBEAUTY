@@ -2,6 +2,7 @@ import type { PoolClient } from "pg";
 
 import { AppError } from "@/lib/app-error";
 import { decodeCursor, encodeCursor, paginate } from "@/server/database/cursor";
+import { containsPattern } from "@/server/database/like-pattern";
 import { query } from "@/server/database/query";
 import { PRODUCT_COLUMNS, type ProductSqlRow } from "@/server/database/repositories/product/product.mapper";
 import { attachProductRelations } from "@/server/database/repositories/product/product.relations";
@@ -40,11 +41,6 @@ function slugify(text: string): string {
     .replace(/[^\w\s-]/g, "")
     .replace(/[\s_-]+/g, "-")
     .replace(/^-+|-+$/g, "");
-}
-
-/** ILIKE pattern that treats the user's % and _ literally. */
-function containsPattern(term: string): string {
-  return `%${term.replace(/[\\%_]/g, "\\$&")}%`;
 }
 
 async function one(rows: ProductSqlRow[], client?: PoolClient): Promise<ProductRecord | null> {

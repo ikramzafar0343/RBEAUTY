@@ -8,12 +8,16 @@ import { withTransaction } from "@/server/database/query";
 import { adminAuditRepository, type AuditActor } from "@/server/database/repositories/audit/admin-audit.repository";
 import { orderQueries } from "@/server/database/repositories/order/order.queries";
 import { orderRepository } from "@/server/database/repositories/order/order.repository";
+import { findOrdersForExport, type OrderFilters } from "@/server/database/repositories/order/order.search";
 import { productRepository } from "@/server/database/repositories/product/product.repository";
 import { storefrontService } from "@/server/services/storefront/storefront.service";
 import type { OrderRecord } from "@/types/order";
 
 /** Stock was taken at checkout and is still in the warehouse for these statuses. */
 const STOCK_HELD_STATUSES: readonly string[] = [ORDER_STATUS.PENDING, ORDER_STATUS.PROCESSING];
+
+/** Rows per CSV export; keeps the response well under the BFF's 5 MB limit. */
+export const ORDER_EXPORT_LIMIT = 5000;
 
 function orderAuditSummary(order: OrderRecord): Record<string, unknown> {
   return {
@@ -53,8 +57,14 @@ export class OrderService {
     return orderQueries.findPage({ page, limit, cursor, accountId: userId });
   }
 
-  async listAdmin(page = 1, limit = 20, status?: string, cursor?: string) {
-    return orderQueries.findPage({ page, limit, cursor, status: status && status !== "all" ? status : undefined });
+  async listAdmin(page: number, limit: number, filters: OrderFilters, cursor?: string) {
+    return orderQueries.findPage({ page, limit, cursor, filters });
+  }
+
+  /** Up to ORDER_EXPORT_LIMIT matching orders; `truncated` tells the caller to narrow the filters. */
+  async exportAdmin(filters: OrderFilters) {
+    const rows = await findOrdersForExport(filters, ORDER_EXPORT_LIMIT + 1);
+    return { orders: rows.slice(0, ORDER_EXPORT_LIMIT), truncated: rows.length > ORDER_EXPORT_LIMIT, limit: ORDER_EXPORT_LIMIT };
   }
 
   async getByOrderNumber(orderNumber: string, user: { id: string; role: Role } | null) {

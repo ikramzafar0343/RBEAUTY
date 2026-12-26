@@ -7,6 +7,8 @@ import { CmsImage } from "@/components/media/cms-image";
 import { brandName } from "@/constants/brand";
 import { ADMIN_ROLES } from "@/constants/roles";
 import { AdminLoginForm } from "@/features/admin/auth/AdminLoginForm";
+import { safeAdminPath } from "@/features/admin/model/returnPath";
+import { firstParam } from "@/features/admin/model/searchParams";
 import { getSessionUser } from "@/lib/session";
 import { getStorefront } from "@/lib/storefront";
 
@@ -15,10 +17,15 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function AdminLoginPage() {
+export default async function AdminLoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const next = safeAdminPath(firstParam((await searchParams).next)) ?? "/admin";
   const user = await getSessionUser();
   if (user && ADMIN_ROLES.includes(user.role)) {
-    redirect("/admin");
+    redirect(next);
   }
   const storefront = await getStorefront();
   const banner = storefront.content.authAdminSrc;
@@ -55,7 +62,7 @@ export default async function AdminLoginPage() {
             Use your staff account. You&apos;ll confirm with your passcode next.
           </p>
           <div className="rounded-[16px] border border-(--a-border) bg-(--a-surface) p-6 shadow-(--a-shadow-card) sm:p-7">
-            <AdminLoginForm />
+            <AdminLoginForm next={next} />
           </div>
           <p className="mt-8 text-center text-[12.5px] text-(--a-fg-3)">
             {brandName} · Authorised staff only

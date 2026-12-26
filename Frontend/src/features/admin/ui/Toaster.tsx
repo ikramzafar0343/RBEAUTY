@@ -21,7 +21,7 @@ export function AdminToaster() {
             "absolute -top-2 -left-2 grid size-5 place-items-center rounded-full border border-white/20 bg-[#241d1b] text-white [&_svg]:size-3",
           error: "border-l-4 border-l-[#d9615f] [&_[data-icon]]:text-[#f0a3a3]",
           success: "[&_[data-icon]]:text-[#9fd3a8]",
-          actionButton: "ml-auto rounded-md bg-white/15 px-2.5 py-1 text-[12.5px] font-medium hover:bg-white/25",
+          actionButton: "ml-auto shrink-0 rounded-md whitespace-nowrap bg-white/15 px-2.5 py-1 text-[12.5px] font-medium hover:bg-white/25",
         },
       }}
     />

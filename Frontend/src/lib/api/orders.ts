@@ -25,6 +25,45 @@ export type OrderSummary = z.infer<typeof orderSummarySchema>;
 
 const orderIdSchema = z.uuid();
 
+export type AdminOrderFilters = {
+  status?: string | undefined;
+  search?: string | undefined;
+  paymentStatus?: string | undefined;
+  /** Inclusive days (YYYY-MM-DD) in `timeZone`. */
+  from?: string | undefined;
+  to?: string | undefined;
+  timeZone?: string | undefined;
+};
+
+const text = z.string();
+const orderExportRowSchema = z.object({
+  orderNumber: text,
+  createdAt: text,
+  status: text,
+  paymentMethod: text,
+  paymentStatus: text,
+  customer: text,
+  email: text,
+  phone: text,
+  address: text,
+  city: text,
+  postalCode: text,
+  items: text,
+  subtotal: text,
+  discount: text,
+  shipping: text,
+  tax: text,
+  total: text,
+  amountPaid: text,
+  amountRefunded: text,
+  currency: text,
+  trackingNumber: text,
+});
+export type OrderExportRow = z.infer<typeof orderExportRowSchema>;
+
+const orderExportSchema = z.object({ orders: z.array(orderExportRowSchema), truncated: z.boolean(), limit: z.number() });
+const EXPORT_TIMEOUT_MS = 10_000;
+
 /** Published commerce settings (currency, shipping, tax) — public, shares the storefront tag. */
 const readCommerceSettings = unstable_cache(
   async (): Promise<CommerceSettings> => publicApiRead("/commerce", commerceSchema),
@@ -41,8 +80,10 @@ export const orderService = {
       body: payload,
       headers: { "Idempotency-Key": idempotencyKeySchema.parse(idempotencyKey) },
     }),
-  listAdmin: async (page = 1, limit = 20, status?: string, cursor?: string) =>
-    apiRequest("GET", `/admin/orders${toQuery({ page, limit, status, cursor })}`, { schema: orderListSchema }),
+  listAdmin: async (page = 1, limit = 20, filters: AdminOrderFilters = {}) =>
+    apiRequest("GET", `/admin/orders${toQuery({ page, limit, ...filters })}`, { schema: orderListSchema }),
+  exportAdmin: async (filters: AdminOrderFilters) =>
+    apiRequest("GET", `/admin/orders/export${toQuery(filters)}`, { schema: orderExportSchema, timeoutMs: EXPORT_TIMEOUT_MS }),
   getByOrderNumber: async (orderNumber: string) =>
     apiRequest("GET", `/orders/${pathSegment(orderNumber, orderNumberSchema, "orderNumber")}`, {
       schema: orderSchema,

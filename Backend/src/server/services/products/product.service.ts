@@ -142,17 +142,8 @@ export class ProductService {
 
   /** Contract #4: the client's `version` must match, otherwise 409 VERSION_CONFLICT. */
   async update(actor: AuditActor, id: string, payload: UpdateProductInput): Promise<SerializedProduct> {
-    const { version, ...fields } = toStoredCategories(payload);
-    if (fields.categories?.length || fields.category) {
-      const categorySlugs = fields.categories?.length
-        ? fields.categories
-        : fields.category
-          ? [fields.category]
-          : [];
-      if (categorySlugs.length > 0) {
-        await categoryService.assertActiveSlugs(categorySlugs);
-      }
-    }
+    const { version, expectedStock, ...fields } = toStoredCategories(payload);
+    const requestedSlugs = [...(fields.categories ?? []), ...(fields.category ? [fields.category] : [])];
     return withTransaction(async (client) => {
       const existing = await productQueries.findById(id, client, { forUpdate: true });
       if (!existing) {
@@ -160,6 +151,13 @@ export class ProductService {
       }
       if (existing.version !== version) {
         throw domainErrors.versionConflict("Product");
+      }
+      if (fields.stock !== undefined && expectedStock !== undefined && existing.stock !== expectedStock) {
+        throw domainErrors.versionConflict("Stock");
+      }
+      if (requestedSlugs.length > 0) {
+        // Collections already on the product stay allowed after they are switched off.
+        await categoryService.assertActiveSlugs(requestedSlugs, [existing.category, ...existing.categories]);
       }
       const sku = fields.sku ? fields.sku.trim().toUpperCase() : existing.sku;
       if (sku !== existing.sku && (await productQueries.skuExists(sku, id, client))) {

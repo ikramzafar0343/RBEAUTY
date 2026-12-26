@@ -143,10 +143,11 @@ export class ProductRepository {
   /**
    * Atomic conditional decrement (row lock held until commit). Returns the locked pricing
    * snapshot, or null when the product is missing, unpublished or short of stock.
+   * `version` guards admin edits only, so selling an item never makes an open product form stale.
    */
   async reserveStock(id: string, quantity: number, client: PoolClient): Promise<ReservedProduct | null> {
     const result = await query<ReservedProduct>(
-      `UPDATE product SET stock = stock - $2, version = version + 1
+      `UPDATE product SET stock = stock - $2
        WHERE id = $1 AND deleted_at IS NULL AND status = 'published' AND stock >= $2
        RETURNING id, title, sku, price::text AS price, discount::text AS discount, discount_type`,
       [id, quantity],
@@ -157,7 +158,7 @@ export class ProductRepository {
 
   /** Returns stock from a cancelled/deleted order (also for products archived since the sale). */
   async releaseStock(id: string, quantity: number, client: PoolClient): Promise<void> {
-    await query(`UPDATE product SET stock = stock + $2, version = version + 1 WHERE id = $1`, [id, quantity], client);
+    await query(`UPDATE product SET stock = stock + $2 WHERE id = $1`, [id, quantity], client);
   }
 }
 

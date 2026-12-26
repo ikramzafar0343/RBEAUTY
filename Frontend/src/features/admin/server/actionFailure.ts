@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { ActionFailure, ActionFailureKind } from "@/features/admin/model/actionResult";
+import { type ActionFailure, type ActionFailureKind, SESSION_EXPIRED_MESSAGE } from "@/features/admin/model/actionResult";
 import { AppError } from "@/lib/app-error";
 import { toUserErrorMessage } from "@/lib/errors/action-error";
 import { ERROR_CODES, type ErrorCode } from "@/types/api";
@@ -16,11 +16,18 @@ const KIND_BY_CODE: Partial<Record<ErrorCode, ActionFailureKind>> = {
   [ERROR_CODES.RATE_LIMITED]: "rateLimited",
 };
 
+export function sessionExpired(): ActionFailure {
+  return { ok: false, error: SESSION_EXPIRED_MESSAGE, kind: "sessionExpired" };
+}
+
 /**
  * Turn a caught error into a typed admin action failure. Message text comes from the shared
  * `toUserErrorMessage` (re-throws redirects, logs unknown errors once with a reference).
  */
 export function toActionFailure(error: unknown, operation: string): ActionFailure {
+  if (error instanceof AppError && error.code === ERROR_CODES.UNAUTHENTICATED) {
+    return sessionExpired();
+  }
   const message = toUserErrorMessage(error, operation);
   if (!(error instanceof AppError)) {
     return { ok: false, error: message, kind: "unavailable" };

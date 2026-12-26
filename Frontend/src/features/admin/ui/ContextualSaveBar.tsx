@@ -13,6 +13,7 @@ export function ContextualSaveBar({
   visible,
   message = "Unsaved changes",
   saving,
+  blocked = false,
   saveLabel = "Save",
   onSave,
   onDiscard,
@@ -20,6 +21,8 @@ export function ContextualSaveBar({
   visible: boolean;
   message?: string | undefined;
   saving: boolean;
+  /** Saving has to wait (e.g. for a photo upload); say why in `message`. */
+  blocked?: boolean | undefined;
   saveLabel?: string | undefined;
   onSave: () => void;
   onDiscard: () => void;
@@ -53,7 +56,7 @@ export function ContextualSaveBar({
             variant="primary"
             size="sm"
             onClick={onSave}
-            disabled={saving}
+            disabled={saving || blocked}
             aria-busy={saving || undefined}
             className="min-w-20 bg-white text-(--a-primary) shadow-none hover:bg-[#f4e9e8]"
           >

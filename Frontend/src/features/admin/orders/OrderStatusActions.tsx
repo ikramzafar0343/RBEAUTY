@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { ORDER_STATUS_LABELS, ORDER_STATUS_TRANSITIONS, type OrderStatus } from "@/constants/order-status";
 import { Button } from "@/features/admin/ui/Button";
 import { ConfirmDialog } from "@/features/admin/ui/Dialog";
+import { notifyFailure } from "@/features/admin/ui/notifyFailure";
 
 import { updateOrderStatusAction } from "./actions";
 
@@ -70,7 +71,7 @@ export function OrderStatusActions({ orderId, status }: { orderId: string; statu
         toast.success(STEP_COPY[target].done);
         setTarget(null);
       } else {
-        toast.error(result.error);
+        notifyFailure(result);
       }
     });
   };

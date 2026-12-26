@@ -2,7 +2,6 @@
 
 import { useReducedMotion } from "motion/react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { type Ref, useId, useRef, useState } from "react";
 
 import { IconBag, IconClose, IconHeart, IconMenu, IconSearch, IconUser } from "@/components/icons/icons";
@@ -30,6 +29,7 @@ import { useHeaderScrollState } from "@/features/navigation/use-header-scroll-st
 import { useMobileMenuLock } from "@/features/navigation/use-mobile-menu-lock";
 import { notifyBagOpened } from "@/lib/bag-events";
 import { cn } from "@/lib/cn";
+import { usePublicPathname } from "@/lib/use-public-pathname";
 
 type SiteHeaderProps = {
   cartCount: number;
@@ -73,7 +73,7 @@ export function SiteHeader({
   megaMenus = DEFAULT_MEGA_MENUS,
   navLinks,
 }: SiteHeaderProps) {
-  const pathname = usePathname() ?? "/";
+  const pathname = usePublicPathname();
   const reduceMotion = useReducedMotion();
   const [open, setOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);

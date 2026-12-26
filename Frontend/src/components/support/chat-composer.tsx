@@ -9,6 +9,9 @@ import { cn } from "@/lib/cn";
 
 const ACCEPT = "image/jpeg,image/png,image/webp,application/pdf";
 
+/** Text to add to the box (e.g. a saved reply); a new `id` inserts it once, after what is already typed. */
+export type ComposerInsertion = { id: number; text: string };
+
 /** Text box with paperclip, drag-and-drop and paste-to-attach. Enter sends, Shift+Enter adds a line. */
 export function ChatComposer({
   staged,
@@ -16,34 +19,43 @@ export function ChatComposer({
   onSend,
   onFiles,
   onRemoveFile,
-  initialText = "",
+  insertion = null,
 }: {
-  initialText?: string | undefined;
+  insertion?: ComposerInsertion | null | undefined;
   staged: readonly StagedFile[];
   disabled: boolean;
-  onSend: (text: string) => void;
+  /** A promise of `false` means the message was not sent: the text then stays in the box. */
+  onSend: (text: string) => Promise<boolean> | void;
   onFiles: (files: File[]) => void;
   onRemoveFile: (key: string) => void;
 }) {
   const id = useId();
-  const [text, setText] = useState(initialText);
+  const [text, setText] = useState("");
+  const [insertedId, setInsertedId] = useState<number | null>(null);
+  if (insertion && insertion.id !== insertedId) {
+    setInsertedId(insertion.id);
+    setText((current) => (current.trim() ? `${current.trimEnd()}\n${insertion.text}` : insertion.text));
+  }
   const [dragging, setDragging] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
   const uploading = staged.some((file) => !file.attachment && !file.error);
   const canSend = !disabled && !uploading && (text.trim().length > 0 || staged.some((file) => file.attachment));
 
-  const submit = (event?: FormEvent) => {
+  const submit = async (event?: FormEvent) => {
     event?.preventDefault();
     if (!canSend) {
       return;
     }
-    onSend(text);
+    const result = onSend(text);
+    if (result && !(await result)) {
+      return;
+    }
     setText("");
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
-      submit(event);
+      void submit(event);
     }
   };
 
@@ -64,7 +76,7 @@ export function ChatComposer({
   return (
     <form
       className={cn("support-chat-composer", dragging && "is-dragging")}
-      onSubmit={submit}
+      onSubmit={(event) => void submit(event)}
       onDragOver={(event) => {
         event.preventDefault();
         setDragging(true);

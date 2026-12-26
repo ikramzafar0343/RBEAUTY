@@ -11,6 +11,7 @@ import {
   toAuthUser,
 } from "@/server/services/auth/auth-user";
 import { requestPasswordReset, resetPassword } from "@/server/services/auth/password-reset";
+import { type ProfileInput, updateProfile } from "@/server/services/auth/profile";
 import { seedAdmin } from "@/server/services/auth/seed-admin.service";
 import {
   createSession,
@@ -80,17 +81,9 @@ export class AuthService {
     return resetPassword(input);
   }
 
-  async updateProfile(accountId: string, input: { name: string; email: string }): Promise<AuthUser> {
-    const email = normalizeEmail(input.email);
-    const existing = await accountRepository.findByEmail(email);
-    if (existing && existing.id !== accountId) {
-      throw AppError.conflict("Email is already registered");
-    }
-    const updated = await accountRepository.updateProfile(accountId, { name: input.name.trim(), email });
-    if (!updated) {
-      throw AppError.notFound("Account not found");
-    }
-    return toAuthUser(updated);
+  /** `sessionToken` is set when the email changed: every older session was revoked. */
+  updateProfile(accountId: string, input: ProfileInput): Promise<{ user: AuthUser; sessionToken: string | null }> {
+    return updateProfile(accountId, input);
   }
 
   /**

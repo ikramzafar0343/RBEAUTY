@@ -1,6 +1,7 @@
 import type { GlowMode } from "@/constants/card-glow";
 import {
   BACKEND_TO_FRONTEND_CATEGORY,
+  CATEGORY_LABELS,
   DEFAULT_RETURN_POLICY,
   DISCOUNT_TYPES,
   type DiscountType,
@@ -11,7 +12,6 @@ import {
 } from "@/constants/catalog";
 import type { SerializedProduct } from "@/types/product";
 
-/** Editable product state. Prices/stock stay strings while typing so inputs never fight the user. */
 /** A colour variant; `imageUrl` is the photo shown when the shopper picks it. */
 export type ColorDraft = { name: string; hex: string; imageUrl: string | null };
 
@@ -20,6 +20,7 @@ export function isReservedSize(size: string): boolean {
   return size.trim().toLowerCase() === "custom";
 }
 
+/** Editable product state. Prices/stock stay strings while typing so inputs never fight the user. */
 export type ProductDraft = {
   title: string;
   status: ProductStatus;
@@ -251,7 +252,23 @@ export type UpdateDraft = <K extends ProductDraftField>(
   value: ProductDraft[K] | ((current: ProductDraft[K]) => ProductDraft[K]),
 ) => void;
 
-export type CategoryOption = { slug: string; label: string };
+/** `inactive`: switched off in the store; offered only while the product is still in it. */
+export type CategoryOption = { slug: string; label: string; inactive?: boolean | undefined };
+
+/** Active collections, plus the ones this product is already in although they are switched off. */
+export function categoryOptionsFor(
+  categories: ReadonlyArray<{ slug: string; label: string; isActive: boolean }>,
+  assigned: readonly string[],
+): CategoryOption[] {
+  const known = new Set(categories.map((item) => item.slug));
+  return [
+    ...categories
+      .filter((item) => item.isActive || assigned.includes(item.slug))
+      .map((item) => ({ slug: item.slug, label: item.label, inactive: !item.isActive })),
+    // Roles without access to the full collection list still see what is assigned.
+    ...assigned.filter((slug) => !known.has(slug)).map((slug) => ({ slug, label: CATEGORY_LABELS[slug] ?? slug, inactive: true })),
+  ];
+}
 
 /** Props every product editor section receives. */
 export type ProductSectionProps = {
@@ -260,3 +277,6 @@ export type ProductSectionProps = {
   update: UpdateDraft;
   categoryOptions?: readonly CategoryOption[] | undefined;
 };
+
+/** Sections with photo uploads report how many are running, so a save can wait for them. */
+export type UploadTracker = { onUploadStart: (count: number) => void; onUploadEnd: () => void };

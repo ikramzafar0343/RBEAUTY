@@ -7,6 +7,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/features/admin/ui/Button";
 import { ConfirmDialog } from "@/features/admin/ui/Dialog";
+import { notifyFailure } from "@/features/admin/ui/notifyFailure";
 import type { CategoryRow } from "@/lib/api/categories";
 
 import { deleteCategoryAction } from "./actions";
@@ -21,7 +22,7 @@ export function DeleteCategoryButton({ category }: { category: CategoryRow }) {
     startTransition(async () => {
       const result = await deleteCategoryAction(category.id);
       if (!result.ok) {
-        toast.error(result.error);
+        notifyFailure(result);
         return;
       }
       toast.success(`“${category.label}” deleted`);

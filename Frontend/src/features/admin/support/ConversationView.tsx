@@ -6,8 +6,10 @@ import { toast } from "sonner";
 
 import { ChatBubble } from "@/components/support/chat-message";
 import type { ChatMessage } from "@/components/support/chat-types";
+import type { ActionResult } from "@/features/admin/model/actionResult";
 import { Badge } from "@/features/admin/ui/Badge";
 import { Button } from "@/features/admin/ui/Button";
+import { notifyFailure } from "@/features/admin/ui/notifyFailure";
 
 import { claimAction, markReadAction, setStatusAction } from "./actions";
 import { ReplyBox } from "./ReplyBox";
@@ -97,12 +99,12 @@ export function ConversationView({
     }
   }, [count, id, onChanged]);
 
-  const run = async (work: () => Promise<{ ok: true; data: State } | { ok: false; error: string }>, success: string) => {
+  const run = async (work: () => Promise<ActionResult<State>>, success: string) => {
     setBusy(true);
     const result = await work();
     setBusy(false);
     if (!result.ok) {
-      toast.error(result.error);
+      notifyFailure(result);
       return false;
     }
     lastId.current = undefined;

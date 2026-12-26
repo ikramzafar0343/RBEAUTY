@@ -7,6 +7,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/features/admin/ui/Button";
 import { ConfirmDialog } from "@/features/admin/ui/Dialog";
+import { notifyFailure } from "@/features/admin/ui/notifyFailure";
 
 import { deleteOrderAction } from "./actions";
 
@@ -14,10 +15,13 @@ export function DeleteOrderButton({
   orderId,
   orderNumber,
   compact = false,
+  returnTo,
 }: {
   orderId: string;
   orderNumber: string;
   compact?: boolean;
+  /** Where to go afterwards; without it the current (list) page stays open and refreshes. */
+  returnTo?: string | undefined;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -27,12 +31,14 @@ export function DeleteOrderButton({
     startTransition(async () => {
       const result = await deleteOrderAction(orderId);
       if (!result.ok) {
-        toast.error(result.error);
+        notifyFailure(result);
         return;
       }
       toast.success(`Order #${orderNumber} deleted`);
       setOpen(false);
-      router.replace("/admin/orders");
+      if (returnTo) {
+        router.replace(returnTo);
+      }
       router.refresh();
     });
   };

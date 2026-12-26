@@ -81,13 +81,14 @@ export class CategoryService {
     return (await categoryRepository.listAdmin()).map((row) => toDto(row));
   }
 
-  async assertActiveSlugs(slugs: readonly string[]): Promise<void> {
+  /** `alreadyAssigned` slugs pass even when their collection is inactive (unchanged assignments). */
+  async assertActiveSlugs(slugs: readonly string[], alreadyAssigned: readonly string[] = []): Promise<void> {
     const unique = [...new Set(slugs.map((slug) => slug.trim().toLowerCase()).filter(Boolean))];
     if (unique.length === 0) {
       throw AppError.validation([{ field: "categories", message: "Pick at least one collection" }]);
     }
     const found = await categoryRepository.findActiveBySlugs(unique);
-    const foundSet = new Set(found.map((row) => row.slug));
+    const foundSet = new Set([...found.map((row) => row.slug), ...alreadyAssigned]);
     const missing = unique.filter((slug) => !foundSet.has(slug));
     if (missing.length > 0) {
       throw AppError.validation([

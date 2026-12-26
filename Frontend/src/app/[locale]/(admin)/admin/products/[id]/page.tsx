@@ -3,6 +3,9 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 
 import { hasPermission } from "@/constants/roles";
+import { listHref } from "@/features/admin/model/returnPath";
+import { firstParam } from "@/features/admin/model/searchParams";
+import { categoryOptionsFor, draftFromProduct } from "@/features/admin/products/model/productDraft";
 import { ProductEditor } from "@/features/admin/products/ProductEditor";
 import { requireAdminPage } from "@/features/admin/server/adminSession";
 import { AdminPage } from "@/features/admin/ui/Page";
@@ -14,6 +17,7 @@ import { AppError } from "@/lib/app-error";
 import type { SerializedProduct } from "@/types/product";
 
 type ProductParams = Promise<{ id: string }>;
+type ListSearchParams = Promise<{ list?: string | string[] }>;
 
 const EDIT_PERMISSIONS = ["MANAGE_PRODUCTS", "MANAGE_INVENTORY"] as const;
 
@@ -38,22 +42,22 @@ export async function generateMetadata({ params }: { params: ProductParams }): P
   return { title: product.title };
 }
 
-export default async function AdminEditProductPage({ params }: { params: ProductParams }) {
+export default async function AdminEditProductPage({ params, searchParams }: { params: ProductParams; searchParams: ListSearchParams }) {
   const user = await requireAdminPage(EDIT_PERMISSIONS);
   const { id } = await params;
   const [product, commerce, categories] = await Promise.all([
     loadProduct(id),
     orderService.getCommerceSettings(),
-    categoryService.listActive(),
+    hasPermission(user.role, "MANAGE_PRODUCTS") ? categoryService.listAdmin() : categoryService.listActive(),
   ]);
   return (
     <AdminPage>
-      {/* Keyed by version: after a save or a conflict reload the form restarts from the server copy. */}
       <ProductEditor
-        key={`${product.id}:${product.version}`}
+        key={product.id}
         product={product}
         currency={commerce.currency}
-        categoryOptions={categories.map((item) => ({ slug: item.slug, label: item.label }))}
+        categoryOptions={categoryOptionsFor(categories, draftFromProduct(product).categories)}
+        returnTo={listHref("/admin/inventory", firstParam((await searchParams).list))}
         canDelete={hasPermission(user.role, "MANAGE_PRODUCTS")}
       />
     </AdminPage>

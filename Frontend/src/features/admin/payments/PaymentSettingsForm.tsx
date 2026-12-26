@@ -9,6 +9,7 @@ import { Badge } from "@/features/admin/ui/Badge";
 import { Button } from "@/features/admin/ui/Button";
 import { Card, CardBody, CardHeader } from "@/features/admin/ui/Card";
 import { Field, Input } from "@/features/admin/ui/Field";
+import { notifyFailure } from "@/features/admin/ui/notifyFailure";
 import { Switch } from "@/features/admin/ui/Switch";
 import type { PaymentSettings } from "@/lib/api/payments";
 
@@ -40,7 +41,7 @@ export function PaymentSettingsForm({ initial }: { initial: PaymentSettings }) {
       const result = await work();
       if (!result.ok) {
         setErrors(result.fields ?? {});
-        toast.error(result.error);
+        notifyFailure(result);
         return;
       }
       setErrors({});

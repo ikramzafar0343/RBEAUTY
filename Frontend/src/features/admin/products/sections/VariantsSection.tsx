@@ -11,7 +11,7 @@ import { ColorInput } from "@/features/admin/ui/ColorInput";
 import { Input } from "@/features/admin/ui/Field";
 import { uploadAdminMedia } from "@/lib/upload-client";
 
-import { type ColorDraft, isReservedSize, type ProductSectionProps } from "../model/productDraft";
+import { type ColorDraft, isReservedSize, type ProductSectionProps, type UploadTracker } from "../model/productDraft";
 
 const MAX_SIZES = 30;
 const MAX_COLORS = 30;
@@ -94,7 +94,13 @@ function SizeEditor({ sizes, onChange }: { sizes: string[]; onChange: (sizes: st
 }
 
 /** Photo for one colour: shown on the product page when the shopper picks that colour. */
-function ColorPhoto({ color, index, onChange }: { color: ColorDraft; index: number; onChange: (imageUrl: string | null) => void }) {
+function ColorPhoto({
+  color,
+  index,
+  onChange,
+  onUploadStart,
+  onUploadEnd,
+}: { color: ColorDraft; index: number; onChange: (imageUrl: string | null) => void } & UploadTracker) {
   const input = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const label = color.name.trim() || `colour ${index + 1}`;
@@ -105,13 +111,15 @@ function ColorPhoto({ color, index, onChange }: { color: ColorDraft; index: numb
       return;
     }
     setUploading(true);
+    onUploadStart(1);
     const result = await uploadAdminMedia(file, { raw: true });
-    setUploading(false);
     if ("error" in result) {
       toast.error(`${file.name}: ${result.error}`);
-      return;
+    } else {
+      onChange(result.url);
     }
-    onChange(result.url);
+    setUploading(false);
+    onUploadEnd();
   };
   return (
     <div className="flex items-center gap-2">
@@ -134,7 +142,7 @@ function ColorPhoto({ color, index, onChange }: { color: ColorDraft; index: numb
   );
 }
 
-export function VariantsSection({ draft, errors, update }: ProductSectionProps) {
+export function VariantsSection({ draft, errors, update, onUploadStart, onUploadEnd }: ProductSectionProps & UploadTracker) {
   const colors = draft.colors;
   // Functional update: a photo upload finishing later must not undo edits made meanwhile.
   const setColor = (index: number, patch: Partial<ColorDraft>) =>
@@ -183,7 +191,7 @@ export function VariantsSection({ draft, errors, update }: ProductSectionProps) 
                   <X aria-hidden="true" />
                 </Button>
               </div>
-              <ColorPhoto color={color} index={index} onChange={(imageUrl) => setColor(index, { imageUrl })} />
+              <ColorPhoto color={color} index={index} onChange={(imageUrl) => setColor(index, { imageUrl })} onUploadStart={onUploadStart} onUploadEnd={onUploadEnd} />
             </div>
           ))}
           {errors.colors ? (

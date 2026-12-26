@@ -2,14 +2,16 @@ import { SearchX, ShoppingBag } from "lucide-react";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
-import { ORDER_STATUS, ORDER_STATUS_LABELS, type OrderStatus } from "@/constants/order-status";
-import { firstParam, pageParam } from "@/features/admin/model/searchParams";
-import { lookupOrderNumber } from "@/features/admin/orders/lookupOrder";
+import { ORDER_STATUS, ORDER_STATUS_LABELS } from "@/constants/order-status";
+import { hasPermission } from "@/constants/roles";
+import { pageParam } from "@/features/admin/model/searchParams";
+import { OrderFilterBar } from "@/features/admin/orders/OrderFilterBar";
+import { hasExtraFilters, parseOrderFilters, toApiFilters } from "@/features/admin/orders/orderFilters";
 import { orderHref, OrdersTable } from "@/features/admin/orders/OrdersTable";
 import { requireAdminPage } from "@/features/admin/server/adminSession";
-import { Button } from "@/features/admin/ui/Button";
 import { Card } from "@/features/admin/ui/Card";
-import { FilterTabs, indexHref, Pagination, SearchBar } from "@/features/admin/ui/IndexControls";
+import { ExportButton } from "@/features/admin/ui/ExportButton";
+import { FilterTabs, indexHref, Pagination } from "@/features/admin/ui/IndexControls";
 import { AdminPage, EmptyState, PageHeader } from "@/features/admin/ui/Page";
 import { orderService } from "@/lib/api/orders";
 
@@ -21,65 +23,61 @@ const STATUSES = Object.values(ORDER_STATUS);
 
 type OrdersSearchParams = Promise<Record<string, string | string[] | undefined>>;
 
-function parseStatus(value: string | undefined): OrderStatus | undefined {
-  return STATUSES.find((status) => status === value);
-}
-
 export default async function AdminOrdersPage({ searchParams }: { searchParams: OrdersSearchParams }) {
-  await requireAdminPage(["MANAGE_ORDERS"]);
+  const user = await requireAdminPage(["MANAGE_ORDERS"]);
   const params = await searchParams;
-  const status = parseStatus(firstParam(params.status));
+  const filters = parseOrderFilters(params);
+  const { status } = filters;
   const page = pageParam(params.page);
-  const query = firstParam(params.q)?.trim() ?? "";
-
-  const lookup = query ? await lookupOrderNumber(query) : null;
-  if (lookup?.found) {
-    redirect(orderHref(lookup.orderNumber));
-  }
+  const filtered = hasExtraFilters(filters);
 
   const [list, summary, commerce] = await Promise.all([
-    orderService.listAdmin(page, PAGE_SIZE, status),
+    orderService.listAdmin(page, PAGE_SIZE, toApiFilters(filters)),
     orderService.summarize(),
     orderService.getCommerceSettings(),
   ]);
+  const onlyMatch = list.orders.length === 1 ? list.orders[0] : undefined;
+  if (onlyMatch && filters.q.replace(/^#/, "").toUpperCase() === onlyMatch.orderNumber) {
+    redirect(orderHref(onlyMatch.orderNumber));
+  }
+  const lastPage = list.pagination.totalPages ?? 1;
+  if (list.orders.length === 0 && lastPage >= 1 && page > lastPage) {
+    redirect(indexHref(BASE, { ...filters, page: lastPage }));
+  }
   const counts = new Map(summary.byStatus.map((item) => [item.status, item.count]));
   const totalCount = summary.byStatus.reduce((sum, item) => sum + item.count, 0);
   const tabs = [
-    { value: "all", label: "All", count: totalCount },
-    ...STATUSES.map((value) => ({ value, label: ORDER_STATUS_LABELS[value], count: counts.get(value) ?? 0 })),
+    { value: "all", label: "All", count: filtered ? undefined : totalCount },
+    // The counts cover all orders, so they are left out while a search or filter is on.
+    ...STATUSES.map((value) => ({ value, label: ORDER_STATUS_LABELS[value], count: filtered ? undefined : (counts.get(value) ?? 0) })),
   ];
 
   return (
     <AdminPage>
-      <PageHeader title="Orders" description="Fulfil, track and follow up on every order placed in your store." />
+      <PageHeader
+        title="Orders"
+        description="Fulfil, track and follow up on every order placed in your store."
+        actions={list.orders.length > 0 ? <ExportButton href={indexHref("/bff/admin/orders/export", filters)} fileName="orders.csv" /> : null}
+      />
       <Card>
         <FilterTabs
           label="Filter orders by status"
           tabs={tabs}
           active={status ?? "all"}
-          hrefFor={(value) => indexHref(BASE, { status: value })}
+          hrefFor={(value) => indexHref(BASE, { ...filters, status: value })}
         />
         <div className="border-t border-(--a-border)">
-          <SearchBar
-            action={BASE}
-            defaultValue={query}
-            placeholder="Find an order by number, e.g. MSF-260101-AB12CD"
-            hidden={{ status }}
-            trailing={
-              <Button type="submit" variant="secondary">
-                Find order
-              </Button>
-            }
-          />
+          <OrderFilterBar key={indexHref(BASE, filters)} action={BASE} filters={filters} clearHref={indexHref(BASE, { status })} />
         </div>
-        {lookup && !lookup.found ? (
-          <p role="status" className="mx-4 mb-3 rounded-[9px] bg-(--a-warning-soft) px-3.5 py-2.5 text-[13.5px]">
-            {lookup.message}
-          </p>
-        ) : null}
         {list.orders.length === 0 ? (
           <div className="border-t border-(--a-border)">
-            {status ? (
+            {filtered ? (
+              <EmptyState
+                icon={<SearchX />}
+                title="No orders match"
+                description="Try part of the order number, the customer's name, email or phone, or clear the filters."
+              />
+            ) : status ? (
               <EmptyState
                 icon={<SearchX />}
                 title={`No ${ORDER_STATUS_LABELS[status].toLowerCase()} orders`}
@@ -95,13 +93,13 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
           </div>
         ) : (
           <>
-            <OrdersTable orders={list.orders} currency={commerce.currency} canDelete />
+            <OrdersTable orders={list.orders} currency={commerce.currency} canDelete={hasPermission(user.role, "DELETE_ORDERS")} listQuery={indexHref("", { ...filters, page }).slice(1)} />
             <Pagination
               page={list.pagination.page}
               totalPages={list.pagination.totalPages ?? list.pagination.page}
               total={list.pagination.total ?? list.orders.length}
               noun={(list.pagination.total ?? list.orders.length) === 1 ? "order" : "orders"}
-              hrefFor={(target) => indexHref(BASE, { status, page: target })}
+              hrefFor={(target) => indexHref(BASE, { ...filters, page: target })}
             />
           </>
         )}

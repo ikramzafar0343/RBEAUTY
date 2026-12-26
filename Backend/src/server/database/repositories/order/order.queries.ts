@@ -10,6 +10,7 @@ import {
   toOrder,
   toOrderItem,
 } from "@/server/database/repositories/order/order.mapper";
+import { addOrderFilters, type OrderFilters } from "@/server/database/repositories/order/order.search";
 import type { Pagination } from "@/types/api";
 import type { OrderItemRecord, OrderRecord } from "@/types/order";
 
@@ -81,7 +82,7 @@ export class OrderQueries {
     limit: number;
     cursor?: string | undefined;
     accountId?: string | undefined;
-    status?: string | undefined;
+    filters?: OrderFilters | undefined;
   }): Promise<{ orders: OrderRecord[]; pagination: Pagination }> {
     const limit = Math.min(Math.max(1, params.limit), 100);
     const page = Math.max(1, params.page);
@@ -91,10 +92,7 @@ export class OrderQueries {
       values.push(params.accountId);
       where.push(`account_id = $${values.length}`);
     }
-    if (params.status) {
-      values.push(params.status);
-      where.push(`status = $${values.length}`);
-    }
+    addOrderFilters(params.filters ?? {}, where, values);
     const filterValues = [...values];
     const filterWhere = where.join(" AND ");
     if (params.cursor) {

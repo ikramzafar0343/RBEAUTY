@@ -31,7 +31,7 @@ export function FilterTabs({
   label: string;
 }) {
   return (
-    <nav aria-label={label} className="-mb-px flex gap-1 overflow-x-auto px-3 pt-2">
+    <nav aria-label={label} className="-mb-px flex flex-wrap gap-x-1 px-2 pt-2 sm:px-3">
       {tabs.map((tab) => {
         const isActive = tab.value === active;
         return (
@@ -40,7 +40,7 @@ export function FilterTabs({
             href={hrefFor(tab.value)}
             aria-current={isActive ? "page" : undefined}
             className={cn(
-              "inline-flex h-9 items-center gap-1.5 rounded-t-[8px] border-b-2 px-3 text-[13.5px] whitespace-nowrap transition-colors",
+              "inline-flex h-9 items-center gap-1.5 rounded-t-[8px] border-b-2 px-2.5 text-[13.5px] sm:px-3 whitespace-nowrap transition-colors",
               isActive
                 ? "border-(--a-primary) font-semibold text-(--a-primary)"
                 : "border-transparent text-(--a-fg-2) hover:border-(--a-border-strong) hover:text-(--a-fg)",

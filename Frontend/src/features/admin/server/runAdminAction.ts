@@ -19,7 +19,7 @@ export async function runAdminAction<T>(
 ): Promise<ActionResult<T>> {
   const access = await authorizeAdminAction(permissions);
   if (!access.ok) {
-    return { ok: false, error: access.error, kind: "permission" };
+    return access.failure;
   }
   try {
     return actionOk(await work(access.user));

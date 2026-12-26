@@ -6,6 +6,7 @@ import { useTransition } from "react";
 import { toast } from "sonner";
 
 import { Button, ButtonLink } from "@/features/admin/ui/Button";
+import { notifyFailure } from "@/features/admin/ui/notifyFailure";
 import type { ContactMessage, ContactStatus } from "@/lib/api/contact";
 
 import { setContactStatusAction } from "./actions";
@@ -20,7 +21,7 @@ export function MessageActions({ message }: { message: ContactMessage }) {
     startTransition(async () => {
       const result = await setContactStatusAction(message.id, status);
       if (!result.ok) {
-        toast.error(result.error);
+        notifyFailure(result);
         return;
       }
       toast.success(label);

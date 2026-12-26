@@ -1,5 +1,15 @@
 /** Outcome kinds the admin UI reacts to differently (e.g. `conflict` offers a reload). */
-export type ActionFailureKind = "validation" | "conflict" | "permission" | "notFound" | "rateLimited" | "unavailable";
+export type ActionFailureKind =
+  | "validation"
+  | "conflict"
+  | "permission"
+  | "sessionExpired"
+  | "notFound"
+  | "rateLimited"
+  | "unavailable";
+
+export const SESSION_EXPIRED_MESSAGE =
+  "Your session has ended. Sign in again in a new tab, then save here once more. What you typed is still on this page.";
 
 export type ActionFailure = {
   readonly ok: false;

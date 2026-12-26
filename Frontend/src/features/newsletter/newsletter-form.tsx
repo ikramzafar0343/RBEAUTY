@@ -2,14 +2,10 @@
 
 import { useActionState } from "react";
 
-import { subscribeNewsletterAction } from "@/features/newsletter/actions";
-
-type State = { error?: string; ok?: boolean };
+import { type NewsletterFormState, subscribeNewsletterAction } from "@/features/newsletter/actions";
 
 export function NewsletterForm() {
-  const [state, action] = useActionState(async (_prev: State, formData: FormData) => {
-    return subscribeNewsletterAction(formData);
-  }, {});
+  const [state, action] = useActionState<NewsletterFormState, FormData>(subscribeNewsletterAction, {});
 
   return (
     <form action={action} className="footer-newsletter-form flex flex-col" noValidate>
@@ -22,6 +18,7 @@ export function NewsletterForm() {
         type="email"
         required
         placeholder="Email address"
+        defaultValue={state.email ?? ""}
         className="footer-newsletter-input"
       />
       <button type="submit" className="footer-newsletter-btn">
