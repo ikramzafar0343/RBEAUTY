@@ -8,9 +8,24 @@ import { attachProductRelations } from "@/server/database/repositories/product/p
 import type { Pagination } from "@/types/api";
 import type { ProductRecord } from "@/types/product";
 
+/** What the shopper pays per unit; mirrors `effectivePriceMinor` in constants/pricing.ts. */
+const EFFECTIVE_PRICE = `(CASE
+    WHEN discount <= 0 THEN price
+    WHEN discount_type = 'fixed' THEN GREATEST(price - discount, 0)
+    ELSE price - round(price * LEAST(discount, 100) / 100, 2)
+  END)`;
+
+const STOCK_CONDITIONS = {
+  "in-stock": "stock > 0",
+  "low-stock": "stock > 0 AND stock <= low_stock_threshold",
+  "out-of-stock": "stock = 0",
+} as const;
+
+export type StockStatus = keyof typeof STOCK_CONDITIONS;
+
 const SORT_COLUMNS = {
   createdAt: "created_at",
-  price: "price",
+  price: EFFECTIVE_PRICE,
   title: "title",
   stock: "stock",
 } as const;
@@ -119,6 +134,9 @@ export class ProductQueries {
     status?: string | undefined;
     bestSeller?: boolean | undefined;
     search?: string | undefined;
+    minPrice?: number | undefined;
+    maxPrice?: number | undefined;
+    stockStatus?: StockStatus | undefined;
     sort: ProductSort;
     order: "ASC" | "DESC";
   }): Promise<{ docs: ProductRecord[]; pagination: Pagination }> {
@@ -141,6 +159,17 @@ export class ProductQueries {
     if (params.search) {
       values.push(containsPattern(params.search));
       where.push(`(title ILIKE $${values.length} OR sku ILIKE $${values.length})`);
+    }
+    if (params.minPrice !== undefined) {
+      values.push(params.minPrice);
+      where.push(`${EFFECTIVE_PRICE} >= $${values.length}::numeric`);
+    }
+    if (params.maxPrice !== undefined) {
+      values.push(params.maxPrice);
+      where.push(`${EFFECTIVE_PRICE} <= $${values.length}::numeric`);
+    }
+    if (params.stockStatus) {
+      where.push(STOCK_CONDITIONS[params.stockStatus]);
     }
     const filterValues = [...values];
     const filterWhere = where.join(" AND ");

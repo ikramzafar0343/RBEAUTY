@@ -5,7 +5,7 @@ import type { CreateProductInput, UpdateProductInput } from "@/schemas/product";
 import { withTransaction } from "@/server/database/query";
 import { adminAuditRepository, type AuditActor } from "@/server/database/repositories/audit/admin-audit.repository";
 import { serializeProduct } from "@/server/database/repositories/product/product.mapper";
-import { productQueries, type ProductSort } from "@/server/database/repositories/product/product.queries";
+import { productQueries, type ProductSort,type StockStatus } from "@/server/database/repositories/product/product.queries";
 import { productRepository } from "@/server/database/repositories/product/product.repository";
 import { categoryService } from "@/server/services/categories/category.service";
 import { generateSku, productAuditSummary, toProductWrite } from "@/server/services/products/product-write";
@@ -19,6 +19,9 @@ export type ProductListQuery = {
   cursor?: string | undefined;
   category?: string | undefined;
   search?: string | undefined;
+  minPrice?: number | undefined;
+  maxPrice?: number | undefined;
+  stockStatus?: StockStatus | undefined;
   sort?: string | undefined;
   order?: "asc" | "desc" | undefined;
   bestSeller?: boolean | undefined;
@@ -63,6 +66,9 @@ export class ProductService {
       status: requested === "all" ? undefined : requested,
       bestSeller: query.bestSeller,
       search: query.search,
+      minPrice: query.minPrice,
+      maxPrice: query.maxPrice,
+      stockStatus: query.stockStatus,
       sort,
       order: query.order === "asc" ? "ASC" : "DESC",
     });
