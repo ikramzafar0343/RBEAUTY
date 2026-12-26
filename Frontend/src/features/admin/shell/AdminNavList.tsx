@@ -93,7 +93,7 @@ export function AdminNavList({
                         )}
                       >
                         {count > 99 ? "99+" : count}
-                        <span className="sr-only"> waiting</span>
+                        <span className="sr-only"> need attention</span>
                       </span>
                     ) : null}
                   </Link>

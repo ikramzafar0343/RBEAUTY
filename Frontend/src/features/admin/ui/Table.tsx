@@ -18,7 +18,7 @@ export function Th({ className, ...props }: ThHTMLAttributes<HTMLTableCellElemen
     <th
       scope="col"
       className={cn(
-        "border-y border-(--a-border) bg-(--a-subtle) px-4 py-2.5 text-[12px] font-medium whitespace-nowrap text-(--a-fg-2) first:pl-5 last:pr-5",
+        "border-y border-(--a-border) bg-(--a-subtle) px-2 py-2.5 text-[12px] font-medium whitespace-nowrap text-(--a-fg-2) first:pl-4 last:pr-2 sm:px-4 sm:first:pl-5 sm:last:pr-5",
         className,
       )}
       {...props}
@@ -29,7 +29,7 @@ export function Th({ className, ...props }: ThHTMLAttributes<HTMLTableCellElemen
 export function Td({ className, ...props }: TdHTMLAttributes<HTMLTableCellElement>) {
   return (
     <td
-      className={cn("border-b border-(--a-border) px-4 py-3 align-middle first:pl-5 last:pr-5", className)}
+      className={cn("border-b border-(--a-border) px-2 py-3 align-middle first:pl-4 last:pr-2 sm:px-4 sm:first:pl-5 sm:last:pr-5", className)}
       {...props}
     />
   );

@@ -31,7 +31,7 @@ export function AdminTopbar({
         variant="ghost"
         size="icon"
         className="relative lg:hidden"
-        aria-label={waiting > 0 ? `Open navigation, ${waiting} waiting` : "Open navigation"}
+        aria-label={waiting > 0 ? `Open navigation, ${waiting} need attention` : "Open navigation"}
         aria-expanded={drawerOpen}
         onClick={() => setDrawerOpen(true)}
       >

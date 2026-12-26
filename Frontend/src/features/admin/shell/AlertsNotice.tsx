@@ -29,7 +29,7 @@ export function AlertsNotice() {
     <section
       role="status"
       aria-label="Notification problems"
-      className="flex items-start gap-3 border-b border-(--a-warning) bg-(--a-warning-soft) px-4 py-3 text-[13px] sm:px-5 print:hidden"
+      className="flex items-start gap-3 border-b border-(--a-border) bg-(--a-warning-soft) px-4 py-3 text-[13px] sm:px-5 print:hidden"
     >
       <TriangleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-(--a-warning)" />
       <ul className="flex min-w-0 flex-1 flex-col gap-2">
