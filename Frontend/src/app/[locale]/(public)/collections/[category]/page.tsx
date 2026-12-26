@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { brandName } from "@/constants/brand";
 import { CollectionView } from "@/features/catalog/collection-view";
 import { slugSchema } from "@/lib/api/path";
-import { parseCollectionQuery } from "@/lib/route-params";
+import { parseCollectionQuery, toListingState } from "@/lib/route-params";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { getStorefront } from "@/lib/storefront";
 
@@ -39,5 +39,5 @@ export default async function CollectionCategoryPage({ params, searchParams }: C
   if (!query) {
     notFound();
   }
-  return <CollectionView category={category} sort={query.sort} page={query.page ?? 1} lookSlug={query.look} />;
+  return <CollectionView category={category} state={toListingState(query)} page={query.page ?? 1} lookSlug={query.look} />;
 }

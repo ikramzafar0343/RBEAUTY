@@ -75,7 +75,7 @@ export function BestSellers({ items, currency = "USD" }: { items: ResolvedBestSe
             <span className="section-mark">Customer favorites</span> worth a closer look
           </h2>
           <p className="best-sellers-support">
-            Discover pieces from the collection that pair well on their own — and even better together.
+            Discover barber gear that works well on its own — and even better together.
           </p>
         </header>
         {empty ? (

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { type KeyboardEvent, useId, useRef, useState } from "react";
 
 import { DEFAULT_RETURN_POLICY } from "@/constants/catalog";
 
@@ -13,6 +13,25 @@ const TABS = ["Description", "Return Policy"] as const;
 
 export function ProductTabs({ product }: { product: TabsModel }) {
   const [active, setActive] = useState<(typeof TABS)[number]>("Description");
+  const baseId = useId();
+  const listRef = useRef<HTMLDivElement>(null);
+  const activeIndex = TABS.indexOf(active);
+  const onKeyDown = (event: KeyboardEvent) => {
+    const steps: Record<string, number> = {
+      ArrowRight: (activeIndex + 1) % TABS.length,
+      ArrowLeft: (activeIndex + TABS.length - 1) % TABS.length,
+      Home: 0,
+      End: TABS.length - 1,
+    };
+    const index = steps[event.key];
+    const next = index === undefined ? undefined : TABS[index];
+    if (index === undefined || !next) {
+      return;
+    }
+    event.preventDefault();
+    setActive(next);
+    listRef.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[index]?.focus();
+  };
   const policy = (product.returnPolicy || DEFAULT_RETURN_POLICY)
     .split(/\n+/)
     .map((line) => line.trim())
@@ -20,11 +39,16 @@ export function ProductTabs({ product }: { product: TabsModel }) {
 
   return (
     <div className="product-tabs-wrap">
-      <div className="product-tabs-nav">
-        {TABS.map((tab) => (
+      <div ref={listRef} className="product-tabs-nav" role="tablist" aria-label="Product details" onKeyDown={onKeyDown}>
+        {TABS.map((tab, index) => (
           <button
             key={tab}
             type="button"
+            role="tab"
+            id={`${baseId}-tab-${index}`}
+            aria-selected={active === tab}
+            aria-controls={`${baseId}-panel`}
+            tabIndex={active === tab ? 0 : -1}
             onClick={() => setActive(tab)}
             className={`product-tab-btn ${active === tab ? "product-tab-btn-active" : "product-tab-btn-inactive"}`}
           >
@@ -33,7 +57,7 @@ export function ProductTabs({ product }: { product: TabsModel }) {
           </button>
         ))}
       </div>
-      <div className="product-tab-panel">
+      <div className="product-tab-panel" role="tabpanel" id={`${baseId}-panel`} aria-labelledby={`${baseId}-tab-${activeIndex}`} tabIndex={0}>
         <div className="product-tab-content">
           {active === "Description" ? (
             <div className="product-tab-prose">

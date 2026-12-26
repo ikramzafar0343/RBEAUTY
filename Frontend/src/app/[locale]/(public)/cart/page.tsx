@@ -12,6 +12,8 @@ import { formatMoney } from "@/constants/storefront";
 import { moveCartItemToWishlistAction,removeFromCartAction, updateCartQuantityAction } from "@/features/cart/actions";
 import { CartLineHiddenFields } from "@/features/cart/cart-line-fields";
 import { orderService } from "@/lib/api/orders";
+import { paymentService } from "@/lib/api/payments";
+import { paymentSentence } from "@/lib/payment-text";
 import { resolvePublicAssetSrc } from "@/lib/public-assets";
 import { resolveAndPruneCart } from "@/lib/resolve-cart";
 import { pageMetadata } from "@/lib/seo/metadata";
@@ -24,9 +26,10 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default async function CartPage() {
-  const [{ items, products }, commerce] = await Promise.all([
+  const [{ items, products }, commerce, payments] = await Promise.all([
     resolveAndPruneCart(),
     orderService.getCommerceSettings(),
+    paymentService.config(),
   ]);
   const lines = items
     .map((item) => {
@@ -50,7 +53,7 @@ export default async function CartPage() {
             <span className="section-intro-eyebrow">Shopping Bag</span>
             <h1 className="cart-empty-title">Your Bag Is Empty</h1>
             <p className="cart-empty-description">
-              Discover coats, blazers, formal shirts, trousers, footwear and matching sets — then add your favourites to begin checkout.
+              Browse clippers, shears, styling products and barber kits, then add what you need to start checkout.
             </p>
             <div className="cart-empty-actions">
               <Link href="/collections/all" className="luxury-button-solid">
@@ -186,7 +189,7 @@ export default async function CartPage() {
                   currency={commerce.currency}
                 />
                 <p className="checkout-note">{getFreeShippingNote(commerce)}</p>
-                <p className="checkout-note">Cash on delivery at checkout.</p>
+                <p className="checkout-note">{paymentSentence(payments)}</p>
                 <div className="cart-summary-actions">
                   <Link href="/checkout" className="luxury-button-solid">
                     Checkout

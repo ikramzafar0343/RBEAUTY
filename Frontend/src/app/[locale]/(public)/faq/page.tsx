@@ -6,7 +6,7 @@ import { getStorefront } from "@/lib/storefront";
 
 export const metadata: Metadata = pageMetadata({
   title: "FAQ",
-  description: "Answers about sizing, delivery, cash on delivery and returns.",
+  description: "Answers about products, delivery, payment and order tracking.",
   path: "/faq",
 });
 
@@ -14,7 +14,7 @@ export default async function FaqPage() {
   const storefront = await getStorefront();
   return (
     <div className="bg-brand-bg">
-      <HomeFaq content={storefront.content} />
+      <HomeFaq content={storefront.content} standalone />
     </div>
   );
 }

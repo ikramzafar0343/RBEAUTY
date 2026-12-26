@@ -1,6 +1,6 @@
 import { brandName } from "@/constants/brand";
 import { DEFAULT_COMMERCE_SETTINGS } from "@/constants/commerce";
-import { formatSupportContactsLine, SUPPORT_EMAIL, toWhatsAppDigits } from "@/constants/site";
+import { formatSupportPhoneDisplay, SUPPORT_EMAIL, toWhatsAppDigits } from "@/constants/site";
 import { formatMoney } from "@/constants/storefront";
 import type { LineCustomization } from "@/schemas/order";
 
@@ -42,7 +42,7 @@ export function customerOrderWhatsAppMessage(order: OrderWhatsAppInput): string 
     })
     .join("\n");
   const money = formatMoney(order.total, order.currency ?? DEFAULT_COMMERCE_SETTINGS.currency);
-  const contacts = formatSupportContactsLine();
+  const contacts = formatSupportPhoneDisplay(order.supportPhone);
   return [
     `Assalam o Alaikum ${order.customer},`,
     ``,
@@ -53,7 +53,6 @@ export function customerOrderWhatsAppMessage(order: OrderWhatsAppInput): string 
     ``,
     `Total: ${money}`,
     `Payment: Cash on delivery`,
-    `Delivery: Across Pakistan (typically 3–5 working days)`,
     ``,
     `Questions? WhatsApp us on ${contacts} or email ${SUPPORT_EMAIL}.`,
     ``,

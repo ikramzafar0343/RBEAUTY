@@ -32,7 +32,7 @@ export function NewsletterForm() {
           {state.error}
         </p>
       ) : null}
-      {state.ok ? <p className="footer-newsletter-message">You are subscribed. Thank you!</p> : null}
+      {state.ok ? <p role="status" className="footer-newsletter-message">You are subscribed. Thank you!</p> : null}
     </form>
   );
 }

@@ -42,7 +42,7 @@ export default async function ContactPage() {
               </p>
             </header>
             <div className="info-page-content info-page-content--contact">
-              <ContactDetails />
+              <ContactDetails phone={storefront.content.supportPhone} address={storefront.content.supportAddress} />
               <div className="info-page-divider" aria-hidden="true" />
               <ContactForm />
               <p className="info-page-note">

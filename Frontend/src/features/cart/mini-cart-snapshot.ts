@@ -3,6 +3,8 @@ import "server-only";
 import { PRODUCT_STATUS } from "@/constants/catalog";
 import { calculateOrderTotals, getFreeShippingNote } from "@/constants/commerce";
 import { orderService } from "@/lib/api/orders";
+import { paymentService } from "@/lib/api/payments";
+import { paymentSentence } from "@/lib/payment-text";
 import { resolveAndPruneCart } from "@/lib/resolve-cart";
 import type { LineCustomization } from "@/schemas/order";
 
@@ -26,12 +28,17 @@ export type MiniCartSnapshot = {
   taxLabel: string;
   total: number;
   freeShippingNote: string;
+  paymentNote: string;
   currency: string;
 };
 
 /** Read-only view of the visitor's bag; never rewrites the cart cookie. */
 export async function buildMiniCartSnapshot(): Promise<MiniCartSnapshot> {
-  const [{ items, products }, commerce] = await Promise.all([resolveAndPruneCart(), orderService.getCommerceSettings()]);
+  const [{ items, products }, commerce, payments] = await Promise.all([
+    resolveAndPruneCart(),
+    orderService.getCommerceSettings(),
+    paymentService.config(),
+  ]);
   const lines = items.flatMap((item): MiniCartLine[] => {
     const product = products.get(item.productId);
     if (!product || product.status !== PRODUCT_STATUS.PUBLISHED) {
@@ -56,6 +63,7 @@ export async function buildMiniCartSnapshot(): Promise<MiniCartSnapshot> {
     count: lines.reduce((sum, line) => sum + line.quantity, 0),
     ...calculateOrderTotals(subtotal, commerce),
     freeShippingNote: getFreeShippingNote(commerce),
+    paymentNote: paymentSentence(payments),
     currency: commerce.currency,
   };
 }

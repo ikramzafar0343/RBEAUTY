@@ -25,8 +25,10 @@ export function ContactForm() {
         <span className="sr-only">Message</span>
         <textarea name="message" required minLength={10} rows={5} placeholder="How can we help?" className="auth-input contact-form-message" />
       </label>
-      {state.error ? <p className="auth-form-error">{state.error}</p> : null}
-      {state.ok ? <p className="contact-form-ok">Thank you. We will reply within one business day.</p> : null}
+      {state.error ? <p className="auth-form-error" role="alert">{state.error}</p> : null}
+      <div role="status">
+        {state.ok ? <p className="contact-form-ok">Thank you. We will reply within one business day.</p> : null}
+      </div>
       <button type="submit" className="luxury-button-solid">
         Send message
       </button>

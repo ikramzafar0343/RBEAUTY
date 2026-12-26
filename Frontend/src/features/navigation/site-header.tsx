@@ -11,6 +11,7 @@ import { heroCtaHref, heroCtaLabel } from "@/constants/brand";
 import { DEFAULT_MEGA_MENUS, type MegaMenuId, type StorefrontMegaMenu, type StorefrontNavLink } from "@/constants/storefront";
 import { HeaderBrand } from "@/features/navigation/header-brand";
 import { HeaderMegaPanel } from "@/features/navigation/header-mega-panel";
+import { HeaderMenuExtras } from "@/features/navigation/header-menu-extras";
 import { HeaderMobileMenu } from "@/features/navigation/header-mobile-menu";
 import {
   formatBadge,
@@ -263,6 +264,17 @@ export function SiteHeader({
         menuId={menuId}
         menuRef={menuRef}
         items={items}
+        extras={
+          <HeaderMenuExtras
+            signedIn={signedIn}
+            wishlistCount={wishlistCount}
+            onNavigate={() => setOpen(false)}
+            onSearch={() => {
+              setOpen(false);
+              setSearchOpen(true);
+            }}
+          />
+        }
         pathname={pathname}
         reduceMotion={reduceMotion}
         onClose={() => setOpen(false)}

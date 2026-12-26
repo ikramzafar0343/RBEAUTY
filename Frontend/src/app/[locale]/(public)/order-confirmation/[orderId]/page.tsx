@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 
 import { IconShield, IconTruck } from "@/components/icons/icons";
 import { brandName } from "@/constants/brand";
-import { formatSupportContactsLine, SUPPORT_CONTACTS, SUPPORT_EMAIL } from "@/constants/site";
+import { formatSupportPhoneDisplay, SUPPORT_EMAIL, supportWhatsAppUrlFromPhone } from "@/constants/site";
 import { ReturnItemsButton } from "@/features/checkout/return-items-button";
 import { OrderSummary } from "@/features/orders/order-summary";
 import { PaymentStatusPoller } from "@/features/orders/payment-status-poller";
@@ -76,12 +76,13 @@ export default async function OrderConfirmationPage({ params }: { params: Promis
   const bag = cancelled ? (await readCart()).items : [];
   const itemsInBag = cancelled && order.items.every((item) => bag.some((line) => sameCartLine(line, item)));
   const pending = order.paymentStatus === "awaiting_payment" || order.paymentStatus === "processing";
-  const supportDisplay = formatSupportContactsLine();
-  const whatsappHref = `https://wa.me/${SUPPORT_CONTACTS[0]!.digits}?text=${encodeURIComponent(
+  const supportDisplay = formatSupportPhoneDisplay(storefront.content.supportPhone);
+  const whatsappHref = supportWhatsAppUrlFromPhone(
+    storefront.content.supportPhone,
     cancelled
-      ? `Assalam o Alaikum ${brandName}, I have a question about my cancelled order ${order.orderNumber}.`
-      : `Assalam o Alaikum ${brandName}, I just placed order ${order.orderNumber}. Please confirm.`,
-  )}`;
+      ? `Hello ${brandName}, I have a question about my cancelled order ${order.orderNumber}.`
+      : `Hello ${brandName}, I just placed order ${order.orderNumber}. Please confirm.`,
+  );
   return (
     <div className="order-confirmation-page">
       <div className="mx-auto max-w-[42rem] px-6 md:px-20">

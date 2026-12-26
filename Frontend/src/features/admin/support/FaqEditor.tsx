@@ -101,7 +101,7 @@ export function FaqEditor({ entries, unmatched }: { entries: FaqEntry[]; unmatch
           <Field label="Question" htmlFor={`${id}-q`} error={errors.question}>
             <Input id={`${id}-q`} required maxLength={300} value={draft.question} onChange={(event) => setDraft((current) => ({ ...current, question: event.target.value }))} />
           </Field>
-          <Field label="Other ways to ask" htmlFor={`${id}-p`} optional hint="One per line, e.g. “do you ship to Lahore”.">
+          <Field label="Other ways to ask" htmlFor={`${id}-p`} optional hint="One per line, e.g. “do you ship to Texas”.">
             <Textarea id={`${id}-p`} className="min-h-16" value={draft.phrasings} onChange={(event) => setDraft((current) => ({ ...current, phrasings: event.target.value }))} />
           </Field>
           <Field label="Answer" htmlFor={`${id}-a`} error={errors.answer}>

@@ -12,8 +12,10 @@ import { ProductGallery } from "@/features/catalog/product-gallery";
 import { ProductGrid } from "@/features/catalog/product-grid";
 import { ProductTabs } from "@/features/catalog/product-tabs";
 import { productIdSchema } from "@/lib/api/path";
+import { paymentService } from "@/lib/api/payments";
 import { productService } from "@/lib/api/products";
 import { AppError } from "@/lib/app-error";
+import { paymentLabel } from "@/lib/payment-text";
 import { JsonLd } from "@/lib/seo/json-ld";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { productJsonLd } from "@/lib/seo/structured-data";
@@ -58,10 +60,11 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
   const colorImages = product.colors.flatMap((item) => (item.imageUrl ? [item.imageUrl] : []));
   const galleryImages = [...new Set([...uniqueImages, ...colorImages])];
   const category = product.category;
-  const [relatedRaw, wishlist, storefront] = await Promise.all([
+  const [relatedRaw, wishlist, storefront, payments] = await Promise.all([
     productService.list({ category, limit: 8 }),
     readWishlist(),
     getStorefront(),
+    paymentService.config(),
   ]);
   const lookMateIds = storefront.content.matchingLooks
     .filter((look) => look.published && look.productIds.includes(product.id))
@@ -99,19 +102,20 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
     <div className="product-detail-page">
       <JsonLd data={jsonLd} />
       <div className="product-detail-inner">
-        <nav className="product-breadcrumb">
+        <nav className="product-breadcrumb" aria-label="Breadcrumb">
           <Link href="/">Home</Link>
-          <span>/</span>
+          <span aria-hidden="true">/</span>
           <Link href="/collections/all">Shop All</Link>
-          <span>/</span>
+          <span aria-hidden="true">/</span>
           <Link href={getCategoryPath(category)}>{CATEGORY_LABELS[category] ?? "Shop All"}</Link>
-          <span>/</span>
+          <span aria-hidden="true">/</span>
           <span className="text-text-sub">{product.title}</span>
         </nav>
         <div className="product-hero">
           <ProductGallery images={galleryImages} title={product.title} />
           <ProductBuyBox
             currency={storefront.commerce.currency}
+            payment={paymentLabel(payments)}
             product={{
               id: product.id,
               title: product.title,
@@ -173,7 +177,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
         {related.length > 0 ? (
           <section className="product-carousel-section product-carousel-section--last">
             <h2 className="product-section-title">
-              Complete <span className="product-section-title-accent">The Look</span>
+              You May <span className="product-section-title-accent">Also Like</span>
             </h2>
             <ProductGrid products={related} wishlistIds={wishlist.ids} currency={storefront.commerce.currency} tileColors={storefront.content.productCardColors} />
           </section>

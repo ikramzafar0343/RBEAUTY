@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
-import { type RefObject, useState } from "react";
+import { type ReactNode, type RefObject, useState } from "react";
 
 import { RibbonMarquee } from "@/components/brand/ribbon-marquee";
 import { IconClose } from "@/components/icons/icons";
@@ -24,6 +24,8 @@ type HeaderMobileMenuProps = {
   menuId: string;
   menuRef: RefObject<HTMLDivElement | null>;
   items: MainNavItem[];
+  /** Search button and service links under the main list. */
+  extras: ReactNode;
   pathname: string;
   reduceMotion: boolean | null;
   onClose: () => void;
@@ -66,6 +68,7 @@ export function HeaderMobileMenu({
   menuId,
   menuRef,
   items,
+  extras,
   pathname,
   reduceMotion,
   onClose,
@@ -87,6 +90,9 @@ export function HeaderMobileMenu({
           id={menuId}
           key="fullscreen-menu"
           className="header-fullscreen-menu"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menu"
           initial={reduceMotion ? false : { clipPath: "inset(0 0 100% 0)" }}
           animate={{
             clipPath: "inset(0 0 0% 0)",
@@ -148,6 +154,7 @@ export function HeaderMobileMenu({
                 );
               })}
             </ul>
+            {extras}
           </nav>
 
           <div className="header-fullscreen-ribbon">

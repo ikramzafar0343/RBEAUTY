@@ -12,7 +12,9 @@ import { LookFinder } from "@/features/catalog/look-finder";
 import { resolveBestSellers } from "@/features/catalog/resolve-best-sellers";
 import { ShopByCategory } from "@/features/catalog/shop-by-category";
 import { categoryService } from "@/lib/api/categories";
+import { paymentService } from "@/lib/api/payments";
 import { productService } from "@/lib/api/products";
+import { paymentLabel } from "@/lib/payment-text";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { getStorefront } from "@/lib/storefront";
 import { readWishlist } from "@/lib/wishlist-cookie";
@@ -45,10 +47,11 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default async function HomePage() {
-  const [storefront, wishlist, homepageCategories] = await Promise.all([
+  const [storefront, wishlist, homepageCategories, payments] = await Promise.all([
     getStorefront(),
     readWishlist(),
     categoryService.listHomepage(),
+    paymentService.config(),
   ]);
   // Homepage rail follows the product Best seller toggle (newest first, max 3).
   const flagged = await productService.list({
@@ -76,7 +79,7 @@ export default async function HomePage() {
       <HomeMotion />
       <HeroHome content={storefront.content} />
       <LookFinder />
-      <ShopByCategory categories={shopCategories} />
+      <ShopByCategory categories={shopCategories} payment={paymentLabel(payments)} />
       <BestSellers items={bestSellers} currency={storefront.commerce.currency} />
       <Features content={storefront.content} />
       <ProductHighlights content={storefront.content} />

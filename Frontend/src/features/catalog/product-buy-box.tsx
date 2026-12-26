@@ -30,7 +30,7 @@ export type ProductBuyModel = {
   stock: number;
 };
 
-export function ProductBuyBox({ product, currency = "USD" }: { product: ProductBuyModel; currency?: string }) {
+export function ProductBuyBox({ product, payment, currency = "USD" }: { product: ProductBuyModel; payment: string; currency?: string }) {
   const [size, setSize] = useState(product.sizes[0] ?? "");
   const [color, setColor] = useState(product.colors[0]?.name ?? "");
   const [quantity, setQuantity] = useState(1);
@@ -43,7 +43,6 @@ export function ProductBuyBox({ product, currency = "USD" }: { product: ProductB
   const [logoError, setLogoError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const hasSale = Boolean(product.originalPrice && product.originalPrice > product.price);
-  const volumeLabel = size;
   const soldOut = product.stock < 1;
   const maxQty = Math.max(1, Math.min(20, product.stock || 1));
   const lowStock = product.stock > 0 && product.stock <= 8;
@@ -93,19 +92,19 @@ export function ProductBuyBox({ product, currency = "USD" }: { product: ProductB
           ) : null}
           <span className="product-price">{formatMoney(product.price, currency)}</span>
         </p>
-        {volumeLabel ? <p className="product-volume">{volumeLabel}</p> : null}
         <p className="product-sku">{product.sku}</p>
         {soldOut ? <p className="product-stock product-stock--out">Out of stock</p> : null}
         {lowStock ? <p className="product-stock">Only {product.stock} left</p> : null}
       </div>
       {product.sizes.length > 0 ? (
         <div className="product-option">
-          <span className="product-option-label">Size</span>
-          <div className="product-size-list">
+          <span className="product-option-label" id="product-size-label">Size</span>
+          <div className="product-size-list" role="group" aria-labelledby="product-size-label">
             {product.sizes.map((value) => (
               <button
                 key={value}
                 type="button"
+                aria-pressed={size === value}
                 onClick={() => setSize(value)}
                 className={`product-size-btn ${size === value ? "product-size-btn-active" : "product-size-btn-inactive"}`}
               >
@@ -139,8 +138,8 @@ export function ProductBuyBox({ product, currency = "USD" }: { product: ProductB
       ) : null}
       {product.colors.length > 0 ? (
         <div className="product-option">
-          <span className="product-option-label">Shade</span>
-          <div className="product-size-list">
+          <span className="product-option-label" id="product-shade-label">Shade</span>
+          <div className="product-size-list" role="group" aria-labelledby="product-shade-label">
             {product.colors.map((item) => (
               <button
                 key={item.name}
@@ -174,7 +173,7 @@ export function ProductBuyBox({ product, currency = "USD" }: { product: ProductB
           >
             <IconMinus />
           </button>
-          <span className="product-qty-value">{quantity}</span>
+          <span className="product-qty-value" aria-live="polite">{quantity}</span>
           <button
             type="button"
             className="product-qty-btn"
@@ -238,15 +237,15 @@ export function ProductBuyBox({ product, currency = "USD" }: { product: ProductB
       <div className="product-trust-row">
         <div className="product-trust-item">
           <IconTruck />
-          Delivery across Pakistan
+          Delivery across the US
         </div>
         <div className="product-trust-item">
           <IconShield />
-          14-day exchange
+          30-day returns
         </div>
         <div className="product-trust-item">
           <IconBag />
-          Card or cash on delivery
+          {payment}
         </div>
       </div>
     </div>

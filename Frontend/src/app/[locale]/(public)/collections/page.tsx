@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 
 import { brandName } from "@/constants/brand";
 import { CollectionView } from "@/features/catalog/collection-view";
-import { parseCollectionQuery } from "@/lib/route-params";
+import { parseCollectionQuery, toListingState } from "@/lib/route-params";
 import { pageMetadata } from "@/lib/seo/metadata";
 
 export const metadata: Metadata = pageMetadata({
@@ -21,5 +21,5 @@ export default async function CollectionsIndexPage({
   if (!query) {
     notFound();
   }
-  return <CollectionView category="all" sort={query.sort} page={query.page ?? 1} />;
+  return <CollectionView category="all" state={toListingState(query)} page={query.page ?? 1} />;
 }

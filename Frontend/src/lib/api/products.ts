@@ -19,6 +19,10 @@ export type ProductListQuery = {
   order?: "asc" | "desc" | undefined;
   bestSeller?: boolean | undefined;
   status?: string | undefined;
+  /** Price range after the product discount, in major units. */
+  minPrice?: number | undefined;
+  maxPrice?: number | undefined;
+  stockStatus?: "in-stock" | "out-of-stock" | "low-stock" | undefined;
 };
 
 const catalogCache = { tags: [CACHE_TAGS.catalog], revalidate: CACHE_LIFETIME_SECONDS.catalog };
@@ -44,16 +48,18 @@ function readPublicDetails(id: string): Promise<SerializedProduct> {
   })();
 }
 
-function isPublicListing(query: ProductListQuery): boolean {
-  return query.status === undefined || query.status === "published";
+/** Free-form searches and price ranges would fill the shared cache with one-off entries. */
+function isSharedListing(query: ProductListQuery): boolean {
+  const published = query.status === undefined || query.status === "published";
+  return published && !query.search && query.minPrice === undefined && query.maxPrice === undefined;
 }
 
 const deletedSchema = z.object({ id: z.string(), deleted: z.boolean() });
 
 export const productService = {
-  /** Published listings are cached and shared; any other status is an admin read (session-scoped, uncached). */
+  /** Plain published listings are cached and shared; searches, price filters and admin reads are not. */
   list: async (query: ProductListQuery = {}): Promise<ProductList> =>
-    isPublicListing(query)
+    isSharedListing(query)
       ? readPublicList(toQuery({ ...query, status: undefined }))
       : apiRequest("GET", `/products${toQuery(query)}`, { schema: productListSchema }),
   details: async (id: string) => readPublicDetails(id),

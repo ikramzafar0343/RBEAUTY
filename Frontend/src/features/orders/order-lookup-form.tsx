@@ -24,11 +24,14 @@ export function OrderLookupForm({ currency }: { currency: string }) {
           <span className="sr-only">Email</span>
           <input name="email" type="email" required placeholder="Email used at checkout" className="auth-input" />
         </label>
-        {state.error ? <p className="auth-form-error">{state.error}</p> : null}
+        {state.error ? <p className="auth-form-error" role="alert">{state.error}</p> : null}
         <button type="submit" className="luxury-button-solid">
           Find order
         </button>
       </form>
+      <p className="sr-only" role="status">
+        {state.order ? `Order ${state.order.orderNumber} found. Its details are below.` : ""}
+      </p>
       {state.order ? (
         <div className="order-confirmation-card">
           <p className="order-confirmation-fallback-label">Order</p>

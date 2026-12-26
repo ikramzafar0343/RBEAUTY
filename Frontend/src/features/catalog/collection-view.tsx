@@ -6,13 +6,15 @@ import { brandName } from "@/constants/brand";
 import { normalizeCategoryFilter } from "@/constants/catalog";
 import { COLLECTION_HEROES } from "@/constants/site";
 import { CatalogEmptyState } from "@/features/catalog/catalog-empty-state";
-import { COLLECTION_SORTS, CollectionSortNav } from "@/features/catalog/collection-sort";
+import { CollectionSortNav, resolveSort } from "@/features/catalog/collection-sort";
+import { ListingFilters, ListingPager, productCountLabel } from "@/features/catalog/listing-controls";
 import { toCatalogProduct } from "@/features/catalog/map-product";
 import type { CatalogProduct } from "@/features/catalog/product-card";
 import { ProductGrid } from "@/features/catalog/product-grid";
 import { RitualFeature } from "@/features/catalog/ritual-feature";
 import { categoryService } from "@/lib/api/categories";
 import { productService } from "@/lib/api/products";
+import { hasListingFilters, type ListingState } from "@/lib/listing-query";
 import { getStorefront } from "@/lib/storefront";
 import { readWishlist } from "@/lib/wishlist-cookie";
 
@@ -27,13 +29,13 @@ const BEST_SELLERS_HERO = {
 export async function CollectionView({
   category,
   page = 1,
-  sort = "newest",
+  state = {},
   bestSeller = false,
   lookSlug,
 }: {
   category: string;
   page?: number | undefined;
-  sort?: string | undefined;
+  state?: ListingState | undefined;
   bestSeller?: boolean | undefined;
   lookSlug?: string | undefined;
 }) {
@@ -71,7 +73,8 @@ export async function CollectionView({
       }
     : stockHero!;
 
-  const selected = COLLECTION_SORTS.find((item) => item.id === sort) ?? COLLECTION_SORTS[0];
+  const selected = resolveSort(state.sort);
+  const filtered = hasListingFilters(state);
   const currentPage = Math.max(1, page);
   const basePath = bestSeller ? "/best-sellers" : `/collections/${slug}`;
 
@@ -82,8 +85,11 @@ export async function CollectionView({
         : { category: normalizeCategoryFilter(slug) }),
       limit: 24,
       page: currentPage,
-      sort: selected?.sort,
-      order: selected?.order,
+      sort: selected.sort,
+      order: selected.order,
+      minPrice: state.min,
+      maxPrice: state.max,
+      stockStatus: state.stock ? "in-stock" : undefined,
     }),
     readWishlist(),
     getStorefront(),
@@ -95,8 +101,7 @@ export async function CollectionView({
   // Page-number requests always carry totals; fall back to what the page itself proves.
   let totalPages = result.pagination.totalPages ?? result.pagination.page + (result.pagination.hasNext ? 1 : 0);
   let paginationPage = result.pagination.page;
-  let hasPrev = result.pagination.hasPrev;
-  let hasNext = result.pagination.hasNext;
+  let total = result.pagination.total ?? products.length;
 
   const publishedLooks =
     !bestSeller && slug === "matching-pairs"
@@ -120,19 +125,17 @@ export async function CollectionView({
       .map((item) => toCatalogProduct(item, { hotSkus: storefront.content.bestSellerSkus }));
     totalPages = 1;
     paginationPage = 1;
-    hasPrev = false;
-    hasNext = false;
+    total = products.length;
   }
 
-  if (bestSeller && products.length === 0) {
+  if (bestSeller && !filtered && products.length === 0) {
     const fallback = await productService.getBySkus(storefront.content.bestSellerSkus);
     products = fallback.map((item) =>
       toCatalogProduct(item, { hotSkus: storefront.content.bestSellerSkus }),
     );
     totalPages = 1;
     paginationPage = 1;
-    hasPrev = false;
-    hasNext = false;
+    total = products.length;
   }
 
   const splitIndex = Math.min(6, products.length);
@@ -210,21 +213,23 @@ export async function CollectionView({
             ))}
           </div>
         ) : null}
-        {products.length > 0 || (!bestSeller && !activeLook && storefront.content.collectionSeo[slug]?.intro) ? (
+        {products.length > 0 || filtered || (!bestSeller && !activeLook && storefront.content.collectionSeo[slug]?.intro) ? (
           <div className="collection-toolbar">
             <div className="collection-toolbar-meta">
               {products.length > 0 ? (
                 <p className="collection-toolbar-count">
-                  {products.length} product{products.length === 1 ? "" : "s"}
-                  {totalPages > 1 ? ` · page ${paginationPage}` : ""}
+                  {productCountLabel(total, paginationPage, totalPages)}
                 </p>
               ) : null}
               {!bestSeller && !activeLook && storefront.content.collectionSeo[slug]?.intro ? (
                 <p className="collection-toolbar-lead">{storefront.content.collectionSeo[slug]?.intro}</p>
               ) : null}
             </div>
-            {products.length > 0 ? (
-              <CollectionSortNav basePath={basePath} selectedId={selected?.id} />
+            {products.length > 0 || filtered ? (
+              <>
+                <CollectionSortNav basePath={basePath} state={state} />
+                <ListingFilters basePath={basePath} state={state} />
+              </>
             ) : null}
           </div>
         ) : null}
@@ -253,7 +258,10 @@ export async function CollectionView({
             tileColors={storefront.content.productCardColors}
           />
         ) : null}
-        {products.length === 0 && publishedLooks.length === 0 ? (
+        {products.length === 0 && filtered ? (
+          <p className="listing-no-match">No products match these filters. Change or clear them to see more.</p>
+        ) : null}
+        {products.length === 0 && !filtered && publishedLooks.length === 0 ? (
           <CatalogEmptyState
             eyebrow="Collection"
             title={slug === "matching-pairs" ? "No matching sets yet" : "No products in this collection"}
@@ -268,23 +276,7 @@ export async function CollectionView({
             secondaryLabel="New Arrivals"
           />
         ) : null}
-        {totalPages > 1 ? (
-          <nav className="collection-pager" aria-label="Pages">
-            {hasPrev ? (
-              <Link href={`${basePath}?sort=${selected?.id ?? "newest"}&page=${currentPage - 1}`}>
-                Previous
-              </Link>
-            ) : null}
-            <span>
-              Page {paginationPage} of {totalPages}
-            </span>
-            {hasNext ? (
-              <Link href={`${basePath}?sort=${selected?.id ?? "newest"}&page=${currentPage + 1}`}>
-                Next
-              </Link>
-            ) : null}
-          </nav>
-        ) : null}
+        <ListingPager basePath={basePath} state={state} page={paginationPage} totalPages={totalPages} />
       </section>
     </div>
   );
