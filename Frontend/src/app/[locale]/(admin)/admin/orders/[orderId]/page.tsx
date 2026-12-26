@@ -5,6 +5,8 @@ import { notFound } from "next/navigation";
 import { ORDER_STATUS, type OrderStatus } from "@/constants/order-status";
 import { hasPermission } from "@/constants/roles";
 import { formatAdminDate } from "@/features/admin/model/dates";
+import { listHref } from "@/features/admin/model/returnPath";
+import { firstParam } from "@/features/admin/model/searchParams";
 import { DeleteOrderButton } from "@/features/admin/orders/DeleteOrderButton";
 import { OrderCustomerCard } from "@/features/admin/orders/OrderCustomerCard";
 import { OrderItemsCard, OrderTotalsCard } from "@/features/admin/orders/OrderItemsCard";
@@ -53,9 +55,16 @@ async function loadOrder(orderNumber: string): Promise<OrderRecord> {
   }
 }
 
-export default async function AdminOrderDetailPage({ params }: { params: OrderParams }) {
+export default async function AdminOrderDetailPage({
+  params,
+  searchParams,
+}: {
+  params: OrderParams;
+  searchParams: Promise<{ list?: string | string[] }>;
+}) {
   const user = await requireAdminPage(["MANAGE_ORDERS"]);
   const { orderId } = await params;
+  const ordersHref = listHref("/admin/orders", firstParam((await searchParams).list));
   const [order, storefront] = await Promise.all([loadOrder(decodeURIComponent(orderId)), getPublishedStorefront()]);
   const refunds = order.paymentMethod === "online" ? await paymentService.refunds(order.id) : [];
   const status: OrderStatus = isOrderStatus(order.status) ? order.status : "pending";
@@ -73,7 +82,7 @@ export default async function AdminOrderDetailPage({ params }: { params: OrderPa
   return (
     <AdminPage width="narrow">
       <PageHeader
-        back={{ href: "/admin/orders", label: "Orders" }}
+        back={{ href: ordersHref, label: "Orders" }}
         title={`#${order.orderNumber}`}
         meta={<OrderStatusBadge status={order.status} />}
         description={`Placed ${formatAdminDate(order.createdAt)} by ${order.customer}`}
@@ -137,7 +146,7 @@ export default async function AdminOrderDetailPage({ params }: { params: OrderPa
           </Card>
           {hasPermission(user.role, "DELETE_ORDERS") ? (
             <div className="flex justify-end print:hidden">
-              <DeleteOrderButton orderId={order.id} orderNumber={order.orderNumber} />
+              <DeleteOrderButton orderId={order.id} orderNumber={order.orderNumber} returnTo={ordersHref} />
             </div>
           ) : null}
         </div>

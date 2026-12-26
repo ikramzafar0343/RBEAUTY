@@ -7,6 +7,7 @@ import {
   House,
   Inbox,
   type LucideIcon,
+  Newspaper,
   Package,
   ShoppingBag,
   Store,
@@ -14,15 +15,19 @@ import {
 } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 
+import { badgeCount } from "@/features/admin/model/alerts";
 import { type AdminNavGroup, type AdminNavIcon, isNavItemActive } from "@/features/admin/model/navigation";
 import { cn } from "@/lib/cn";
+import { usePublicPathname } from "@/lib/use-public-pathname";
+
+import { useAdminAlerts } from "./AdminAlertsProvider";
 
 const ICONS: Record<AdminNavIcon, LucideIcon> = {
   home: House,
   orders: ShoppingBag,
   messages: Inbox,
+  newsletter: Newspaper,
   products: Package,
   categories: FolderKanban,
   promos: Tag,
@@ -41,13 +46,14 @@ export function AdminNavList({
   layoutId: string;
   onNavigate?: (() => void) | undefined;
 }) {
-  const pathname = usePathname() ?? "/admin";
+  const pathname = usePublicPathname();
+  const { alerts } = useAdminAlerts();
   return (
     <nav aria-label="Admin" className="flex flex-col gap-5">
       {groups.map((group) => (
         <div key={group.id}>
           {group.label ? (
-            <p className="mb-1.5 px-3 text-[11px] font-semibold tracking-[0.08em] text-(--a-fg-3) uppercase">
+            <p className="mb-1.5 px-3 text-[11px] font-semibold tracking-[0.08em] text-(--a-fg-2) uppercase">
               {group.label}
             </p>
           ) : null}
@@ -55,6 +61,7 @@ export function AdminNavList({
             {group.items.map((item) => {
               const Icon = ICONS[item.icon];
               const active = isNavItemActive(pathname, item);
+              const count = badgeCount(alerts, item.id);
               return (
                 <li key={item.id} className="relative">
                   {active ? (
@@ -78,6 +85,17 @@ export function AdminNavList({
                   >
                     <Icon aria-hidden="true" className="size-[17px] shrink-0" strokeWidth={active ? 2.2 : 1.8} />
                     {item.label}
+                    {count > 0 ? (
+                      <span
+                        className={cn(
+                          "ml-auto min-w-5 rounded-full px-1.5 text-center text-[11.5px] leading-5 font-semibold tabular-nums",
+                          active ? "bg-white text-(--a-primary)" : "bg-(--a-primary) text-white",
+                        )}
+                      >
+                        {count > 99 ? "99+" : count}
+                        <span className="sr-only"> waiting</span>
+                      </span>
+                    ) : null}
                   </Link>
                 </li>
               );

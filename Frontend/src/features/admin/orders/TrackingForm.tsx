@@ -5,6 +5,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/features/admin/ui/Button";
 import { Field, Input } from "@/features/admin/ui/Field";
+import { notifyFailure } from "@/features/admin/ui/notifyFailure";
 
 import { updateOrderTrackingAction } from "./actions";
 
@@ -34,7 +35,7 @@ export function TrackingForm({
       const fields = result.fields ?? {};
       setErrors(fields);
       if (Object.keys(fields).length === 0) {
-        toast.error(result.error);
+        notifyFailure(result);
       }
     });
   };

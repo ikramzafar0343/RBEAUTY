@@ -2,13 +2,15 @@
 
 import { ChevronRight, ExternalLink, Menu } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useState } from "react";
 
+import { totalAlerts } from "@/features/admin/model/alerts";
 import { type AdminNavGroup, crumbsForPath } from "@/features/admin/model/navigation";
 import { Button, ButtonLink } from "@/features/admin/ui/Button";
+import { usePublicPathname } from "@/lib/use-public-pathname";
 
 import { AccountMenu } from "./AccountMenu";
+import { useAdminAlerts } from "./AdminAlertsProvider";
 import { MobileNavDrawer } from "./MobileNavDrawer";
 
 export function AdminTopbar({
@@ -18,8 +20,9 @@ export function AdminTopbar({
   groups: readonly AdminNavGroup[];
   user: { name: string; email: string; role: string };
 }) {
-  const pathname = usePathname() ?? "/admin";
+  const pathname = usePublicPathname();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const waiting = totalAlerts(useAdminAlerts().alerts);
   const crumbs = crumbsForPath(pathname);
 
   return (
@@ -27,12 +30,15 @@ export function AdminTopbar({
       <Button
         variant="ghost"
         size="icon"
-        className="lg:hidden"
-        aria-label="Open navigation"
+        className="relative lg:hidden"
+        aria-label={waiting > 0 ? `Open navigation, ${waiting} waiting` : "Open navigation"}
         aria-expanded={drawerOpen}
         onClick={() => setDrawerOpen(true)}
       >
         <Menu />
+        {waiting > 0 ? (
+          <span aria-hidden="true" className="absolute top-1 right-1 size-2.5 rounded-full border-2 border-white bg-(--a-primary)" />
+        ) : null}
       </Button>
       <nav aria-label="Breadcrumb" className="min-w-0 flex-1">
         <ol className="flex min-w-0 items-center gap-1 text-[14px]">

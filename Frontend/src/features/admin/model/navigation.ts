@@ -7,6 +7,7 @@ export type AdminNavIcon =
   | "categories"
   | "promos"
   | "messages"
+  | "newsletter"
   | "storefront"
   | "payments"
   | "support";
@@ -69,6 +70,13 @@ export const ADMIN_NAV_GROUPS: readonly AdminNavGroup[] = [
         href: "/admin/categories",
         icon: "categories",
         permissions: ["MANAGE_PRODUCTS"],
+      },
+      {
+        id: "newsletter",
+        label: "Newsletter",
+        href: "/admin/newsletter",
+        icon: "newsletter",
+        permissions: ["MANAGE_CMS"],
       },
       { id: "promos", label: "Discounts", href: "/admin/promos", icon: "promos", permissions: ["MANAGE_PRODUCTS"] },
     ],

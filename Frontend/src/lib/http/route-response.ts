@@ -14,6 +14,17 @@ export function jsonResponse(body: unknown, status = 200, headers: Record<string
   return Response.json(body, { status, headers: { ...BASE_HEADERS, ...headers } });
 }
 
+/** CSV download for signed-in staff (never cached). */
+export function csvResponse(csv: string, fileName: string): Response {
+  return new Response(csv, {
+    headers: {
+      ...BASE_HEADERS,
+      "Content-Type": "text/csv; charset=utf-8",
+      "Content-Disposition": `attachment; filename="${fileName}"`,
+    },
+  });
+}
+
 /** `{ error }` JSON with a deliberate status: known AppErrors keep their 4xx, everything else is logged → 502/500. */
 export function errorResponse(error: unknown, operation: string): Response {
   const known = knownErrorMessage(error);
