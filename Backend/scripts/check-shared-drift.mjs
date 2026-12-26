@@ -13,6 +13,7 @@ const backend = join(root, "Backend", "src");
 const frontend = join(root, "Frontend", "src");
 
 const SHARED = [
+  "constants/address.ts",
   "constants/brand.ts",
   "constants/card-glow.ts",
   "constants/card-glow.test.ts",
