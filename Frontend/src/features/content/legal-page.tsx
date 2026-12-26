@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { BackLink } from "@/components/ui/back-link";
+
 export function LegalPage({
   eyebrow,
   title,
@@ -14,6 +16,7 @@ export function LegalPage({
   return (
     <div className="info-page">
       <div className="mx-auto max-w-[52rem] px-6 md:px-20">
+        <BackLink href="/" label="Back to home" />
         <header className="section-intro">
           <span className="section-intro-eyebrow">{eyebrow}</span>
           <h1 className="section-intro-title">{title}</h1>

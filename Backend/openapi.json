@@ -1972,6 +1972,40 @@
         }
       }
     },
+    "/payments/card-cancel": {
+      "post": {
+        "operationId": "paymentsCardCancel",
+        "tags": [
+          "payments"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataEnvelope"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-max-body-bytes": "262144",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
     "/admin/payments/settings": {
       "get": {
         "operationId": "adminPaymentsSettingsGet",

@@ -4,6 +4,10 @@ import { z } from "zod";
 
 import { apiRequest, publicApiRead } from "@/lib/api/client";
 import { pathSegment } from "@/lib/api/path";
+import { orderSchema } from "@/lib/api/schemas";
+
+/** The API may ask Stripe up to three times (read, cancel, re-read) before it answers. */
+const CARD_CANCEL_TIMEOUT_MS = 25_000;
 
 export const paymentConfigSchema = z.object({
   codEnabled: z.boolean(),
@@ -60,6 +64,9 @@ export const paymentService = {
   config: async (): Promise<PaymentConfig> => publicApiRead("/payments/config", paymentConfigSchema),
   cardSession: async (orderNumber: string, email: string): Promise<CardSession> =>
     apiRequest("POST", "/payments/card-session", { schema: cardSessionSchema, body: { orderNumber, email } }),
+  /** Cancels an unpaid card order; a paid one comes back unchanged. */
+  cancelCardOrder: async (orderNumber: string, email: string) =>
+    apiRequest("POST", "/payments/card-cancel", { schema: orderSchema, body: { orderNumber, email }, timeoutMs: CARD_CANCEL_TIMEOUT_MS }),
   settings: async () => apiRequest("GET", "/admin/payments/settings", { schema: paymentSettingsSchema }),
   saveKeys: async (body: { publishableKey?: string; secretKey?: string; webhookSecret?: string; version: number }) =>
     apiRequest("PUT", "/admin/payments/keys", { schema: paymentSettingsSchema, body }),

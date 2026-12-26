@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 
 import { CustomizationDetails } from "@/components/commerce/customization-details";
 import { OrderTotals } from "@/components/commerce/order-totals";
+import { BackLink } from "@/components/ui/back-link";
 import { PRODUCT_STATUS } from "@/constants/catalog";
 import { calculateOrderTotals, getFreeShippingNote } from "@/constants/commerce";
 import { SUPPORT_EMAIL } from "@/constants/site";
@@ -13,6 +14,7 @@ import { accountApi } from "@/lib/api/account";
 import { orderService } from "@/lib/api/orders";
 import { paymentService } from "@/lib/api/payments";
 import { createIdempotencyKey } from "@/lib/idempotency";
+import { readOrderReceipt } from "@/lib/order-receipt-cookie";
 import { resolveAndPruneCart } from "@/lib/resolve-cart";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { getShopperUser } from "@/lib/session";
@@ -39,12 +41,33 @@ async function checkoutPrefill() {
   };
 }
 
-export default async function CheckoutPage() {
-  const [{ items, products }, commerce, payments, prefill] = await Promise.all([
+/** Delivery details of the card order this browser just went back from, so they are not typed twice. */
+async function returnedOrderDetails(orderNumber: string | string[] | undefined) {
+  const receipt = typeof orderNumber === "string" ? await readOrderReceipt() : null;
+  if (!receipt || receipt.orderNumber !== orderNumber) {
+    return undefined;
+  }
+  const order = await orderService.lookupGuest(receipt.orderNumber, receipt.email).catch(() => null);
+  if (order?.paymentStatus !== "canceled") {
+    return undefined;
+  }
+  return {
+    fullName: order.customer,
+    email: order.email,
+    phone: order.phone,
+    ...order.shipping,
+    ...(order.promoCode ? { promoCode: order.promoCode } : {}),
+  };
+}
+
+export default async function CheckoutPage({ searchParams }: { searchParams: Promise<{ order?: string | string[] }> }) {
+  const { order: returnedOrder } = await searchParams;
+  const [{ items, products }, commerce, payments, saved, returned] = await Promise.all([
     resolveAndPruneCart(),
     orderService.getCommerceSettings(),
     paymentService.config(),
     checkoutPrefill(),
+    returnedOrderDetails(returnedOrder),
   ]);
   if (items.length === 0) {
     redirect("/cart");
@@ -74,6 +97,7 @@ export default async function CheckoutPage() {
   return (
     <div className="checkout-page">
       <div className="mx-auto max-w-[1600px] px-6 md:px-20">
+        <BackLink href="/cart" label="Back to bag" />
         <header className="section-intro checkout-intro">
           <span className="section-intro-eyebrow">Checkout</span>
           <h1 className="section-intro-title">Complete Your Order</h1>
@@ -85,7 +109,7 @@ export default async function CheckoutPage() {
                 ? " by card."
                 : ": cash when your order arrives."}
           </p>
-          {prefill ? null : (
+          {saved ? null : (
             <p className="checkout-signin-note">
               Have an account?{" "}
               <Link href="/account/login?next=/checkout" className="checkout-note-link">
@@ -99,7 +123,7 @@ export default async function CheckoutPage() {
           <CheckoutForm
             idempotencyKey={createIdempotencyKey()}
             methods={{ card: payments.cardEnabled, cod: payments.codEnabled }}
-            prefill={prefill}
+            prefill={returned ?? saved}
           />
           <aside className="checkout-summary">
             <p className="checkout-summary-title">Order Summary</p>

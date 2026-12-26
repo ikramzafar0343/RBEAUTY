@@ -72,6 +72,7 @@ const env = {
   PG_LOCK_TIMEOUT_MS: "3000",
   HMAC_SIGNING_SECRET: "integration-test-hmac-secret-0123456789abcdef",
   SESSION_SECRET: "integration-test-session-secret-0123456789abcdef",
+  SECRETS_ENCRYPTION_KEY: "0123456789abcdef".repeat(4),
   SESSION_TTL_SECONDS: "3600",
   NONCE_TTL_SECONDS: "600",
   HMAC_TIMESTAMP_WINDOW_SECONDS: "300",

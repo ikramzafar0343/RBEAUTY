@@ -28,6 +28,9 @@ export type RefundRow = {
   created_at: Date;
 };
 
+/** Marks an attempt that needs a person: Stripe charged a different amount than the order. */
+export const AMOUNT_MISMATCH_ERROR = "Amount mismatch with Stripe";
+
 const ATTEMPT_COLUMNS = `id, sales_order_id, provider_intent_id, amount_minor, currency, status, last_error, expires_at, created_at`;
 const REFUND_COLUMNS = `id, sales_order_id, payment_attempt_id, request_key, provider_refund_id, amount_minor, reason, status,
   last_error, created_at`;
@@ -90,13 +93,20 @@ export class PaymentRepository {
     );
   }
 
-  /** Open attempts that need a server-side look (abandoned, or no webhook arrived yet). */
+  /**
+   * Open attempts that need a server-side look (abandoned, or no webhook arrived yet). A declined card
+   * ("failed") stays open: the customer can try again until the payment window ends.
+   */
   async listAttemptsToReconcile(olderThan: Date, limit: number, client?: PoolClient): Promise<PaymentAttemptRow[]> {
     const result = await query<PaymentAttemptRow>(
       `SELECT ${ATTEMPT_COLUMNS} FROM payment_attempt
-       WHERE status IN ('created', 'requires_action', 'processing') AND (expires_at <= now() OR created_at <= $1)
+       WHERE (status IN ('created', 'requires_action', 'processing')
+           OR (status = 'failed' AND last_error IS DISTINCT FROM $3 AND EXISTS (
+             SELECT 1 FROM sales_order o
+             WHERE o.id = payment_attempt.sales_order_id AND o.payment_status IN ('awaiting_payment', 'processing'))))
+         AND (expires_at <= now() OR created_at <= $1)
        ORDER BY created_at ASC LIMIT $2`,
-      [olderThan, limit],
+      [olderThan, limit, AMOUNT_MISMATCH_ERROR],
       client,
     );
     return result.rows;

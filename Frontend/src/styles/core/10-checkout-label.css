@@ -77,6 +77,10 @@
     @apply mt-3 w-full justify-center px-6 py-3.5 text-[10px] tracking-[0.22em];
   }
 
+  .checkout-cancel {
+    @apply w-full justify-center px-6 py-3.5 text-[10px] tracking-[0.22em] disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
   .checkout-summary {
     @apply border border-brand-border bg-brand-white p-5 md:p-6 lg:sticky lg:top-28;
   }

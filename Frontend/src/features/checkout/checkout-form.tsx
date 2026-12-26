@@ -56,8 +56,8 @@ export function CheckoutForm({
 }: {
   idempotencyKey: string;
   methods: { card: boolean; cod: boolean };
-  /** A signed-in shopper's name, email and default address; what they typed wins after a failed submit. */
-  prefill?: Partial<Record<"fullName" | "email" | "phone" | "address" | "city" | "postalCode", string>> | undefined;
+  /** A signed-in shopper's saved details, or those of the order they came back from; what they typed wins after a failed submit. */
+  prefill?: Partial<Record<"fullName" | "email" | "phone" | "address" | "city" | "postalCode" | "promoCode", string>> | undefined;
 }) {
   const [intentKey] = useState(idempotencyKey);
   const [method, setMethod] = useState<CheckoutPaymentMethod>(methods.card ? "online" : "cod");

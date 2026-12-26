@@ -190,6 +190,11 @@
     @apply bg-brand-bg min-h-[70vh] pb-16 pt-32 md:pb-20 md:pt-36;
   }
 
+  .back-link {
+    @apply mb-6 inline-flex min-h-11 items-center gap-2 text-sm text-text-sub transition-colors hover:text-brand-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-primary disabled:cursor-not-allowed disabled:opacity-50;
+    font-family: var(--font-ui);
+  }
+
   .section-intro {
     @apply mb-10 w-full md:mb-14;
   }

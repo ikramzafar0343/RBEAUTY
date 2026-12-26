@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 import type { PoolClient } from "pg";
 
 import { ORDER_STATUS, PAYMENT_METHODS, PAYMENT_STATUS } from "@/constants/order-status";
@@ -7,13 +9,14 @@ import { withTransaction } from "@/server/database/query";
 import { orderQueries } from "@/server/database/repositories/order/order.queries";
 import { orderRepository } from "@/server/database/repositories/order/order.repository";
 import { outboxRepository } from "@/server/database/repositories/outbox/outbox.repository";
-import { type PaymentAttemptRow,paymentRepository } from "@/server/database/repositories/payment/payment.repository";
+import { AMOUNT_MISMATCH_ERROR, type PaymentAttemptRow, paymentRepository } from "@/server/database/repositories/payment/payment.repository";
 import { orderPlacedNotifications } from "@/server/notifications/order-notifications";
-import { stripeApi, type StripePaymentIntent, StripeUnknownOutcomeError } from "@/server/payments/stripe-client";
+import { stripeApi, StripeApiError, type StripePaymentIntent, StripeUnknownOutcomeError } from "@/server/payments/stripe-client";
 import { releaseOrderStock } from "@/server/services/orders/order.service";
 import { paymentSettingsService } from "@/server/services/payments/payment-settings.service";
 import { storefrontService } from "@/server/services/storefront/storefront.service";
 import { ERROR_CODES } from "@/types/api";
+import type { OrderRecord } from "@/types/order";
 
 export type CardPaymentSession = {
   readonly orderNumber: string;
@@ -26,6 +29,8 @@ export type CardPaymentSession = {
 };
 
 const OPEN_ORDER_PAYMENT = new Set<string>([PAYMENT_STATUS.AWAITING_PAYMENT, PAYMENT_STATUS.PROCESSING]);
+/** Stripe states in which nothing was charged and the PaymentIntent can still be canceled. */
+const UNPAID_INTENT = new Set<string>(["requires_payment_method", "requires_action", "requires_confirmation"]);
 
 function attemptStatusFor(intent: StripePaymentIntent): string {
   switch (intent.status) {
@@ -86,7 +91,7 @@ export async function applyPaymentIntent(intent: StripePaymentIntent): Promise<v
       if (intent.status === "succeeded") {
         if (intent.amount_received !== Number(attempt.amount_minor) || intent.currency.toUpperCase() !== attempt.currency) {
           logger.error({ intentId: intent.id, orderId: order.id }, "Stripe amount/currency differs from the order; not marked paid");
-          await paymentRepository.setAttemptStatus(attempt.id, "failed", "Amount mismatch with Stripe", client);
+          await paymentRepository.setAttemptStatus(attempt.id, "failed", AMOUNT_MISMATCH_ERROR, client);
           return;
         }
         if (order.status === ORDER_STATUS.CANCELLED) {
@@ -126,6 +131,42 @@ async function intentFor(attempt: PaymentAttemptRow, order: { id: string; orderN
   return intent;
 }
 
+/** Turns "Stripe did not answer" into a retryable 503; the order keeps its current state. */
+async function withStripeAnswer<T>(work: () => Promise<T>): Promise<T> {
+  try {
+    return await work();
+  } catch (error) {
+    if (error instanceof StripeUnknownOutcomeError) {
+      throw new AppError("The payment service is slow to answer. Please try again.", 503, ERROR_CODES.SERVICE_UNAVAILABLE, [], 5);
+    }
+    throw error;
+  }
+}
+
+/**
+ * Cancels an unpaid PaymentIntent. If the customer paid in the same moment, returns that state instead.
+ * Canceling the same intent again is harmless, so each call has its own key: Stripe replays the stored
+ * answer of a reused key, which would repeat one temporary failure for a day.
+ */
+async function cancelIntent(intent: StripePaymentIntent, secretKey: string): Promise<StripePaymentIntent> {
+  if (!UNPAID_INTENT.has(intent.status)) {
+    return intent;
+  }
+  try {
+    return await stripeApi.cancelPaymentIntent(secretKey, intent.id, `cancel-${randomUUID()}`);
+  } catch (error) {
+    if (!(error instanceof StripeApiError)) {
+      throw error;
+    }
+    const latest = await stripeApi.retrievePaymentIntent(secretKey, intent.id);
+    if (UNPAID_INTENT.has(latest.status)) {
+      // 409: another request is changing this intent right now.
+      throw error.status === 409 ? new StripeUnknownOutcomeError(error.message) : error;
+    }
+    return latest;
+  }
+}
+
 export const cardPaymentService = {
   /**
    * Payment session for the checkout page. The caller proves ownership with order number + email
@@ -145,21 +186,40 @@ export const cardPaymentService = {
       throw new Error(`Card order ${order.orderNumber} has no payment attempt`);
     }
     const [secretKey, config] = await Promise.all([paymentSettingsService.secretKey(), paymentSettingsService.publicConfig()]);
-    let intent: StripePaymentIntent;
-    try {
-      intent = await intentFor(attempt, order, secretKey);
-    } catch (error) {
-      if (error instanceof StripeUnknownOutcomeError) {
-        throw new AppError("The payment service is slow to answer. Please try again.", 503, ERROR_CODES.SERVICE_UNAVAILABLE, [], 5);
-      }
-      throw error;
-    }
+    const intent = await withStripeAnswer(() => intentFor(attempt, order, secretKey));
     if (intent.status === "succeeded" || intent.status === "processing" || intent.status === "canceled") {
       await applyPaymentIntent(intent);
       const latest = await orderQueries.findById(order.id);
       return { ...base, paymentStatus: latest?.paymentStatus ?? order.paymentStatus, clientSecret: null, publishableKey: null };
     }
     return { ...base, paymentStatus: order.paymentStatus, clientSecret: intent.client_secret, publishableKey: config.publishableKey };
+  },
+
+  /**
+   * The customer leaves the card step: cancels the PaymentIntent at Stripe first, so it can no longer
+   * be charged, then the order, and returns the stock. Repeat calls change nothing. An order that is
+   * already paid (or being charged) is returned as it is.
+   */
+  async cancel(orderNumber: string, email: string): Promise<OrderRecord> {
+    const order = await orderQueries.findByEmailAndNumber(orderNumber, email);
+    if (!order || order.paymentMethod !== PAYMENT_METHODS.ONLINE) {
+      throw AppError.notFound("Order not found");
+    }
+    if (!OPEN_ORDER_PAYMENT.has(order.paymentStatus)) {
+      return order;
+    }
+    const attempt = await paymentRepository.findAttemptByOrder(order.id);
+    if (!attempt) {
+      throw new Error(`Card order ${order.orderNumber} has no payment attempt`);
+    }
+    const secretKey = await paymentSettingsService.secretKey();
+    const intent = await withStripeAnswer(async () => cancelIntent(await intentFor(attempt, order, secretKey), secretKey));
+    await applyPaymentIntent(intent);
+    const latest = await orderQueries.findById(order.id);
+    if (!latest) {
+      throw AppError.notFound("Order not found");
+    }
+    return latest;
   },
 
   /**
@@ -185,13 +245,17 @@ export const cardPaymentService = {
         }
         continue;
       }
-      let intent = await stripeApi.retrievePaymentIntent(secretKey, attempt.provider_intent_id);
-      const unpaid = intent.status === "requires_payment_method" || intent.status === "requires_action" || intent.status === "requires_confirmation";
-      if (expired && unpaid) {
-        intent = await stripeApi.cancelPaymentIntent(secretKey, intent.id, `cancel-${attempt.id}`);
-        canceled += 1;
+      // One failing attempt must not keep the others from expiring.
+      try {
+        let intent = await stripeApi.retrievePaymentIntent(secretKey, attempt.provider_intent_id);
+        if (expired && UNPAID_INTENT.has(intent.status)) {
+          intent = await cancelIntent(intent, secretKey);
+          canceled += intent.status === "canceled" ? 1 : 0;
+        }
+        await applyPaymentIntent(intent);
+      } catch (error) {
+        logger.error({ err: error, attemptId: attempt.id }, "Payment attempt could not be reconciled; it is tried again next run");
       }
-      await applyPaymentIntent(intent);
     }
     return { checked: attempts.length, canceled };
   },

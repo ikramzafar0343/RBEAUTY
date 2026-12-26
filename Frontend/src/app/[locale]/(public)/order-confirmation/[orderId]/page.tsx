@@ -5,20 +5,23 @@ import { notFound } from "next/navigation";
 import { IconShield, IconTruck } from "@/components/icons/icons";
 import { brandName } from "@/constants/brand";
 import { formatSupportContactsLine, SUPPORT_CONTACTS, SUPPORT_EMAIL } from "@/constants/site";
+import { ReturnItemsButton } from "@/features/checkout/return-items-button";
 import { OrderSummary } from "@/features/orders/order-summary";
 import { PaymentStatusPoller } from "@/features/orders/payment-status-poller";
 import { orderService } from "@/lib/api/orders";
 import { orderNumberSchema } from "@/lib/api/path";
 import { paymentService } from "@/lib/api/payments";
 import { AppError } from "@/lib/app-error";
+import { readCart } from "@/lib/cart-cookie";
+import { sameCartLine } from "@/lib/cart-line";
 import { readOrderReceipt } from "@/lib/order-receipt-cookie";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { getStorefront } from "@/lib/storefront";
 import type { OrderRecord } from "@/types/order";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Order confirmed",
-  description: "Your order is confirmed.",
+  title: "Your order",
+  description: "The status of your order.",
   path: "/order-confirmation",
   index: false,
 });
@@ -69,34 +72,44 @@ export default async function OrderConfirmationPage({ params }: { params: Promis
   const storefront = await getStorefront();
   const card = order.paymentMethod === "online";
   const paid = order.paymentStatus === "paid";
+  const cancelled = order.paymentStatus === "canceled";
+  const bag = cancelled ? (await readCart()).items : [];
+  const itemsInBag = cancelled && order.items.every((item) => bag.some((line) => sameCartLine(line, item)));
   const pending = order.paymentStatus === "awaiting_payment" || order.paymentStatus === "processing";
   const supportDisplay = formatSupportContactsLine();
   const whatsappHref = `https://wa.me/${SUPPORT_CONTACTS[0]!.digits}?text=${encodeURIComponent(
-    `Assalam o Alaikum ${brandName}, I just placed order ${order.orderNumber}. Please confirm.`,
+    cancelled
+      ? `Assalam o Alaikum ${brandName}, I have a question about my cancelled order ${order.orderNumber}.`
+      : `Assalam o Alaikum ${brandName}, I just placed order ${order.orderNumber}. Please confirm.`,
   )}`;
   return (
     <div className="order-confirmation-page">
       <div className="mx-auto max-w-[42rem] px-6 md:px-20">
         <header className="order-confirmation-hero">
-          <span className="order-confirmation-eyebrow">{card && !paid ? "Order Received" : "Order Confirmed"}</span>
-          <h1 className="order-confirmation-title">Thank You For Your Order</h1>
-          <p className="order-confirmation-lead">
-            We have your order for <span className="order-confirmation-email">{order.email}</span>
-            {order.phone ? (
-              <>
-                {" "}
-                and will reach you on <span className="order-confirmation-email">{order.phone}</span>
-              </>
-            ) : null}
-            .{" "}
-            {card
-              ? paid
-                ? "Your card payment is confirmed."
-                : order.paymentStatus === "canceled"
-                  ? "The card payment was not completed, so this order was cancelled. Nothing was charged."
+          <span className="order-confirmation-eyebrow">{cancelled ? "Order Cancelled" : card && !paid ? "Order Received" : "Order Confirmed"}</span>
+          <h1 className="order-confirmation-title">{cancelled ? "Your Order Was Cancelled" : "Thank You For Your Order"}</h1>
+          {cancelled ? (
+            <p className="order-confirmation-lead">
+              The card payment was not completed and nothing was charged.
+              {itemsInBag ? " Your items are waiting in your bag." : null}
+            </p>
+          ) : (
+            <p className="order-confirmation-lead">
+              We have your order for <span className="order-confirmation-email">{order.email}</span>
+              {order.phone ? (
+                <>
+                  {" "}
+                  and will reach you on <span className="order-confirmation-email">{order.phone}</span>
+                </>
+              ) : null}
+              .{" "}
+              {card
+                ? paid
+                  ? "Your card payment is confirmed."
                   : null
-              : "Pay the courier in cash when it arrives."}
-          </p>
+                : "Pay the courier in cash when it arrives."}
+            </p>
+          )}
           {card && pending ? (
             <>
               <PaymentStatusPoller />
@@ -111,7 +124,7 @@ export default async function OrderConfirmationPage({ params }: { params: Promis
             </>
           ) : null}
           <p className="order-confirmation-lead">
-            A confirmation is sent to your WhatsApp and email when messaging is enabled. Need help? WhatsApp us on{" "}
+            {cancelled ? null : "A confirmation is sent to your WhatsApp and email when messaging is enabled. "}Need help? WhatsApp us on{" "}
             <a href={whatsappHref} className="order-confirmation-email" target="_blank" rel="noreferrer">
               {supportDisplay}
             </a>
@@ -128,26 +141,39 @@ export default async function OrderConfirmationPage({ params }: { params: Promis
           <p className="order-confirmation-fallback-id">{order.orderNumber}</p>
           <OrderSummary order={order} currency={order.currency || storefront.commerce.currency} />
         </div>
-        <div className="order-confirmation-assurance">
-          <div className="order-confirmation-assurance-item">
-            <IconTruck />
-            <span>Tracked delivery</span>
+        {cancelled ? null : (
+          <div className="order-confirmation-assurance">
+            <div className="order-confirmation-assurance-item">
+              <IconTruck />
+              <span>Tracked delivery</span>
+            </div>
+            <div className="order-confirmation-assurance-item">
+              <IconShield />
+              <span>{card ? "Secure card payment" : "Cash on delivery"}</span>
+            </div>
           </div>
-          <div className="order-confirmation-assurance-item">
-            <IconShield />
-            <span>{card ? "Secure card payment" : "Cash on delivery"}</span>
-          </div>
-        </div>
+        )}
         <div className="order-confirmation-actions no-print">
-          <a href={whatsappHref} className="luxury-button-solid" target="_blank" rel="noreferrer">
-            WhatsApp {brandName}
-          </a>
+          {itemsInBag ? (
+            <Link href="/cart" className="luxury-button-solid">
+              Go to your bag
+            </Link>
+          ) : cancelled ? (
+            <ReturnItemsButton orderNumber={order.orderNumber} />
+          ) : null}
+          {cancelled ? null : (
+            <a href={whatsappHref} className="luxury-button-solid" target="_blank" rel="noreferrer">
+              WhatsApp {brandName}
+            </a>
+          )}
           <Link href="/collections/all" className="luxury-button-outline">
             Continue Shopping
           </Link>
-          <Link href="/orders/lookup" className="luxury-button-outline">
-            Track later
-          </Link>
+          {cancelled ? null : (
+            <Link href="/orders/lookup" className="luxury-button-outline">
+              Track later
+            </Link>
+          )}
         </div>
       </div>
     </div>

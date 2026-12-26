@@ -1,8 +1,10 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { type FormEvent, useEffect, useRef, useState } from "react";
+import { unstable_rethrow, useRouter } from "next/navigation";
+import { type FormEvent, useEffect, useRef, useState, useTransition } from "react";
 
+import { IconArrowLeft } from "@/components/icons/icons";
+import { leaveCardPaymentAction } from "@/features/checkout/leave-card-payment-action";
 import { loadStripe, type StripeElements, type StripeInstance } from "@/features/checkout/stripe-js";
 
 type Status = "loading" | "ready" | "paying" | "error";
@@ -27,6 +29,7 @@ export function CardPaymentForm({
   const stripeRef = useRef<{ stripe: StripeInstance; elements: StripeElements } | null>(null);
   const [status, setStatus] = useState<Status>("loading");
   const [message, setMessage] = useState<string | null>(null);
+  const [leaving, startLeaving] = useTransition();
   const confirmationPath = `/order-confirmation/${encodeURIComponent(orderNumber)}`;
 
   useEffect(() => {
@@ -70,7 +73,7 @@ export function CardPaymentForm({
   const pay = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const current = stripeRef.current;
-    if (!current || status === "paying") {
+    if (!current || status === "paying" || leaving) {
       return;
     }
     setStatus("paying");
@@ -94,24 +97,49 @@ export function CardPaymentForm({
     router.replace(confirmationPath);
   };
 
+  const leave = (destination: "checkout" | "cancelled") => {
+    setMessage(null);
+    startLeaving(async () => {
+      try {
+        setMessage((await leaveCardPaymentAction(orderNumber, destination)).error);
+      } catch (error) {
+        unstable_rethrow(error);
+        setMessage("We could not cancel the order. Check your connection and try again.");
+      }
+    });
+  };
+  const locked = leaving || status === "paying";
+
   return (
-    <form className="checkout-card-step" onSubmit={pay} aria-busy={status === "loading" || status === "paying"}>
-      <div ref={mountRef} className="checkout-card-element" />
-      {status === "loading" ? <p className="checkout-card-status">Loading secure card form…</p> : null}
-      {message ? (
-        <p className="auth-form-error" role="alert">
-          {message}
-        </p>
-      ) : null}
-      <button
-        type="submit"
-        className="luxury-button-solid checkout-submit"
-        disabled={status !== "ready"}
-        aria-disabled={status !== "ready"}
-      >
-        {status === "paying" ? "Processing payment…" : `Pay ${amountLabel}`}
+    <>
+      <button type="button" className="back-link" onClick={() => leave("checkout")} disabled={locked}>
+        <IconArrowLeft />
+        Back to checkout
       </button>
-      <p className="checkout-card-status">Payments are processed by Stripe. Your card details never reach our servers.</p>
-    </form>
+      <form className="checkout-card-step" onSubmit={pay} aria-busy={status === "loading" || locked}>
+        <div ref={mountRef} className="checkout-card-element" />
+        {status === "loading" ? <p className="checkout-card-status">Loading secure card form…</p> : null}
+        {message ? (
+          <p className="auth-form-error" role="alert">
+            {message}
+          </p>
+        ) : null}
+        <button
+          type="submit"
+          className="luxury-button-solid checkout-submit"
+          disabled={status !== "ready" || leaving}
+          aria-disabled={status !== "ready" || leaving}
+        >
+          {status === "paying" ? "Processing payment…" : `Pay ${amountLabel}`}
+        </button>
+        <button type="button" className="luxury-button-outline checkout-cancel" onClick={() => leave("cancelled")} disabled={locked}>
+          {leaving ? "Cancelling order…" : "Cancel order"}
+        </button>
+        <p className="checkout-card-status">
+          Going back or cancelling releases this order and returns your items to your bag. Nothing is charged.
+        </p>
+        <p className="checkout-card-status">Payments are processed by Stripe. Your card details never reach our servers.</p>
+      </form>
+    </>
   );
 }
