@@ -46,22 +46,23 @@ export function supportWhatsAppUrl(prefill?: string): string {
   return `${SUPPORT_WHATSAPP_URL}?text=${encodeURIComponent(prefill.trim())}`;
 }
 
-/** Normalize PK / international phones to WhatsApp digits (country code, no +). */
+/**
+ * WhatsApp digits (country code, no +) or null when the country is not clear. Numbers without a
+ * country code are read as US numbers; international ones need "+", "00" or 12 to 15 digits.
+ */
 export function toWhatsAppDigits(phone: string): string | null {
   const digits = phone.replace(/\D/g, "");
-  if (digits.length < 10) {
-    return null;
+  if (phone.trim().startsWith("+")) {
+    const valid = digits.startsWith("1") ? digits.length === 11 : digits.length >= 8 && digits.length <= 15;
+    return valid && !digits.startsWith("0") ? digits : null;
   }
-  if (digits.startsWith("92") && digits.length >= 12) {
-    return digits.slice(0, 12);
+  if (digits.startsWith("00")) {
+    return toWhatsAppDigits(`+${digits.slice(2)}`);
   }
-  if (digits.startsWith("0") && digits.length === 11) {
-    return `92${digits.slice(1)}`;
+  if (/^1?[2-9]\d{9}$/.test(digits)) {
+    return digits.length === 10 ? `1${digits}` : digits;
   }
-  if (digits.length === 10 && digits.startsWith("3")) {
-    return `92${digits}`;
-  }
-  return digits;
+  return /^[2-9]\d{11,14}$/.test(digits) ? digits : null;
 }
 
 export function resolveSupportPhoneDigits(phone?: string | null): string {

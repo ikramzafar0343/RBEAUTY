@@ -87,22 +87,10 @@ export function formatMoney(amount: number, currency: string = DEFAULT_COMMERCE_
 /** Loosely-typed settings from storage or a partial admin payload. */
 export type CommerceSettingsInput = { readonly [K in keyof CommerceSettings]?: CommerceSettings[K] | undefined };
 
+/** Fills in missing settings. Saved values are never replaced. */
 export function resolveCommerceSettings(settings: CommerceSettingsInput = {}): CommerceSettings {
-  const currencyRaw = String(settings.currency ?? "").trim().toUpperCase();
-  const fee = Number(settings.standardShippingFee);
-  const threshold = Number(settings.freeShippingThreshold);
-  // Migrate legacy US-store defaults (USD / $15 / $150) to Pakistan market PKR.
-  const legacyUsDefaults =
-    currencyRaw === "USD" &&
-    (Number.isFinite(fee) ? fee : 15) === 15 &&
-    (Number.isFinite(threshold) ? threshold : 150) === 150;
-
-  if (legacyUsDefaults || !currencyRaw) {
-    return { ...DEFAULT_COMMERCE_SETTINGS };
-  }
-
   return {
-    currency: normalizeCurrency(settings.currency ?? DEFAULT_COMMERCE_SETTINGS.currency),
+    currency: normalizeCurrency(settings.currency),
     standardShippingFee: Number(
       settings.standardShippingFee ?? DEFAULT_COMMERCE_SETTINGS.standardShippingFee,
     ),
