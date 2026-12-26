@@ -5,6 +5,7 @@ import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
 
 import { checkoutAction, type CheckoutActionState } from "@/features/checkout/actions";
+import { type CheckoutPaymentMethod, PaymentMethodOptions } from "@/features/checkout/payment-method-options";
 
 type State = CheckoutActionState;
 
@@ -59,7 +60,7 @@ export function CheckoutForm({
   prefill?: Partial<Record<"fullName" | "email" | "phone" | "address" | "city" | "postalCode", string>> | undefined;
 }) {
   const [intentKey] = useState(idempotencyKey);
-  const [method, setMethod] = useState<"online" | "cod">(methods.card ? "online" : "cod");
+  const [method, setMethod] = useState<CheckoutPaymentMethod>(methods.card ? "online" : "cod");
   const [state, action] = useActionState(async (_prev: State, formData: FormData) => {
     return checkoutAction(formData);
   }, {});
@@ -197,33 +198,7 @@ export function CheckoutForm({
             aria-describedby={fields.promoCode ? "promoCode-error" : undefined}
           />
         </Field>
-        <fieldset className="checkout-payment-methods mt-4">
-          <legend className="checkout-label">How do you want to pay?</legend>
-          {methods.card ? (
-            <label className="checkout-payment-option">
-              <input
-                type="radio"
-                name="paymentMethod"
-                value="online"
-                checked={method === "online"}
-                onChange={() => setMethod("online")}
-              />
-              <span>Card — pay securely by card in USD on the next step (powered by Stripe).</span>
-            </label>
-          ) : null}
-          {methods.cod ? (
-            <label className="checkout-payment-option">
-              <input
-                type="radio"
-                name="paymentMethod"
-                value="cod"
-                checked={method === "cod"}
-                onChange={() => setMethod("cod")}
-              />
-              <span>Cash on delivery — pay the courier when your order arrives. No card is charged online.</span>
-            </label>
-          ) : null}
-        </fieldset>
+        <PaymentMethodOptions methods={methods} selected={method} onSelect={setMethod} />
         {state.error ? (
           <p className="auth-form-error mt-3" role="alert">
             {state.error}

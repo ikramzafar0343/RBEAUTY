@@ -15,12 +15,41 @@
   }
 
   .checkout-payment-option {
-    @apply flex cursor-pointer items-center gap-3 border border-brand-border px-4 py-3 text-sm text-brand-primary transition-colors has-[:checked]:border-brand-primary;
+    @apply grid cursor-pointer grid-cols-[auto_auto_1fr] items-center gap-x-4 gap-y-3 border border-brand-border bg-brand-white p-4 text-brand-primary transition-colors hover:border-brand-secondary has-[:checked]:border-brand-primary has-[:checked]:shadow-[inset_0_0_0_1px_var(--color-brand-primary)] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand-primary sm:grid-cols-[auto_auto_1fr_auto];
     font-family: var(--font-ui);
   }
 
   .checkout-payment-option input {
+    @apply size-4 outline-none;
     accent-color: var(--color-brand-primary);
+  }
+
+  .checkout-payment-icon {
+    @apply grid size-11 place-items-center bg-brand-blush text-brand-primary transition-colors;
+  }
+
+  .checkout-payment-option:has(:checked) .checkout-payment-icon {
+    @apply bg-brand-primary text-brand-white;
+  }
+
+  .checkout-payment-text {
+    @apply flex min-w-0 flex-col gap-0.5;
+  }
+
+  .checkout-payment-title {
+    @apply text-base font-semibold leading-snug;
+  }
+
+  .checkout-payment-description {
+    @apply text-sm leading-snug text-text-sub;
+  }
+
+  .checkout-payment-marks {
+    @apply col-start-3 flex items-center gap-3 sm:col-start-4;
+  }
+
+  .checkout-payment-marks svg {
+    @apply size-7;
   }
 
   .checkout-payment-methods {
