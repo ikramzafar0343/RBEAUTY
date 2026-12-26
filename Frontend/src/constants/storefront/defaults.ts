@@ -257,7 +257,7 @@ export const DEFAULT_STOREFRONT_CONTENT: StorefrontContent = {
     "",
     "Your craft. Your station. Your edge.",
   ].join("\n"),
-  contactLead: `Questions about an order or a product? Email ${SUPPORT_EMAIL} or WhatsApp us — we are here to help.`,
+  contactLead: `Questions about an order or a product? Email ${SUPPORT_EMAIL} or use the form below.`,
   supportPhone: SUPPORT_PHONE,
   supportAddress: "",
   authLoginSrc: AUTH_BANNERS.login.src,

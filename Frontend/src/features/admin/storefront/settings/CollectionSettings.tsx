@@ -154,7 +154,7 @@ export function MatchingLooksSettings({ document, setContent, productOptions }: 
     >
       {looks.length === 0 ? (
         <p className="rounded-[10px] border border-dashed border-(--a-border-strong) px-4 py-6 text-center text-[13px] text-(--a-fg-2)">
-          No looks yet. Add one to feature a complete outfit.
+          No looks yet. Add one to feature a complete set.
         </p>
       ) : (
         <div className="flex flex-col gap-2.5">

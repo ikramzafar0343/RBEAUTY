@@ -147,7 +147,7 @@ export const EDITOR_SECTIONS: readonly EditorSection[] = [
   {
     id: "matchingLooks",
     label: "Matching looks",
-    description: "Curated outfits built from your products.",
+    description: "Sets built from your products.",
     icon: "shirt",
     group: "site",
   },

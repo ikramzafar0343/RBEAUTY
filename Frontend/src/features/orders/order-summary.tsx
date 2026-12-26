@@ -20,7 +20,7 @@ export function OrderSummary({
           <li key={`${item.name}-${index}`}>
             {item.name}
             {item.size ? ` · ${item.size}` : ""}
-            {item.color ? ` · ${item.color}` : ""} × {item.quantity} — {formatMoney(item.price, moneyCurrency)}
+            {item.color ? ` · ${item.color}` : ""} × {item.quantity} — {formatMoney(item.price * item.quantity, moneyCurrency)}
           </li>
         ))}
       </ul>

@@ -13,7 +13,7 @@ CREATE OR REPLACE FUNCTION pg_temp.current_default(line text) RETURNS text LANGU
       ('Contemporary menswear with clean silhouettes, considered details and versatile combinations you can make your own — sharp on their own, and even better as a complete look.',
        'Clippers, shears, styling products and kits chosen for real shop work — dependable on their own, and even better set up together at your station.'),
       ('Questions about an order or a product? Email sales@rbeauty.store or WhatsApp us — we are here to help.',
-       'Questions about an order or a product? Email sales@rbeautyusa.com or WhatsApp us — we are here to help.'),
+       'Questions about an order or a product? Email sales@rbeautyusa.com or use the form below.'),
       ('Clear product specs, cash on delivery, and delivery across Pakistan.',
        'Clear product specs, simple checkout, and delivery across the United States.'),
       ('RBEAUTY offers clippers and trimmers, shears and scissors, styling products, tools and accessories, and curated barber kits for professionals and serious groomers in Pakistan.',

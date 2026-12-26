@@ -42,7 +42,7 @@ export function DetailsSection({ draft, errors, update }: ProductSectionProps) {
             onChange={(event) => update("detail", event.target.value)}
             maxLength={20_000}
             className="min-h-36"
-            placeholder="Fabric, cut, occasion — what makes this piece worth buying."
+            placeholder="What it does, who it is for and what makes it worth buying."
           />
         </Field>
         <Field label="Highlights" htmlFor="product-highlights" optional hint="Short bullet points shown near the price.">

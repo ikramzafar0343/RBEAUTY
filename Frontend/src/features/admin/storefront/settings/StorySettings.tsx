@@ -24,7 +24,7 @@ const WHY_BACKDROP_COPY: BackdropCopy = {
 
 const FEATURE_ICONS = [
   { value: "stitch", label: "Stitch" },
-  { value: "leather", label: "Fabric" },
+  { value: "leather", label: "Material" },
   { value: "shield", label: "Shield" },
   { value: "truck", label: "Delivery" },
 ];

@@ -211,7 +211,7 @@ export const HOME_FAQ = [
     id: "contact",
     question: `How can I contact ${brandName}?`,
     answer:
-      "Reach us through the Contact page or WhatsApp for questions about orders or products. Guest orders can also be looked up at Order Lookup with your email and order number.",
+      "Reach us through the Contact page for questions about orders or products. Guest orders can also be looked up at Order Lookup with your email and order number.",
   },
   {
     id: "tracking",

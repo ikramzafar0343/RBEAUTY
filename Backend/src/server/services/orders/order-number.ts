@@ -5,7 +5,7 @@ const ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
 const RANDOM_CHARS = 6;
 
 /**
- * `MSF-YYMMDD-XXXXXX`: UTC date + 30 bits from the CSPRNG (~1.07e9 numbers per day). Uniqueness
+ * `RB-YYMMDD-XXXXXX`: UTC date + 30 bits from the CSPRNG (~1.07e9 numbers per day). Uniqueness
  * is still enforced by the database; callers retry on the (rare) collision.
  */
 export function generateOrderNumber(now: Date = new Date()): string {
@@ -14,5 +14,5 @@ export function generateOrderNumber(now: Date = new Date()): string {
   for (let index = 0; index < RANDOM_CHARS; index += 1) {
     suffix += ALPHABET[randomInt(ALPHABET.length)];
   }
-  return `MSF-${date}-${suffix}`;
+  return `RB-${date}-${suffix}`;
 }

@@ -229,7 +229,7 @@ export async function answerCustomer(text: string, deps: AssistantDeps): Promise
     return {
       kind: "answer",
       intent: "order_status",
-      body: "I can check that. Please send your order number (for example MSF-261211-ABC123) and the email you used at checkout, in one message.",
+      body: "I can check that. Please send your order number (for example RB-261211-ABC123) and the email you used at checkout, in one message.",
     };
   }
   const finder = await productFinder(text, words, deps);

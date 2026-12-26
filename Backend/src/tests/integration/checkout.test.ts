@@ -68,7 +68,7 @@ describe("checkout (real PostgreSQL)", () => {
     assert.equal(second.replayed, true);
     assert.equal(second.order.id, first.order.id);
     assert.equal(second.order.orderNumber, first.order.orderNumber);
-    assert.match(first.order.orderNumber, /^MSF-\d{6}-[0-9A-HJKMNP-TV-Z]{6}$/);
+    assert.match(first.order.orderNumber, /^RB-\d{6}-[0-9A-HJKMNP-TV-Z]{6}$/);
     assert.equal(await productStock(productId), 7);
   });
 

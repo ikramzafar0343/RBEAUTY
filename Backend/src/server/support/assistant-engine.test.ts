@@ -20,7 +20,7 @@ const deps: AssistantDeps = {
   productsInCategory: async (slug) =>
     slug === "clippers-trimmers" ? [{ id: "p1", title: "Pro Clipper", price: 89, currency: "USD", image: null, inStock: true }] : [],
   lookupOrder: async (orderNumber, email) =>
-    orderNumber === "MSF-261211-ABC123" && email === "a@example.com"
+    orderNumber === "RB-261211-ABC123" && email === "a@example.com"
       ? { orderNumber, status: "shipped", paymentStatus: "paid", trackingNumber: "TRK1", trackingUrl: null }
       : null,
   deliveryText: async () => "Delivery costs $10.",
@@ -37,9 +37,9 @@ describe("support assistant (Layer 1)", () => {
   it("looks up an order only with number + email", async () => {
     const ask = await answerCustomer("where is my order?", deps);
     assert.ok(ask.kind === "answer" && ask.intent === "order_status" && !ask.order);
-    const found = await answerCustomer("MSF-261211-abc123 a@example.com", deps);
+    const found = await answerCustomer("RB-261211-abc123 a@example.com", deps);
     assert.ok(found.kind === "answer" && found.order?.trackingNumber === "TRK1");
-    const wrong = await answerCustomer("MSF-261211-ABC123 b@example.com", deps);
+    const wrong = await answerCustomer("RB-261211-ABC123 b@example.com", deps);
     assert.ok(wrong.kind === "answer" && !wrong.order);
   });
 
@@ -95,6 +95,6 @@ describe("support assistant (Layer 1)", () => {
   });
 
   it("redacts personal data before any AI call", () => {
-    assert.equal(redactPersonalData("I am a@b.com, call +1 (555) 123-4567 about MSF-261211-ABC123"), "I am [email], call [phone] about [order number]");
+    assert.equal(redactPersonalData("I am a@b.com, call +1 (555) 123-4567 about RB-261211-ABC123"), "I am [email], call [phone] about [order number]");
   });
 });

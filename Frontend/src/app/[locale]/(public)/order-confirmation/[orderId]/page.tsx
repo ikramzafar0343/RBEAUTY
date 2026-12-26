@@ -162,7 +162,7 @@ export default async function OrderConfirmationPage({ params }: { params: Promis
             </>
           ) : null}
           <p className="order-confirmation-lead">
-            {cancelled ? null : "A confirmation is sent to your WhatsApp and email when messaging is enabled. "}Need help?{" "}
+            {cancelled ? null : "Keep your order number to track this order. "}Need help?{" "}
             {whatsappHref ? (
               <>
                 WhatsApp us on{" "}
@@ -215,7 +215,7 @@ export default async function OrderConfirmationPage({ params }: { params: Promis
           </Link>
           {cancelled ? null : (
             <Link href="/orders/lookup" className="luxury-button-outline">
-              Track later
+              Track order
             </Link>
           )}
         </div>
