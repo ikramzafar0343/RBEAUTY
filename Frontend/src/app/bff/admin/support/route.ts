@@ -2,12 +2,13 @@ import { z } from "zod";
 
 import { supportAdminApi } from "@/lib/api/support";
 import { errorResponse, jsonResponse } from "@/lib/http/route-response";
+import { searchText } from "@/schemas/common";
 
 const querySchema = z.object({
   id: z.uuid().optional(),
   after: z.uuid().optional(),
   tab: z.enum(["waiting", "mine", "open", "assistant", "resolved"]).default("open"),
-  search: z.string().trim().max(120).default(""),
+  search: z.string().transform((value) => searchText(value, 120)).default(""),
   unread: z.literal("1").optional(),
 });
 

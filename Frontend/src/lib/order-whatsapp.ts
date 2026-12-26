@@ -43,6 +43,7 @@ function statusLine({ orderNumber, status }: OrderWhatsAppInput): string {
 /** Message for the customer that matches the order's current status and payment. */
 export function customerOrderWhatsAppMessage(order: OrderWhatsAppInput): string {
   const tracking = order.status === ORDER_STATUS.SHIPPED ? [order.trackingNumber, order.trackingUrl].filter(Boolean).join(" ") : "";
+  const shopPhone = formatSupportPhoneDisplay(order.supportPhone);
   return [
     `Hi ${order.customer},`,
     ``,
@@ -55,7 +56,7 @@ export function customerOrderWhatsAppMessage(order: OrderWhatsAppInput): string 
     `Total: ${formatMoney(order.total, order.currency)}`,
     `Payment: ${orderPaymentText(order)}`,
     ``,
-    `Questions? WhatsApp us on ${formatSupportPhoneDisplay(order.supportPhone)} or email ${SUPPORT_EMAIL}.`,
+    shopPhone ? `Questions? WhatsApp us on ${shopPhone} or email ${SUPPORT_EMAIL}.` : `Questions? Email ${SUPPORT_EMAIL}.`,
     ``,
     `— ${brandName}`,
   ].join("\n");

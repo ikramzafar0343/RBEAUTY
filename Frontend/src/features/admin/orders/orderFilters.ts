@@ -1,6 +1,7 @@
 import { ORDER_STATUS, type OrderStatus, PAYMENT_STATUS, type PaymentStatus } from "@/constants/order-status";
 import { STORE_TIME_ZONE } from "@/features/admin/model/dates";
 import { firstParam, type RawSearchParam } from "@/features/admin/model/searchParams";
+import { searchText } from "@/schemas/common";
 
 /** Order list filters as they appear in the admin URL. */
 export type OrderFilters = {
@@ -26,7 +27,7 @@ function dayParam(value: RawSearchParam): string | undefined {
 export function parseOrderFilters(params: Readonly<Record<string, RawSearchParam>>): OrderFilters {
   return {
     status: Object.values(ORDER_STATUS).find((value) => value === firstParam(params.status)),
-    q: firstParam(params.q)?.trim().slice(0, MAX_SEARCH) ?? "",
+    q: searchText(firstParam(params.q) ?? "", MAX_SEARCH),
     payment: Object.values(PAYMENT_STATUS).find((value) => value === firstParam(params.payment)),
     from: dayParam(params.from),
     to: dayParam(params.to),

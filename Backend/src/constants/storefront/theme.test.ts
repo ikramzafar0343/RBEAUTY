@@ -34,4 +34,25 @@ describe("themeToCss action colours", () => {
       assert.ok(contrastRatio(cssVar(css, "--color-on-action"), cssVar(css, "--color-action")) >= TEXT_CONTRAST);
     }
   });
+
+  it("keeps button text at 4.5:1 or better, normal and hovered, for every accent", () => {
+    const accents = ["#1971c2", "#e8590c", "#2f9e44", "#d9480f", "#7a7a7a"];
+    const steps = ["00", "1f", "3d", "5c", "76", "7f", "99", "b8", "d6", "ff"];
+    for (const r of steps) {
+      for (const g of steps) {
+        accents.push(...steps.map((b) => `#${r}${g}${b}`));
+      }
+    }
+    for (const accent of accents) {
+      for (const bg of ["#ffffff", "#111111", "#808080"]) {
+        const css = themeToCss(resolveStorefrontTheme({ accent, bg }));
+        const text = cssVar(css, "--color-on-action");
+        for (const name of ["--color-action", "--color-action-hover"]) {
+          const ratio = contrastRatio(text, cssVar(css, name));
+          assert.ok(ratio >= TEXT_CONTRAST, `${name} for ${accent} on ${bg}: ${ratio.toFixed(2)}`);
+        }
+        assert.notEqual(cssVar(css, "--color-action-hover"), cssVar(css, "--color-action"));
+      }
+    }
+  });
 });

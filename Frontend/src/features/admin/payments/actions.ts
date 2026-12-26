@@ -7,6 +7,7 @@ import type { ActionResult } from "@/features/admin/model/actionResult";
 import { runAdminAction } from "@/features/admin/server/runAdminAction";
 import { paymentService, type PaymentSettings, type RefundRecord } from "@/lib/api/payments";
 import { parseSchema } from "@/lib/parse-schema";
+import { revalidatePaymentMethods } from "@/lib/revalidate-storefront";
 
 const version = z.number().int().min(1);
 const key = z.string().trim().max(300);
@@ -37,6 +38,7 @@ export async function savePaymentKeysAction(input: z.input<typeof keysSchema>): 
       payload.webhookSecret = body.webhookSecret;
     }
     const result = await paymentService.saveKeys(payload);
+    revalidatePaymentMethods();
     refresh();
     return result;
   });
@@ -45,6 +47,7 @@ export async function savePaymentKeysAction(input: z.input<typeof keysSchema>): 
 export async function testStripeAction(currentVersion: number): Promise<ActionResult<PaymentSettings>> {
   return runAdminAction(["MANAGE_INTEGRATIONS"], "admin.payments.test", async () => {
     const result = await paymentService.testConnection(parseSchema(version, currentVersion));
+    revalidatePaymentMethods();
     refresh();
     return result;
   });
@@ -53,6 +56,7 @@ export async function testStripeAction(currentVersion: number): Promise<ActionRe
 export async function setupStripeWebhookAction(currentVersion: number): Promise<ActionResult<PaymentSettings>> {
   return runAdminAction(["MANAGE_INTEGRATIONS"], "admin.payments.webhook", async () => {
     const result = await paymentService.setupWebhook(parseSchema(version, currentVersion));
+    revalidatePaymentMethods();
     refresh();
     return result;
   });
@@ -63,6 +67,7 @@ const methodsSchema = z.object({ codEnabled: z.boolean(), cardEnabled: z.boolean
 export async function setPaymentMethodsAction(input: z.input<typeof methodsSchema>): Promise<ActionResult<PaymentSettings>> {
   return runAdminAction(["MANAGE_INTEGRATIONS"], "admin.payments.methods", async () => {
     const result = await paymentService.setMethods(parseSchema(methodsSchema, input));
+    revalidatePaymentMethods();
     refresh();
     return result;
   });

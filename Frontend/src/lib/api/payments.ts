@@ -1,10 +1,14 @@
 import "server-only";
 
+import { unstable_cache } from "next/cache";
 import { z } from "zod";
 
 import { apiRequest, publicApiRead } from "@/lib/api/client";
 import { pathSegment } from "@/lib/api/path";
 import { orderSchema } from "@/lib/api/schemas";
+import { CACHE_LIFETIME_SECONDS, CACHE_TAGS } from "@/lib/cache-tags";
+import { reportError } from "@/lib/errors/action-error";
+import type { PaymentOptions } from "@/lib/payment-text";
 
 /** The API may ask Stripe up to three times (read, cancel, re-read) before it answers. */
 export const STRIPE_WRITE_TIMEOUT_MS = 25_000;
@@ -66,9 +70,28 @@ export type RefundRecord = z.infer<typeof refundSchema>;
 
 const orderIdSchema = z.uuid();
 
+const readPaymentConfig = unstable_cache(
+  async (): Promise<PaymentConfig> => publicApiRead("/payments/config", paymentConfigSchema),
+  ["payment-config"],
+  { tags: [CACHE_TAGS.payments], revalidate: CACHE_LIFETIME_SECONDS.payments },
+);
+
+/** Neither method named: the wording points to checkout, which reads the real settings. */
+const UNKNOWN_OPTIONS: PaymentOptions = { cardEnabled: false, codEnabled: false };
+
 export const paymentService = {
-  /** Checkout options; read per request so an admin switch applies immediately. */
-  config: async (): Promise<PaymentConfig> => publicApiRead("/payments/config", paymentConfigSchema),
+  /** Checkout options; read per request (and counted per visitor) so an admin switch applies immediately. */
+  config: async (): Promise<PaymentConfig> => apiRequest("GET", "/payments/config", { schema: paymentConfigSchema }),
+  /** Methods for shop wording only: shared for a minute, and never a reason for a page to fail. */
+  displayOptions: async (): Promise<PaymentOptions> => {
+    try {
+      const { cardEnabled, codEnabled } = await readPaymentConfig();
+      return { cardEnabled, codEnabled };
+    } catch (error) {
+      reportError(error, "storefront.payment_options");
+      return UNKNOWN_OPTIONS;
+    }
+  },
   cardSession: async (orderNumber: string, email: string): Promise<CardSession> =>
     apiRequest("POST", "/payments/card-session", { schema: cardSessionSchema, body: { orderNumber, email } }),
   /** Payment state for the confirmation page (its own, larger request limit). */

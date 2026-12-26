@@ -3,7 +3,7 @@ import { z } from "zod";
 import { GLOW_MODES } from "@/constants/card-glow";
 import { DISCOUNT_TYPES, PRODUCT_STATUS } from "@/constants/catalog";
 import { categorySlugSchema } from "@/schemas/category";
-import { paginationSchema, uuidSchema } from "@/schemas/common";
+import { paginationSchema, searchText, uuidSchema } from "@/schemas/common";
 
 export const productListQuerySchema = paginationSchema.extend({
   category: z.string().trim().min(1).max(60).optional(),
@@ -18,7 +18,7 @@ export const productListQuerySchema = paginationSchema.extend({
 });
 
 export const productSearchQuerySchema = productListQuerySchema.extend({
-  q: z.string().trim().min(1).max(100),
+  q: z.string().transform((value) => searchText(value, 100)).pipe(z.string().min(1)),
 });
 
 export const productIdParamSchema = z.object({
