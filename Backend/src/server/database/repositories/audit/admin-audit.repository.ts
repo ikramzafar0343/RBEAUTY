@@ -18,6 +18,7 @@ export type AuditEntry = {
     | "promo"
     | "storefront"
     | "contact"
+    | "newsletter"
     | "category"
     | "payment_settings"
     | "refund"
