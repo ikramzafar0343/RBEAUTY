@@ -111,6 +111,16 @@ describe("admin order search, alerts and newsletter (real PostgreSQL)", () => {
     assert.equal((await getAdminAlerts("CUSTOMER")).delivery, null);
   });
 
+  it("counts the same orders to pack as the dashboard, without refunded or disputed ones", async () => {
+    for (const [index, payment] of ["paid", "partially_refunded", "refunded", "disputed", "canceled", "processing"].entries()) {
+      await insertOrder({ number: `RB-260313-PAY00${index}`, customer: "Pay State", email: "p@x.example", phone: "2125550111", payment });
+    }
+    const { orders } = await getAdminAlerts("SUPER_ADMIN");
+    // The cash order from the setup, the paid one and the partly refunded one.
+    assert.equal(orders, 3);
+    assert.equal((await orderService.summarize(null)).toFulfil, orders);
+  });
+
   it("lists, searches, exports and deletes newsletter subscribers", async () => {
     for (const email of ["ann@one.example", "bob@two.example", "cat@two.example"]) {
       await newsletterService.subscribe(email);

@@ -26,10 +26,10 @@ describe("admin mutations (real PostgreSQL)", () => {
 
   it("rejects a product update carrying a stale version (409 VERSION_CONFLICT) and audits the winner", async () => {
     const productId = await insertProduct({ stock: 5 });
-    const updated = await productService.update(TEST_ACTOR, productId, { version: 1, stock: 8 });
+    const updated = await productService.update(TEST_ACTOR, productId, { version: 1, stock: 8, expectedStock: 5 });
     assert.equal(updated.version, 2);
     const error = await expectAppError(
-      () => productService.update(TEST_ACTOR, productId, { version: 1, stock: 99 }),
+      () => productService.update(TEST_ACTOR, productId, { version: 1, stock: 99, expectedStock: 8 }),
       ERROR_CODES.VERSION_CONFLICT,
     );
     assert.equal(error.statusCode, 409);
@@ -70,15 +70,15 @@ describe("admin mutations (real PostgreSQL)", () => {
     assert.deepEqual(updated.sizes, []);
     assert.deepEqual(updated.colors, colors);
     // Saving again (no colour change) keeps photos and order.
-    const again = await productService.update(TEST_ACTOR, productId, { version: updated.version, stock: 9 });
+    const again = await productService.update(TEST_ACTOR, productId, { version: updated.version, stock: 9, expectedStock: 4 });
     assert.deepEqual(again.colors, colors);
   });
 
   it("lets only one of two concurrent same-version product updates win", async () => {
     const productId = await insertProduct({ stock: 5 });
     const results = await Promise.allSettled([
-      productService.update(TEST_ACTOR, productId, { version: 1, stock: 11 }),
-      productService.update(TEST_ACTOR, productId, { version: 1, stock: 12 }),
+      productService.update(TEST_ACTOR, productId, { version: 1, stock: 11, expectedStock: 5 }),
+      productService.update(TEST_ACTOR, productId, { version: 1, stock: 12, expectedStock: 5 }),
     ]);
     assert.equal(results.filter((result) => result.status === "fulfilled").length, 1);
     const version = await pool.query<{ version: number }>("SELECT version FROM product WHERE id = $1", [productId]);
@@ -110,7 +110,7 @@ describe("admin mutations (real PostgreSQL)", () => {
 
   it("keeps the audit log append-only", async () => {
     const productId = await insertProduct({ stock: 1 });
-    await productService.update(TEST_ACTOR, productId, { version: 1, stock: 2 });
+    await productService.update(TEST_ACTOR, productId, { version: 1, stock: 2, expectedStock: 1 });
     await assert.rejects(pool.query("UPDATE admin_audit_log SET actor_email = 'x@example.com'"));
     await assert.rejects(pool.query("DELETE FROM admin_audit_log"));
   });

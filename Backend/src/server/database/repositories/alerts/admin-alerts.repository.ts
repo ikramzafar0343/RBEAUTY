@@ -1,15 +1,15 @@
 import { query } from "@/server/database/query";
+import { READY_TO_PACK } from "@/server/database/repositories/order/order-summary.queries";
 
 export type DeliveryCounts = { topic: string; failed: number; skipped: number; stuck: number };
 
 /** Count queries behind the admin alert badges; each is served by an index. */
 export class AdminAlertsRepository {
-  /** Pending orders to pack: card orders count only once their payment went through. */
+  /** New orders to pack; the same rule as "to fulfil" on the dashboard. */
   async ordersToFulfil(): Promise<number> {
     const result = await query<{ count: number }>(
       `SELECT COUNT(*)::int AS count FROM sales_order
-       WHERE status = 'pending' AND deleted_at IS NULL
-         AND payment_status NOT IN ('awaiting_payment', 'processing', 'canceled')`,
+       WHERE status = 'pending' AND deleted_at IS NULL AND ${READY_TO_PACK}`,
     );
     return result.rows[0]?.count ?? 0;
   }

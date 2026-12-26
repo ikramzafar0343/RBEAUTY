@@ -152,12 +152,13 @@ export class ProductService {
       if (existing.version !== version) {
         throw domainErrors.versionConflict("Product");
       }
-      if (fields.stock !== undefined && expectedStock !== undefined && existing.stock !== expectedStock) {
+      // Without `expectedStock` only an unchanged number is safe: the sender can't know about newer sales.
+      if (fields.stock !== undefined && existing.stock !== (expectedStock ?? fields.stock)) {
         throw domainErrors.versionConflict("Stock");
       }
       if (requestedSlugs.length > 0) {
         // Collections already on the product stay allowed after they are switched off.
-        await categoryService.assertActiveSlugs(requestedSlugs, [existing.category, ...existing.categories]);
+        await categoryService.assertActiveSlugs(requestedSlugs, [existing.category, ...existing.categories], client);
       }
       const sku = fields.sku ? fields.sku.trim().toUpperCase() : existing.sku;
       if (sku !== existing.sku && (await productQueries.skuExists(sku, id, client))) {
