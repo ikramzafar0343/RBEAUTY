@@ -72,7 +72,7 @@
   font-weight: 600;
   letter-spacing: 0.28em;
   text-transform: uppercase;
-  color: var(--color-brand-accent);
+  color: var(--color-accent-text);
 }
 
 .catalog-empty-title {

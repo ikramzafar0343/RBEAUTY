@@ -1,0 +1,107 @@
+/* Phone menu extras, contact address, and how the chat button and cookie notice share the screen. */
+.header-menu-extras {
+  margin-top: 1.5rem;
+  padding: 1.5rem 0 0 calc(1.65rem + 0.7rem);
+  border-top: 1px solid rgb(255 255 255 / 0.16);
+}
+
+.header-menu-search {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 24rem;
+  min-height: 3rem;
+  padding: 0 1.1rem;
+  border: 1px solid rgb(255 255 255 / 0.55);
+  border-radius: 9999px;
+  background: transparent;
+  color: #fff;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.header-menu-services {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 1rem;
+  max-width: 24rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.header-menu-services .header-fullscreen-sublink {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+.info-page-contact-address,
+.site-footer-address {
+  font-style: normal;
+  white-space: pre-line;
+}
+
+/* The phone bar has room for search and bag beside the wordmark; the account lives in the menu. */
+@media (max-width: 639px) {
+  .site-header-icons .site-header-utility--account {
+    display: none;
+  }
+}
+
+/* A menu, search panel or bag covers the page: the chat button must not float over it. */
+html[data-scroll-locked] .support-chat:not(:has(.support-chat-panel)) {
+  visibility: hidden;
+}
+
+/* Icon only until the page gutter is wide enough: the button then never covers prices or buttons. */
+@media (min-width: 641px) and (max-width: 1699px) {
+  .support-chat-launcher {
+    width: 3rem;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .support-chat-launcher-label {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .cookie-banner {
+    right: max(1rem, env(safe-area-inset-right));
+    max-width: none;
+  }
+
+  /* The cookie notice publishes its height, so the chat button sits above it. */
+  .support-chat {
+    bottom: calc(max(1rem, env(safe-area-inset-bottom)) + var(--cookie-notice-space, 0px));
+  }
+}
+
+/* Same width as the one-column bag and checkout. */
+@media (max-width: 1023px) {
+  /*
+   * Bag and checkout keep totals and buttons at the right edge, where a floating button would hide
+   * them. There the closed launcher is a row at the end of the page instead.
+   */
+  body:has(.cart-page, .checkout-page) .support-chat:not(:has(.support-chat-panel)) {
+    position: static;
+    align-items: stretch;
+    padding: 1rem 1.25rem calc(1rem + env(safe-area-inset-bottom) + var(--cookie-notice-space, 0px));
+    background: var(--vd-footer);
+  }
+
+  body:has(.cart-page, .checkout-page) .support-chat:not(:has(.support-chat-panel)) .support-chat-launcher {
+    width: 100%;
+    justify-content: center;
+    border: 1px solid rgb(255 255 255 / 0.55);
+  }
+
+  body:has(.cart-page, .checkout-page) .support-chat:not(:has(.support-chat-panel)) .support-chat-launcher-label {
+    display: inline;
+  }
+}

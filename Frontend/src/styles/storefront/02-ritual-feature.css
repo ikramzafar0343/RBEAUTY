@@ -54,7 +54,7 @@
 
 .ritual-feature-mark {
   font-style: italic;
-  color: var(--color-brand-accent);
+  color: var(--color-accent-text);
 }
 
 .ritual-feature-board {

@@ -162,15 +162,6 @@
   text-decoration: line-through;
 }
 
-.product-volume {
-  margin: 0.35rem 0 0;
-  font-family: var(--font-nav);
-  font-size: 0.78rem;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  color: var(--color-text-sub);
-}
-
 .product-sku {
   margin: 0.35rem 0 0;
   font-family: var(--font-nav);

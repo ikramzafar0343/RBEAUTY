@@ -27,6 +27,11 @@
   }
 }
 
+/* On /faq the section is the page: clear the fixed header. */
+.home-faq--page {
+  padding-top: 8.5rem;
+}
+
 .home-faq-inner {
   display: grid;
   grid-template-columns: 1fr;

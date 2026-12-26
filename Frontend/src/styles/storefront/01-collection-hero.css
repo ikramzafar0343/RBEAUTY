@@ -16,14 +16,14 @@
 }
 
 .luxury-button-solid {
-  background: color-mix(in srgb, var(--color-brand-accent) 58%, white);
-  color: var(--color-brand-primary);
+  background: var(--color-action);
+  color: var(--color-on-action);
   border: 1px solid transparent;
 }
 
 .luxury-button-solid:hover {
-  background: var(--color-brand-accent);
-  color: var(--color-brand-primary);
+  background: var(--color-action-hover);
+  color: var(--color-on-action);
   transform: translateY(-1px);
 }
 
@@ -37,6 +37,18 @@
   background: var(--color-brand-primary);
   color: var(--color-brand-white);
   transform: translateY(-1px);
+}
+
+/* Unavailable actions are the pale ones; available primary actions never are. */
+.luxury-button-solid:disabled,
+.luxury-button-outline:disabled,
+.product-btn-cart:disabled,
+.product-btn-buy:disabled {
+  background: color-mix(in srgb, var(--color-brand-primary) 8%, var(--color-brand-bg));
+  border-color: transparent;
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+  transform: none;
 }
 
 .section-intro-eyebrow {

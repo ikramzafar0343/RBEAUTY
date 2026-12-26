@@ -126,8 +126,7 @@
     gap: 0.1rem;
   }
 
-  .site-header-utility--secondary,
-  .site-header-utility--search {
+  .site-header-utility--secondary {
     display: none;
   }
 

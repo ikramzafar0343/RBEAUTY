@@ -96,7 +96,10 @@
   pointer-events: none;
 }
 
+/* Fills stretched pills, so the arrow stays inside its circle at the right end. */
 .vd-pill-cta-label {
+  flex: 1 1 auto;
+  text-align: center;
   position: relative;
   z-index: 1;
 }

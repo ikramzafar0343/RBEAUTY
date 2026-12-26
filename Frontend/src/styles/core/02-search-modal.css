@@ -82,7 +82,7 @@
   }
 
   .search-modal-input::placeholder {
-    color: rgba(31, 31, 31, 0.42);
+    color: rgba(31, 31, 31, 0.66);
   }
 
   .search-modal-close {
@@ -101,7 +101,7 @@
   }
 
   .search-modal-close:hover {
-    color: color-mix(in srgb, var(--color-brand-accent) 78%, var(--color-brand-primary));
+    color: var(--color-accent-text);
   }
 
   .search-modal-body {
@@ -131,7 +131,7 @@
     font-size: 0.82rem;
     line-height: 1.6;
     letter-spacing: 0.04em;
-    color: rgba(31, 31, 31, 0.55);
+    color: rgba(31, 31, 31, 0.7);
   }
 
   .search-modal-results {
@@ -160,7 +160,25 @@
   }
 
   .search-modal-result:hover {
-    color: color-mix(in srgb, var(--color-brand-accent) 78%, var(--color-brand-primary));
+    color: var(--color-accent-text);
+  }
+
+  .search-modal-all {
+    display: block;
+    margin-top: 0.75rem;
+    padding: 0.8rem 1rem;
+    border-radius: 9999px;
+    background: var(--color-action);
+    color: var(--color-on-action);
+    font-family: var(--font-ui);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  .search-modal-all:hover {
+    background: var(--color-action-hover);
   }
 
   .search-modal-result-media {
@@ -209,7 +227,7 @@
     font-family: var(--font-nav);
     font-size: 0.62rem;
     letter-spacing: 0.16em;
-    color: rgba(31, 31, 31, 0.48);
+    color: rgba(31, 31, 31, 0.68);
   }
 
   .search-modal-result-price {
