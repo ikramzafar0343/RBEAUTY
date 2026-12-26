@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { closeIntent, isOrderUnconfirmed, openIntent } from "@/features/checkout/checkout-intent";
+import { closeIntent, isOrderUnconfirmed, openIntent, subscribeIntent } from "@/features/checkout/checkout-intent";
 
 function memoryStore() {
   const values = new Map<string, string>();
@@ -15,6 +15,33 @@ function memoryStore() {
 const HOUR = 60 * 60 * 1000;
 
 describe("checkout intent", () => {
+  it("does not write while reading, and wakes only for its own changes in another tab", () => {
+    let writes = 0;
+    const store = memoryStore();
+    const counted = { ...store, setItem: (key: string, value: string) => { writes += 1; store.setItem(key, value); } };
+    let onStorage: (event: { key: string | null }) => void = () => undefined;
+    const fakeWindow = { localStorage: counted, addEventListener: (_: string, run: typeof onStorage) => { onStorage = run; }, removeEventListener: () => undefined };
+    Object.defineProperty(globalThis, "window", { value: fakeWindow, configurable: true });
+    try {
+      isOrderUnconfirmed();
+      const afterFirstRead = writes;
+      isOrderUnconfirmed();
+      isOrderUnconfirmed();
+      assert.equal(writes, afterFirstRead);
+      let woken = 0;
+      const stop = subscribeIntent(() => { woken += 1; });
+      onStorage({ key: "rbeauty:checkout-intent:probe" });
+      onStorage({ key: "something-else" });
+      assert.equal(woken, 0);
+      onStorage({ key: "rbeauty:checkout-intent" });
+      onStorage({ key: null });
+      assert.equal(woken, 2);
+      stop();
+    } finally {
+      Reflect.deleteProperty(globalThis, "window");
+    }
+  });
+
   it("reuses the key of an attempt without an answer, also after a reload or in another tab", () => {
     const store = memoryStore();
     assert.equal(openIntent("first", store, 0).key, "first");

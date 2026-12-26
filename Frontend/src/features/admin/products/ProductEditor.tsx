@@ -28,7 +28,7 @@ import {
   type UpdateDraft,
   validateDraft,
 } from "./model/productDraft";
-import { editedStockMoved, withSavedKeys } from "./model/variantDraft";
+import { stockClash, withLatestReturns, withSavedKeys } from "./model/variantDraft";
 import { ProductConflictNotice } from "./ProductConflictNotice";
 import { DetailsSection } from "./sections/DetailsSection";
 import { InventorySection } from "./sections/InventorySection";
@@ -152,8 +152,9 @@ export function ProductEditor({
         if (latest.ok) {
           const theirs = draftFromProduct(latest.data);
           const { clashes: changed } = mergeDraft(baseline, draft, theirs);
-          setClashes(editedStockMoved(draft, product, latest.data) ? [...changed, "Stock per size and colour"] : changed);
-          setDraft((current) => mergeDraft(baseline, current, theirs).draft);
+          const stock = stockClash(draft, product, latest.data);
+          setClashes(stock ? [...changed, stock] : changed);
+          setDraft((current) => withLatestReturns(mergeDraft(baseline, current, theirs).draft, product, latest.data));
           setProduct(latest.data);
           window.scrollTo({ top: 0, behavior: "smooth" });
           return;

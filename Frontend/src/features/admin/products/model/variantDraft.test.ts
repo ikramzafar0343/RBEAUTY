@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { cellText, editedStockMoved, stockCells, totalUnits, variantPayload, withOptions, withSavedKeys } from "./variantDraft";
+import { cellText, stockCells, stockClash, totalUnits, variantPayload, withLatestReturns, withOptions, withSavedKeys } from "./variantDraft";
 
 const color = (name: string, key = name) => ({ key, name, hex: "#111111", imageUrl: null });
 const saved = {
@@ -51,8 +51,25 @@ describe("variant stock draft", () => {
   it("reports only typed numbers that changed on the server", () => {
     const edited = { ...draft, variantStock: { ...draft.variantStock, edits: { '["M","Black"]': "9" } } };
     const sold = (size: string) => ({ ...saved, variants: saved.variants.map((row) => (row.size === size ? { ...row, stock: row.stock - 1 } : row)) });
-    assert.equal(editedStockMoved(edited, saved, sold("M")), true);
-    assert.equal(editedStockMoved(edited, saved, sold("L")), false);
+    assert.equal(stockClash(edited, saved, sold("M")), "Stock per size and colour");
+    assert.equal(stockClash(edited, saved, sold("L")), null);
+  });
+
+  it("reports a sale made while stock per option was being switched on or a first colour added", () => {
+    const single = { stock: 5, unassignedStock: 0, variants: [] };
+    const typed = { ...draft, stock: "5", sizes: ["M"], colors: [] as typeof draft.colors, variantStock: { ...draft.variantStock, edits: { '["M",""]': "5" } } };
+    assert.equal(stockClash(typed, single, { ...single, stock: 4 }), "Stock per size and colour (5 in stock before, 4 now)");
+    assert.equal(stockClash(typed, single, single), null);
+    const sizes = { stock: 5, unassignedStock: 0, variants: [{ size: "M", color: null, stock: 5 }] };
+    const coloured = withOptions({ ...typed, variantStock: { ...typed.variantStock, edits: {} } }, sizes, { colors: [color("Red")] });
+    assert.match(stockClash(coloured, sizes, { ...sizes, stock: 4, variants: [{ size: "M", color: null, stock: 4 }] }) ?? "", /4 now/);
+  });
+
+  it("clears the returned-units tick when more units came back or the tick was saved", () => {
+    const ticked = { ...draft, variantStock: { ...draft.variantStock, returnsHandled: true } };
+    assert.equal(withLatestReturns(ticked, saved, { ...saved, unassignedStock: 3 }).variantStock.returnsHandled, false);
+    assert.equal(withLatestReturns(ticked, saved, saved).variantStock.returnsHandled, true);
+    assert.equal(withSavedKeys(ticked, ticked).variantStock.returnsHandled, false);
   });
 
   it("tells the API which saved number each typed one replaces", () => {

@@ -108,16 +108,37 @@ export function withSavedKeys<T extends StockDraft>(draft: T, sent: Options): T 
       return [cellKey(size, savedKey.get(colorKey) ?? colorKey), text];
     }),
   );
-  return { ...draft, colors, variantStock: { ...draft.variantStock, edits } };
+  // A tick that was sent is done; units that come back later need a new one.
+  return { ...draft, colors, variantStock: { ...draft.variantStock, edits, returnsHandled: false } };
 }
 
-/** Whether a number typed here was changed (sold, returned, edited) on the server in the meantime. */
-export function editedStockMoved(draft: StockDraft, before: Saved, latest: Saved): boolean {
-  return stockCells(draft).some(
-    ({ key, size, color }) =>
-      draft.variantStock.edits[key] !== undefined &&
-      savedVariant(before, size, color.key)?.stock !== savedVariant(latest, size, color.key)?.stock,
+/**
+ * Text for the owner when stock behind a typed number changed (sold, returned, edited) on the server in the
+ * meantime, else null. A new combination has no saved number: there the units it replaces count.
+ */
+export function stockClash(draft: StockDraft, before: Saved, latest: Saved): string | null {
+  if (!keepsVariantStock(draft)) {
+    return null;
+  }
+  const typed = stockCells(draft).filter((cell) => draft.variantStock.edits[cell.key] !== undefined);
+  const moved = typed.some(
+    ({ size, color }) => savedVariant(before, size, color.key)?.stock !== savedVariant(latest, size, color.key)?.stock,
   );
+  const replacedMoved =
+    typed.some(({ size, color }) => !savedVariant(before, size, color.key)) &&
+    variantPayload(draft, before).replacesStock !== variantPayload(draft, latest).replacesStock;
+  if (!moved && !replacedMoved) {
+    return null;
+  }
+  const [was, now] = [before?.stock ?? 0, latest?.stock ?? 0];
+  return was === now ? "Stock per size and colour" : `Stock per size and colour (${was} in stock before, ${now} now)`;
+}
+
+/** Draft on newer product data: "dealt with" covers only the returned units the owner saw when ticking it. */
+export function withLatestReturns<T extends StockDraft>(draft: T, before: Saved, latest: Saved): T {
+  return before?.unassignedStock === latest?.unassignedStock
+    ? draft
+    : { ...draft, variantStock: { ...draft.variantStock, returnsHandled: false } };
 }
 
 /** What the API needs to apply typed numbers without undoing sales made since the page was loaded. */

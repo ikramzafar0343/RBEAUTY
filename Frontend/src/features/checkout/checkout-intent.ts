@@ -20,15 +20,23 @@ const pageStore: Store = {
   removeItem: (name) => void pageMemory.delete(name),
 };
 
-/** Shared by all tabs; when the browser blocks storage the intent lives as long as the page. */
+let chosenStore: Store | null = null;
+
+/**
+ * Shared by all tabs; when the browser blocks storage the intent lives as long as the page. Tested once
+ * per page: every write wakes the other tabs, so a test on each read would keep two of them busy forever.
+ */
 function browserStore(): Store {
-  try {
-    window.localStorage.setItem(`${STORAGE_KEY}:probe`, "1");
-    window.localStorage.removeItem(`${STORAGE_KEY}:probe`);
-    return window.localStorage;
-  } catch {
-    return pageStore;
+  if (!chosenStore) {
+    try {
+      window.localStorage.setItem(`${STORAGE_KEY}:probe`, "1");
+      window.localStorage.removeItem(`${STORAGE_KEY}:probe`);
+      chosenStore = window.localStorage;
+    } catch {
+      chosenStore = pageStore;
+    }
   }
+  return chosenStore;
 }
 
 function readIntent(store: Store, now: number): Intent | null {
@@ -50,11 +58,17 @@ const listeners = new Set<() => void>();
 const notify = () => listeners.forEach((listener) => listener());
 
 export function subscribeIntent(listener: () => void): () => void {
+  // `key` is null when another tab cleared everything.
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === STORAGE_KEY || event.key === null) {
+      listener();
+    }
+  };
   listeners.add(listener);
-  window.addEventListener("storage", listener);
+  window.addEventListener("storage", onStorage);
   return () => {
     listeners.delete(listener);
-    window.removeEventListener("storage", listener);
+    window.removeEventListener("storage", onStorage);
   };
 }
 
