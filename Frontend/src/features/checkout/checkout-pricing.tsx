@@ -54,7 +54,9 @@ export function CheckoutPricingProvider({
   initialPromo: AppliedPromo | null;
   children: ReactNode;
 }) {
-  const [promo, setPromo] = useState(initialPromo);
+  // `pricedFor`: the bag subtotal on the page when the code was priced.
+  const [applied, setApplied] = useState(initialPromo ? { promo: initialPromo, pricedFor: base.subtotal } : null);
+  const promo = applied?.promo ?? null;
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
@@ -64,11 +66,11 @@ export function CheckoutPricingProvider({
     try {
       const result = await quotePromoAction(code, email);
       if ("error" in result) {
-        setPromo(null);
+        setApplied(null);
         setError(result.error);
         return false;
       }
-      setPromo(result.quote);
+      setApplied({ promo: result.quote, pricedFor: base.subtotal });
       return true;
     } catch (cause) {
       unstable_rethrow(cause);
@@ -77,11 +79,11 @@ export function CheckoutPricingProvider({
     } finally {
       setPending(false);
     }
-  }, []);
+  }, [base.subtotal]);
 
   // The bag or its prices changed under an applied code: price the code again.
   const promoCode = promo?.code;
-  const outdated = promo !== null && promo.subtotal !== base.subtotal;
+  const outdated = applied !== null && applied.pricedFor !== base.subtotal;
   useEffect(() => {
     if (!outdated || !promoCode) {
       return;
@@ -89,7 +91,7 @@ export function CheckoutPricingProvider({
     let current = true;
     const settle = (next: AppliedPromo | null, message: string | null) => {
       if (current) {
-        setPromo(next);
+        setApplied(next ? { promo: next, pricedFor: base.subtotal } : null);
         setError(message);
       }
     };
@@ -97,10 +99,8 @@ export function CheckoutPricingProvider({
       (result) => {
         if ("error" in result) {
           settle(null, result.error);
-        } else if (result.quote.subtotal === base.subtotal) {
-          settle(result.quote, null);
         } else {
-          settle(null, "Prices changed. Apply the code again.");
+          settle(result.quote, null);
         }
       },
       () => settle(null, "We could not check your code again. Check your connection and apply it again."),
@@ -119,11 +119,11 @@ export function CheckoutPricingProvider({
       error,
       apply,
       remove: () => {
-        setPromo(null);
+        setApplied(null);
         setError(null);
       },
       reject: (message) => {
-        setPromo(null);
+        setApplied(null);
         setError(message);
       },
     }),

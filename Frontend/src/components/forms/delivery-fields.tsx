@@ -1,4 +1,4 @@
-import { controlProps, FieldShell, type FormTheme, TextField } from "@/components/forms/text-field";
+import { controlProps, FieldShell, FORM_THEMES, type FormTheme, TextField } from "@/components/forms/text-field";
 import { DELIVERY_COUNTRY, US_STATE_CODES, US_STATES } from "@/constants/address";
 
 export type DeliveryFieldName = "fullName" | "phone" | "address" | "address2" | "city" | "state" | "postalCode";
@@ -85,8 +85,8 @@ export function AddressFields({ theme, values, errors }: { theme: FormTheme; val
         defaultValue={values?.postalCode ?? ""}
         placeholder="60612"
       />
-      <p className="form-country">
-        <span>Country</span>
+      <p className={`${FORM_THEMES[theme].field} form-country`}>
+        <span className={FORM_THEMES[theme].label}>Country</span>
         {DELIVERY_COUNTRY}
       </p>
     </>

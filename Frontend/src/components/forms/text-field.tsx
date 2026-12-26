@@ -1,12 +1,12 @@
 import type { InputHTMLAttributes, ReactNode } from "react";
 
 /** Class names of the two storefront form styles. */
-const THEMES = {
+export const FORM_THEMES = {
   checkout: { field: "checkout-field", label: "checkout-label", control: "checkout-input", error: "checkout-field-error" },
   account: { field: "account-field", label: "account-field-label", control: "auth-input", error: "account-field-error" },
 } as const;
 
-export type FormTheme = keyof typeof THEMES;
+export type FormTheme = keyof typeof FORM_THEMES;
 
 export type FieldFrame = {
   theme: FormTheme;
@@ -23,14 +23,14 @@ export function controlProps({ theme, name, error }: FieldFrame) {
   return {
     id: name,
     name,
-    className: THEMES[theme].control,
+    className: FORM_THEMES[theme].control,
     "aria-invalid": error ? true : undefined,
     "aria-describedby": error ? `${name}-error` : undefined,
   };
 }
 
 export function FieldShell({ theme, name, label, error, wide, children }: FieldFrame & { children: ReactNode }) {
-  const classes = THEMES[theme];
+  const classes = FORM_THEMES[theme];
   return (
     <div className={wide ? `${classes.field} form-field--wide` : classes.field}>
       <label className={classes.label} htmlFor={name}>

@@ -21,7 +21,8 @@ export function QuantityStepper({ line, limit, title }: { line: Line; limit: num
   const [pending, startTransition] = useTransition();
   const [message, setMessage] = useState<string | null>(null);
   const atLimit = line.quantity >= limit;
-  const limitNote = !atLimit || limit < 1 ? null : limit === CHECKOUT_LIMITS.maxQuantity ? `Limit ${limit} per item` : "No more in stock";
+  // Above the limit the line already says what is wrong.
+  const limitNote = line.quantity !== limit ? null : limit === CHECKOUT_LIMITS.maxQuantity ? `Limit ${limit} per item` : "No more in stock";
 
   const change = (formData: FormData) =>
     startTransition(async () => {

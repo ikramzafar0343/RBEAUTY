@@ -163,9 +163,11 @@ export default async function AdminPromosPage({
                       <Td>
                         <PromoActiveToggle promoId={promo.id} code={promo.code} active={promo.active} />
                       </Td>
-                      <Td className="text-right whitespace-nowrap">
-                        <PromoDialog currency={commerce.currency} promo={promo} />
-                        <DeletePromoButton promoId={promo.id} code={promo.code} />
+                      <Td>
+                        <div className="flex flex-col items-end sm:flex-row sm:justify-end">
+                          <PromoDialog currency={commerce.currency} promo={promo} />
+                          <DeletePromoButton promoId={promo.id} code={promo.code} />
+                        </div>
                       </Td>
                     </Tr>
                   );
